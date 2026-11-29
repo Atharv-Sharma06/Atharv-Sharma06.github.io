@@ -29,7 +29,7 @@ const newTab = '<span class="sr"> (opens in a new tab)</span>';
 
 export function boot(site, files) {
   const page = document.body.dataset.page || 'index.html';
-  const byId = Object.fromEntries(files.filter(f => !f.href).map(f => [f.id, f]));
+  const byId = Object.assign(Object.create(null), Object.fromEntries(files.filter(f => !f.href).map(f => [f.id, f])));
 
   /* ── The files ───────────────────────────────────────────── */
   // A file with `href` is a folder that leads to another page; every other file opens a window.
@@ -68,6 +68,14 @@ export function boot(site, files) {
     return `${sep}<li><a class="dock-btn" href="${esc(d.page)}" aria-label="${esc(d.label)}">${icon(d.icon)}${tip}</a></li>`;
   }).join('');
 
+  /* ── The photo credit, small in a corner ─────────────────── */
+  if (site.wallpaper?.credit) {
+    const credit = document.createElement('p');
+    credit.className = 'photo-credit';
+    credit.innerHTML = `<a href="${esc(site.wallpaper.credit.href)}" target="_blank" rel="noopener">${esc(site.wallpaper.credit.text)}${newTab}</a>`;
+    $('.desk').append(credit);
+  }
+
   /* ── The window ──────────────────────────────────────────── */
   const layer = $('#win-layer');
   const win = $('#win');
@@ -100,8 +108,7 @@ export function boot(site, files) {
         <p class="note-contact">
           ${site.email ? `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>` : ''}
           ${site.dock.filter(d => d.href).map(d => `<a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.label)}${newTab}</a>`).join('')}
-        </p>
-        ${site.wallpaper?.credit ? `<p class="credit"><a href="${esc(site.wallpaper.credit.href)}" target="_blank" rel="noopener">${esc(site.wallpaper.credit.text)}${newTab}</a></p>` : ''}`;
+        </p>`;
       const wrap = document.createElement('div');
       wrap.className = 'vis';
       wrap.append(fig, contact);
@@ -123,7 +130,7 @@ export function boot(site, files) {
         <li${it.now ? ' class="now"' : ''}>
           <p class="tl-when">${esc(it.when)}</p>
           <div class="tl-body">
-            <p class="tl-role">${esc(it.role)}${it.org ? ` <span class="tl-org">${esc(it.org)}</span>` : ''}</p>
+            <p class="tl-role">${esc(it.role)}${it.org ? `<span class="sr">,</span> <span class="tl-org">${esc(it.org)}</span>` : ''}</p>
             ${it.text ? `<p class="tl-text">${esc(it.text)}</p>` : ''}
           </div>
         </li>`).join('')}</ol>`;
@@ -132,10 +139,11 @@ export function boot(site, files) {
     if (v.type === 'flow') {
       // a method as numbered steps, then the headline results
       fig.className = 'vis flow';
+      fig.setAttribute('aria-label', [v.title || 'Method', v.results?.length ? (v.resultsTitle || 'Results') : ''].filter(Boolean).join(' and '));
       fig.innerHTML = `
-        <p class="vis-kicker">${esc(v.title || 'Method')}</p>
+        <h3 class="vis-kicker">${esc(v.title || 'Method')}</h3>
         <ol class="flow-steps">${(v.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
-        ${v.results?.length ? `<p class="vis-kicker">${esc(v.resultsTitle || 'Results')}</p>
+        ${v.results?.length ? `<h3 class="vis-kicker">${esc(v.resultsTitle || 'Results')}</h3>
         <ul class="flow-results">${v.results.map(r => `<li><b>${esc(r.value)}</b><span>${esc(r.label)}</span></li>`).join('')}</ul>` : ''}
         ${v.caption ? `<figcaption class="vis-caption">${esc(v.caption)}</figcaption>` : ''}`;
       return fig;
@@ -396,8 +404,14 @@ export function boot(site, files) {
     const moved = !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || down.btn !== btn;
     if (moved || e.detail > 1) { release(); return; }
     if (btn && !win.dataset.closing && (btn.dataset.id === openId || btn.dataset.id === pendingId)) { winTitle.focus({ preventScroll: true }); return; }
+    if (btn?.matches('a.file') && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { release(); window.open(btn.href, '_blank', 'noopener'); return; }
     if (btn) activate(btn);
     else { release(); closeProject(); }
+  });
+
+  scrim.addEventListener('auxclick', e => {
+    const btn = fileAt(e.clientX, e.clientY);
+    if (e.button === 1 && btn?.matches('a.file')) { release(); window.open(btn.href, '_blank', 'noopener'); }
   });
 
   document.addEventListener('keydown', e => {
@@ -431,6 +445,17 @@ export function boot(site, files) {
     }
   });
 
+  const settle = () => {
+    cancelPending();
+    fileBtns().forEach(b => b.classList.toggle('selected', !!openId && b.dataset.id === openId && !!anim && !win.dataset.closing));
+  };
+  addEventListener('pagehide', settle);
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    settle();
+    if (openId && !layer.hidden) winTitle.focus({ preventScroll: true });
+  });
+
   /* ── Links to a window (…/#vex) and Back/Forward ─────────── */
   // On load, a #link opens its window; closing it then just drops the hash. Later #link changes
   // (Forward, a typed or followed link) each have their own history entry, which closing steps back off.
@@ -440,7 +465,7 @@ export function boot(site, files) {
     if (byId[id]) {
       if (openId !== id || win.dataset.closing) {
         openProject(id, { push: false });
-        ownEntry = viaNavigation;
+        ownEntry = viaNavigation || history.state?.desk === id;
       }
     } else if (openId) {
       ownEntry = false;
@@ -466,7 +491,7 @@ function ambient() {
   let tx = 0, ty = 0, x = 0, y = 0;               // parallax: target and current, -1…1
   let lx = innerWidth / 2, ly = innerHeight / 2;  // light position
   let gx = lx, gy = ly;
-  let raf = 0, last = 0;
+  let raf = 0, last = 0, first = true;
   const step = now => {
     const dt = Math.min(64, now - (last || now));
     last = now;
@@ -486,6 +511,10 @@ function ambient() {
     tx = (e.clientX / innerWidth - 0.5) * 2;
     ty = (e.clientY / innerHeight - 0.5) * 2;
     lx = e.clientX; ly = e.clientY;
+    if (!lamp.classList.contains('on')) {
+      gx = lx; gy = ly;
+      if (first) { x = tx; y = ty; first = false; } // no drift on arrival
+    }
     lamp.classList.add('on');
     kick();
   }, { passive: true });
