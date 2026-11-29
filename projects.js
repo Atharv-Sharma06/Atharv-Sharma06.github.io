@@ -1,23 +1,27 @@
 /* ─────────────────────────────────────────────────────────────
-   The desktop's files, their windows and the dock come from this file.
+   The projects desktop (index.html): its files and their windows.
+   The dock and email are shared with the other page, in site.js.
    (The signature, page title and the short no-JavaScript summary are
    written straight into index.html; update those by hand if they change.)
 
    Add a project: copy one of the objects in `projects`, give it a new
    `id`, a thumbnail and a position, and it appears as a new file.
+   A file with `href` instead of a window is a folder to another page.
 
    position   Where the file sits on a wide screen, in percent of the
               screen: x is the centre of the icon, y is its top edge.
               Phones ignore this and lay the files out in two columns,
               in the order they appear here.
    thumb      The icon image. `shape` sets its size: 'sheet' (tall page),
-              'round', 'wide' (landscape window) or 'note' (square).
+              'round', 'wide' (landscape window), 'note' (square) or 'folder'.
    visual     The large picture inside the window. Types:
               { type: 'image', src, alt, width, height, caption, frame? }
               (frame: { url } draws a browser window around the image)
               { type: 'note' }           the About note (uses `note`)
               { type: 'mathscan-demo' }  the "Check the work" sample
               { type: 'vex-schematic' }  the intake drawing with its pin-path toggle
+              (work.js also uses 'timeline', 'flow' and 'document'.)
+              A window can also have no visual.
    Wallpaper  Replace assets/wallpaper/desktop.jpg (landscape) and
               assets/wallpaper/phone.jpg (portrait) with files of the
               same names, and update the photo credit below. index.html
@@ -26,18 +30,13 @@
               with small copies of the new photo, or delete them.
    ───────────────────────────────────────────────────────────── */
 
+import { shared } from './site.js';
+
 export const site = {
+  ...shared,
   wallpaper: {
     credit: { text: 'Wallpaper photo by Farkas Mario on Unsplash', href: 'https://unsplash.com/photos/lh0yOHVn_ic' },
   },
-  // Dock, left to right. `open` opens a project's window; `href` is a link.
-  dock: [
-    { label: 'Home', icon: 'home', action: 'home' },
-    { label: 'About', icon: 'about', open: 'about' },
-    { label: 'GitHub', icon: 'github', href: 'https://github.com/Atharv-Sharma06' },
-    { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/atharv-sharma-150232408' },
-  ],
-  email: 'atharv.eck@gmail.com',
 };
 
 export const projects = [
@@ -100,5 +99,12 @@ export const projects = [
     ],
     facts: ['Freshman', 'Python since 2022', 'Computer vision · AI agents · Robotics'],
     visual: { type: 'note' },
+  },
+  {
+    id: 'work',
+    name: 'Work & Research',
+    thumb: { src: 'assets/thumbs/folder.svg', shape: 'folder' },
+    position: { x: 88, y: 36 },
+    href: 'work.html',
   },
 ];

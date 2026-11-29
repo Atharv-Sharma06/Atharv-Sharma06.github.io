@@ -28,11 +28,17 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" /></noscript>
   <link rel="stylesheet" href="desktop.css" />
-  <link rel="modulepreload" href="projects.js" />
+  <link rel="modulepreload" href="desktop.js" />
   <link rel="modulepreload" href="widgets.js" />
-  <script type="module" src="desktop.js"></script>
+  <link rel="modulepreload" href="site.js" />
+  <link rel="modulepreload" href="projects.js" />
+  <script type="module">
+    import { boot } from './desktop.js';
+    import { site, projects } from './projects.js';
+    boot(site, projects);
+  </script>
 </head>
-<body>
+<body data-page="index.html">
   <a class="skip" href="#files">Skip to projects</a>
 
   <picture class="wallpaper" aria-hidden="true">
@@ -73,7 +79,7 @@
         <li><b>VEX Robotics</b>: a competition-robot intake. Two rubber-band drums draw a pin in, and a guide plate steers it to the scoring mechanism.</li>
         <li><b>QuantifyAI</b>: a free stock-research site for first-time investors, built solo. 1st place, Education, at a Minorities in STEM hackathon. <a href="https://quantifyai-by-as.netlify.app">Launch project</a></li>
       </ul>
-      <p><a href="https://github.com/Atharv-Sharma06">GitHub</a> · <a href="https://www.linkedin.com/in/atharv-sharma-150232408">LinkedIn</a></p>
+      <p><a href="work.html">Work &amp; research</a> · <a href="https://github.com/Atharv-Sharma06">GitHub</a> · <a href="https://www.linkedin.com/in/atharv-sharma-150232408">LinkedIn</a></p>
     </div>
   </noscript>
 </body>

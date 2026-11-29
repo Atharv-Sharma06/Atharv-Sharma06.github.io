@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- ID badge on a lanyard: woven strap in a V, steel crimp and snap hook, PVC card -->
+  <defs>
+    <linearGradient id="strap" x1="38.8" y1="9" x2="41.8" y2="4.9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b84a12"/>
+      <stop offset=".45" stop-color="#f08a3a"/>
+      <stop offset="1" stop-color="#d9641f"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c848d"/>
+      <stop offset=".35" stop-color="#f3f5f7"/>
+      <stop offset=".62" stop-color="#b3bac1"/>
+      <stop offset="1" stop-color="#666e77"/>
+    </linearGradient>
+    <linearGradient id="pvc" x1="32" y1="39" x2="88" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#f0f0ee"/>
+      <stop offset="1" stop-color="#d6d6d3"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="39" x2="0" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f08a3a"/>
+      <stop offset="1" stop-color="#c8561a"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="60" x2="0" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d9e1ea"/>
+      <stop offset="1" stop-color="#b2bdca"/>
+    </linearGradient>
+    <path id="card" d="M36.5 39H83.5A4.5 4.5 0 0 1 88 43.5V110.5A4.5 4.5 0 0 1 83.5 115H36.5A4.5 4.5 0 0 1 32 110.5V43.5A4.5 4.5 0 0 1 36.5 39Z
+                       M53.4 43.4A1.8 1.8 0 0 0 53.4 47H66.6A1.8 1.8 0 0 0 66.6 43.4Z"/>
+    <clipPath id="inCard"><use href="#card" clip-rule="evenodd"/></clipPath>
+    <clipPath id="inPhoto"><rect x="47" y="60" width="26" height="26" rx="1.4"/></clipPath>
+    <clipPath id="aboveSlot"><rect x="40" y="20" width="40" height="26.6"/></clipPath>
+    <path id="strand" d="M22-2H34L60.5 20H53.5Z"/>
+  </defs>
+
+  <!-- the strap: back strand in shadow, then the front strand, each with woven edge lines -->
+  <use href="#strand" transform="matrix(-1 0 0 1 120 0)" fill="url(#strap)"/>
+  <use href="#strand" transform="matrix(-1 0 0 1 120 0)" fill="#3d1404" opacity=".28"/>
+  <path d="M95.8-2L66.5 20M87.2-2L60.6 20" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width=".5"/>
+  <use href="#strand" fill="url(#strap)"/>
+  <path d="M24.2-2L54.5 20M31.8-2L59.5 20" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>
+
+  <!-- crimped end cap -->
+  <rect x="52.6" y="17" width="14.8" height="8" rx="1.5" fill="url(#steel)"/>
+  <path d="M53 19.6H67M53 22.4H67" stroke="#3d444c" stroke-opacity=".35" stroke-width=".6"/>
+
+  <g transform="rotate(-4 60 26)">
+    <!-- swivel -->
+    <rect x="57.8" y="24.4" width="4.4" height="4.4" rx="1" fill="url(#steel)"/>
+
+    <!-- the card, slot punched through -->
+    <use href="#card" x=".7" y=".9" fill="#9aa0a6" fill-rule="evenodd"/>
+    <use href="#card" fill="url(#pvc)" fill-rule="evenodd"/>
+    <g clip-path="url(#inCard)">
+      <rect x="32" y="39" width="56" height="16.6" fill="url(#band)"/>
+      <rect x="45" y="50.6" width="30" height="1.6" rx=".8" fill="#fff" opacity=".75"/>
+      <!-- photo -->
+      <rect x="47" y="60" width="26" height="26" rx="1.4" fill="url(#sky)"/>
+      <g clip-path="url(#inPhoto)" fill="#6b7786">
+        <circle cx="60" cy="69.8" r="5.8"/>
+        <path d="M46.5 87C46.5 80.6 52.5 77.2 60 77.2S73.5 80.6 73.5 87Z"/>
+      </g>
+      <rect x="47" y="60" width="26" height="26" rx="1.4" fill="none" stroke="#8b95a1" stroke-width=".6"/>
+      <!-- name and role -->
+      <rect x="42" y="90.4" width="36" height="3.2" rx="1.6" fill="#4a4c50"/>
+      <rect x="46" y="96.6" width="28" height="2" rx="1" fill="#a2a4a8"/>
+      <rect x="50" y="101.4" width="20" height="2" rx="1" fill="#b8babd"/>
+      <rect x="32" y="108.2" width="56" height="6.8" fill="url(#band)"/>
+      <!-- sheen on the plastic -->
+      <path d="M32 39H64L32 81Z" fill="#fff" opacity=".12"/>
+    </g>
+    <use href="#card" fill="none" stroke="#8f959c" stroke-width=".6"/>
+
+    <!-- snap hook, its legs disappearing into the slot -->
+    <g clip-path="url(#aboveSlot)" fill="none" stroke-linecap="round">
+      <path d="M55.4 48V34.4C55.4 31.2 57.4 28.6 60 28.6S64.6 31.2 64.6 34.4V48" stroke="url(#steel)" stroke-width="2.3"/>
+      <path d="M55 48V34.4C55 31 57.2 28.2 60 28.2" stroke="#fff" stroke-opacity=".55" stroke-width=".6"/>
+    </g>
+  </g>
+</svg>
