@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="paper" x1="22" y1="8" x2="98" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdfcf9"/>
+      <stop offset="0.55" stop-color="#f1efe9"/>
+      <stop offset="1" stop-color="#d9d6ce"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="92" y1="103" x2="78" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#bdbab2"/>
+      <stop offset="0.4" stop-color="#f7f6f2"/>
+      <stop offset="1" stop-color="#d8d5cd"/>
+    </linearGradient>
+    <path id="sheet" d="M20 8.4C45 7.6 75 8.6 100 8C100.9 40 100.7 70 100 90C96 98 89 105 80 112H20.6C19.8 75 20.4 40 20 8.4Z"/>
+    <clipPath id="clip"><use href="#sheet"/></clipPath>
+    <path id="g3" d="M0.6-9.2C2-11.4 7-11.2 6.6-8.1C6.3-6.1 4.2-5.6 2.8-5.6C5.4-5.5 7.4-4 7-1.8C6.6 0.9 1.9 1.1 0-0.8"/>
+    <path id="gx" d="M0.4-7C2.2-5.4 4-2.4 6 0M6-7C4-5 2.2-2.4 0.2 0.2"/>
+    <path id="gp" d="M0.5-4.2H6.5M3.5-7.4V-1"/>
+    <path id="gm" d="M0.6-4.4C2.4-4.6 4.4-4.6 6.2-4.3"/>
+    <path id="g5" d="M6.8-11H1.8L1.1-6C3-7 7.4-6.6 7.2-3.2C7 0.3 2.6 1 0.3-0.6"/>
+    <path id="ge" d="M0.3-6C2.4-6.3 4.6-6.3 6.8-6.1M0.3-2.6C2.4-2.9 4.6-2.9 6.8-2.7"/>
+    <path id="g2" d="M0.4-8.4C1.2-11.4 6.8-11.6 6.8-8C6.8-5.2 2.4-2.6 0 0C2.4-0.4 5-0.4 7.4-0.1"/>
+    <path id="g0" d="M3.8-11C0.6-11-0.2 0.2 3.4 0.2C7 0.2 7.6-11 3.6-10.8"/>
+    <path id="g1" d="M1-8.6L3.8-11V0"/>
+    <path id="tick" d="M0-4.5C1.2-3.6 2.2-2 3 0C4.6-4 7-7.6 10.5-10.5"/>
+  </defs>
+  <g transform="rotate(-5 60 60)">
+    <use href="#sheet" fill="url(#paper)"/>
+    <g clip-path="url(#clip)">
+      <path d="M20 38H101M20 54H101M20 70H101M20 86H101M20 102H101" stroke="#a9b8c8" stroke-width="0.6"/>
+      <path d="M100 88.8C93 90.8 84 91.8 75.4 91.2C78.6 97 79.6 104 79 112H80C81.5 104 80 97 77 92C85 92.5 93 91.6 100 90Z" fill="#4a473f" opacity="0.25"/>
+    </g>
+    <rect x="26" y="11.6" width="30" height="3.2" rx="1.2" fill="#4c4c4c"/>
+    <rect x="26" y="18.6" width="42" height="1.8" rx="0.9" fill="#a8a8a8"/>
+    <rect x="62" y="12.4" width="7" height="2" rx="1" fill="#8c8c8c"/>
+    <path d="M70.5 15.6H95" stroke="#9a9a9a" stroke-width="0.6"/>
+    <path d="M72 14.4C73 11.8 74.4 11.6 74.6 14.2S77 14.8 77.8 12.4S80 12.2 80.6 14S83 14.4 85 12.2" fill="none" stroke="#3a3c40" stroke-width="0.9" stroke-linecap="round"/>
+    <rect x="26" y="78.4" width="3" height="2" rx="1" fill="#8c8c8c"/>
+    <rect x="31" y="78.4" width="30" height="2" rx="1" fill="#b4b4b4"/>
+    <g fill="none" stroke="#33353a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(26 36) rotate(-1.2) skewX(-8)">
+        <use href="#g3"/><use href="#gx" x="8.5"/><use href="#gp" x="16"/><use href="#g5" x="23.5"/>
+        <use href="#ge" x="32"/><use href="#g2" x="40"/><use href="#g0" x="48"/>
+      </g>
+      <g transform="translate(27 51.6) rotate(0.8) skewX(-8)">
+        <use href="#g3"/><use href="#gx" x="8.5"/><use href="#ge" x="17"/><use href="#g1" x="25"/><use href="#g5" x="31"/>
+      </g>
+      <g transform="translate(28.4 68) rotate(-0.6) skewX(-8)">
+        <use href="#gx"/><use href="#ge" x="8.5"/><use href="#g3" x="17"/>
+      </g>
+      <g transform="translate(27 100) rotate(-1) skewX(-8)" stroke="#6a6c71" stroke-width="1.4">
+        <use href="#g2"/><use href="#gx" x="8.5"/><use href="#gm" x="16"/>
+      </g>
+    </g>
+    <g fill="none" stroke="#d42a22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#tick" x="85" y="35"/>
+      <use href="#tick" x="85" y="51"/>
+      <path d="M36 73.6C47 74.4 57.8 71.8 59.2 65.6C60.6 59 53.4 54.8 42 54.8C31.2 54.8 23.6 58.6 23.4 64.2C23.2 70.4 31 76.6 41 76.8C46 76.9 50.4 76 53 74.8"/>
+    </g>
+    <path d="M100 90C96 98 89 105 80 112C81.5 104 80 97 77 92C85 92.5 93 91.6 100 90Z" fill="url(#flap)"/>
+  </g>
+</svg>
