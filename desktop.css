@@ -11,6 +11,8 @@
   --dock-h: 56px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
   --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
   --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   font-family: var(--ui);
@@ -39,7 +41,7 @@ button { font: inherit; color: inherit; }
 /* ── The desktop ───────────────────────────────────────────── */
 .desk { position: fixed; inset: 0; z-index: 1; }
 .signature {
-  position: absolute; top: calc(24px + var(--safe-t)); left: 30px; margin: 0;
+  position: absolute; top: calc(24px + var(--safe-t)); left: calc(30px + var(--safe-l)); margin: 0;
   font: italic 400 25px/1 "Instrument Serif", "Iowan Old Style", Georgia, serif;
   letter-spacing: 0.01em;
   color: rgba(255, 255, 255, 0.94);
@@ -52,7 +54,8 @@ button { font: inherit; color: inherit; }
 .files:focus { outline: none; }
 .file-slot {
   position: absolute;
-  left: calc(var(--x) * 1%);
+  /* kept far enough from the edges that a focused file's ring stays on screen */
+  left: clamp(74px, calc(var(--x) * 1%), calc(100% - 74px));
   top: calc(var(--y) * 1%);
   transform: translateX(-50%);
 }
@@ -85,11 +88,11 @@ button { font: inherit; color: inherit; }
   text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 1px rgba(0, 0, 0, 0.7);
 }
-.ext { opacity: 0.62; }
+.ext { color: rgba(255, 255, 255, 0.8); }
 .file:hover .thumb img { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)) brightness(1.06); }
 /* pressed: the filename turns blue, like selecting a file */
 .file.selected .label { background: var(--blue); text-shadow: none; }
-.file.selected .ext { opacity: 0.85; }
+.file.selected .ext { color: rgba(255, 255, 255, 0.9); }
 .file.selected .thumb { background: rgba(255, 255, 255, 0.16); }
 .file:focus { outline: none; }
 .file:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 5px rgba(11, 95, 216, 0.75); }
@@ -149,8 +152,9 @@ button { font: inherit; color: inherit; }
 .win {
   position: relative;
   display: flex; flex-direction: column;
-  /* narrow enough on mid-size screens that the files at the edges stay in view */
-  width: min(clamp(440px, calc(100vw - 340px), 700px), 100%); max-height: 100%;
+  /* narrow enough on mid-size screens to leave the file columns at the edges in view */
+  width: min(700px, max(360px, calc(76vw - 148px)), 100%); max-height: 100%;
+  color-scheme: light;
   overflow: hidden;
   border-radius: 12px;
   background: #fff; color: var(--ink);
@@ -232,11 +236,11 @@ button { font: inherit; color: inherit; }
 .note-contact { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14.5px; }
 .note-contact a, .credit a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .note-contact a:focus-visible, .credit a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
-.credit { margin: 14px 0 0; font-size: 12px; color: #858585; }
+.credit { margin: 14px 0 0; font-size: 12px; color: #666; }
 .credit a { color: inherit; }
 
 /* MathScan AI sample */
-.ms { display: grid; gap: 16px; }
+.ms { display: grid; gap: 16px; container-type: inline-size; }
 .ms-photo {
   position: relative; overflow: hidden;
   padding: 20px 24px 22px 58px;
@@ -282,6 +286,13 @@ button { font: inherit; color: inherit; }
 .ms-result:not(:empty) { padding-left: 13px; border-left: 3px solid #d93025; }
 .ms-verdict { margin: 0; font-size: 15px; line-height: 1.5; color: #222; }
 .ms-proof { margin: 3px 0 0; font-size: 14px; line-height: 1.5; color: #555; }
+@container (max-width: 380px) {
+  .ms-photo { padding: 16px 12px 16px 50px; }
+  .ms-tag { position: static; display: inline-block; margin: 0 0 6px; }
+  .hand { font-size: 25px; line-height: 34px; }
+  .ms-work li { min-height: 34px; }
+  .ms-note { font-size: 17px; white-space: normal; text-align: right; }
+}
 
 /* VEX intake schematic */
 .vx-stage {
@@ -294,7 +305,7 @@ button { font: inherit; color: inherit; }
 }
 .vx-svg { display: block; width: 100%; height: auto; font-family: var(--ui); }
 .vx-floor { stroke: #b8bcc3; stroke-width: 2; stroke-dasharray: 7 6; }
-.vx-small { font-size: 11px; font-weight: 500; fill: #858a93; letter-spacing: 0.08em; }
+.vx-small { font-size: 11px; font-weight: 500; fill: #646973; letter-spacing: 0.08em; }
 .vx-frame { fill: #eceef1; stroke: #3a3e45; stroke-width: 2; }
 .vx-holes circle { fill: #fff; stroke: #9aa0a8; stroke-width: 1.2; }
 .vx-wheel { fill: #fff; stroke: #3a3e45; stroke-width: 2.4; }
@@ -324,11 +335,15 @@ button { font: inherit; color: inherit; }
 .vx-callouts.big { display: none; }
 .vx-callouts.big text { font-size: 24px; }
 .vx-labels text { font-size: 14px; font-weight: 600; fill: #1e2227; }
-.vx-labels .vx-small { font-size: 11px; font-weight: 500; fill: #858a93; }
+.vx-labels .vx-small { font-size: 11px; font-weight: 500; fill: #646973; }
+.vx-orient text { font-size: 11px; font-weight: 600; fill: #646973; letter-spacing: 0.08em; }
+.vx-leaders path { fill: none; stroke: #141414; stroke-width: 1.5; }
 @container (max-width: 520px) {
   .vx-labels { display: none; }
   .vx-callouts { display: none; }
   .vx-callouts.big { display: inline; }
+  .vx-orient text { font-size: 21px; }
+  .vx-leaders path { stroke-width: 2.5; }
 }
 .vx-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 4px; }
 .btn-toggle { background: #f0f1f3; color: #111; }
@@ -349,7 +364,7 @@ button { font: inherit; color: inherit; }
 
 .noscript {
   position: relative; z-index: 2;
-  max-width: 560px; margin: 96px 24px; padding: 20px 22px;
+  max-width: 560px; margin: 96px 24px; padding: 20px 22px; color-scheme: light;
   border-radius: 12px; background: rgba(255, 255, 255, 0.94); color: var(--ink); line-height: 1.5;
 }
 .noscript a { color: var(--ink); }
@@ -363,7 +378,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 640px), (max-height: 520px) and (max-width: 1024px) {
   .desk {
     position: relative; min-height: 100dvh;
-    padding: calc(22px + var(--safe-t)) 18px calc(var(--dock-h) + 44px + var(--safe-b));
+    padding: calc(22px + var(--safe-t)) calc(18px + var(--safe-r)) calc(var(--dock-h) + 44px + var(--safe-b)) calc(18px + var(--safe-l));
   }
   .signature { position: static; margin: 0 0 40px 6px; font-size: 25px; }
   .files {
@@ -382,18 +397,34 @@ button { font: inherit; color: inherit; }
   .win-open .dock { visibility: hidden; }
   .win-open body { overflow: hidden; }
   .win { width: 100%; height: 100%; max-height: none; border-radius: 16px 16px 0 0; }
-  .win-body { padding: 22px 20px calc(28px + var(--safe-b)); }
+  .win-body { padding: 22px calc(20px + var(--safe-r)) calc(28px + var(--safe-b)) calc(20px + var(--safe-l)); }
+  .win-close { left: calc(3px + var(--safe-l)); }
   .win-desc { font-size: 16px; }
   .hand { font-size: 28px; }
   .ms-photo { padding-left: 52px; padding-right: 18px; }
   .ms-tag { right: 28px; }
 }
 
-/* a phone on its side: all four files fit in one row */
+/* a phone on its side: all four files fit in one row, and drawings fit the short sheet */
 @media (max-height: 520px) and (max-width: 1024px) and (min-width: 560px) {
   .signature { margin-bottom: 18px; }
   .files { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px; }
   .thumb { width: 88px; height: 88px; }
+  .vx-svg { max-height: 62vh; }
+}
+/* the narrowest phones: names wrap rather than get cut short */
+@media (max-width: 359px) {
+  .desk { padding-left: calc(12px + var(--safe-l)); padding-right: calc(12px + var(--safe-r)); }
+  .files { gap: 24px 6px; }
+  .label { font-size: 12.5px; white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Windows high contrast and other forced colours */
+@media (forced-colors: active) {
+  .win-dot { border: 1px solid ButtonText; }
+  .win-dot svg { stroke: ButtonText; opacity: 1; }
+  .btn, .dock ul, .win { border: 1px solid ButtonText; }
+  .file.selected .label { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -401,8 +432,14 @@ button { font: inherit; color: inherit; }
 }
 
 @media print {
-  .wallpaper, .dock, .skip { display: none !important; }
+  html::before, .wallpaper, .dock, .skip, .win-scrim, .win-close { display: none !important; }
   html, body { background: #fff !important; color: #000; overflow: visible !important; height: auto !important; }
   .desk { position: static; }
-  .signature, .label { color: #000; text-shadow: none; }
+  .signature, .label, .ext { color: #000; text-shadow: none; }
+  .win-open .desk { display: none; }
+  .win-layer { position: static; display: block; padding: 0; }
+  .win { width: auto; max-height: none; overflow: visible; box-shadow: none; transform: none !important; opacity: 1 !important; }
+  .win-body { overflow: visible; }
+  .btn { color: #000 !important; background: none !important; border: 1px solid #000; }
+  .win-links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
 }

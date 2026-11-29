@@ -1,5 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
-   Everything on the desktop comes from this file.
+   The desktop's files, their windows and the dock come from this file.
+   (The signature, page title and the short no-JavaScript summary are
+   written straight into index.html; update those by hand if they change.)
 
    Add a project: copy one of the objects in `projects`, give it a new
    `id`, a thumbnail and a position, and it appears as a new file.
@@ -18,11 +20,13 @@
               { type: 'vex-schematic' }  the intake drawing with its pin-path toggle
    Wallpaper  Replace assets/wallpaper/desktop.jpg (landscape) and
               assets/wallpaper/phone.jpg (portrait) with files of the
-              same names, then update `wallpaper` below.
+              same names, and update the photo credit below. index.html
+              also paints two tiny blurred copies of the old photo while
+              the new one loads: replace the two data: URLs in its <style>
+              with small copies of the new photo, or delete them.
    ───────────────────────────────────────────────────────────── */
 
 export const site = {
-  name: 'Atharv Sharma',
   wallpaper: {
     credit: { text: 'Wallpaper photo by Farkas Mario on Unsplash', href: 'https://unsplash.com/photos/lh0yOHVn_ic' },
   },
@@ -45,7 +49,7 @@ export const projects = [
     position: { x: 9, y: 18 },
     title: 'MathScan AI',
     description:
-      'I built an iOS app that reads a photographed math worksheet with OCR, then uses an LLM to give step-by-step feedback on the work, not just the final answer. It earned second place at a science fair.',
+      'I built an iOS app that reads a photographed math worksheet with OCR, then uses an LLM to give step-by-step feedback on the work. It earned second place at a science fair.',
     facts: ['iOS app', 'OCR + LLM', '2nd place, science fair'],
     visual: { type: 'mathscan-demo' },
   },
@@ -57,7 +61,7 @@ export const projects = [
     position: { x: 88, y: 9 },
     title: 'VEX Robotics',
     description:
-      'I build competition robots for VEX Robotics. This is the intake I designed: two wide drums wrapped in rubber bands spin toward each other, grab a pin and draw it inward, and a guide plate steers it toward the scoring mechanism.',
+      'I build competition robots in VEX Robotics. Here is how the intake works: two wide drums wrapped in rubber bands spin toward each other, grab a pin and draw it inward, then a guide plate steers it toward the scoring mechanism.',
     facts: ['Competition robot', 'Intake design', 'Rubber-band drums + guide plate'],
     visual: { type: 'vex-schematic' },
   },
@@ -91,7 +95,7 @@ export const projects = [
     title: 'About Atharv',
     note: [
       'Hi, I’m Atharv, a high school freshman.',
-      'I’ve been coding in Python since 2022. The project I’m proudest of so far is MathScan AI, an app that reads a photo of a math worksheet and explains, step by step, where the work went wrong.',
+      'I’ve been coding in Python since 2022. I built MathScan AI, an app that reads a photo of a math worksheet and explains, step by step, where the work went wrong.',
       'Right now I’m most interested in computer vision, AI agents and robotics: software that can see, plan and move real hardware.',
     ],
     facts: ['Freshman', 'Python since 2022', 'Computer vision · AI agents · Robotics'],

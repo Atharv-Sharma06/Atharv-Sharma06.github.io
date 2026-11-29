@@ -16,13 +16,17 @@
   <link rel="preload" as="image" href="assets/wallpaper/desktop.jpg" media="(min-width: 641px)" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/wallpaper/phone.jpg" media="(max-width: 640px)" fetchpriority="high" />
   <style>
-    html { background: #141414 url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAAQABgBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AOW8NwGWNiy/LnitLVbUCNYG2oJFYh2OBkdq5G4t1Z3a1DNGozz1FbOi35trJ8ICU6Attz+NYckjvOx3O2SeGbP61aiZbaBjg72G3GeDX//Z") 50% 50% / cover no-repeat fixed; }
-    @media (max-width: 640px) { html { background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAAVAAwBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMSZA0Yt1UmSRSVrn201M8z4YcMpA4OelK+uXcjxklIzHnayDBGapPI8kjO5JZjknHWolG44JNW1SMKPl/Wv/9k="); } }
+    html { background: #141414; }
+    html::before { content: ""; position: fixed; inset: -6%; z-index: -1; background: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAAQABgBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AOW8NwGWNiy/LnitLVbUCNYG2oJFYh2OBkdq5G4t1Z3a1DNGozz1FbOi35trJ8ICU6Attz+NYckjvOx3O2SeGbP61aiZbaBjg72G3GeDX//Z") 50% 50% / cover no-repeat; filter: blur(22px); }
+    @media (max-width: 640px) { html::before { background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAAVAAwBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AMSZA0Yt1UmSRSVrn201M8z4YcMpA4OelK+uXcjxklIzHnayDBGapPI8kjO5JZjknHWolG44JNW1SMKPl/Wv/9k="); } }
   </style>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <!-- the fonts are decoration: load them without holding up the first paint -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" /></noscript>
   <link rel="stylesheet" href="desktop.css" />
   <link rel="modulepreload" href="projects.js" />
   <link rel="modulepreload" href="widgets.js" />
@@ -33,7 +37,7 @@
 
   <picture class="wallpaper" aria-hidden="true">
     <source media="(max-width: 640px)" srcset="assets/wallpaper/phone.jpg" width="1080" height="1920" />
-    <img src="assets/wallpaper/desktop.jpg" alt="" width="2400" height="1600" fetchpriority="high" decoding="async" />
+    <img src="assets/wallpaper/desktop.jpg" alt="" width="2800" height="1867" fetchpriority="high" decoding="async" />
   </picture>
 
   <main class="desk" aria-labelledby="signature">

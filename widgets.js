@@ -76,7 +76,6 @@ const VEX_SVG = `
 
   <!-- field -->
   <line class="vx-floor" x1="16" y1="346" x2="664" y2="346" />
-  <text class="vx-small" x="664" y="368" text-anchor="end">Field tile</text>
 
   <!-- chassis, wheels and the tower the intake hangs from -->
   <rect class="vx-frame" x="206" y="292" width="430" height="20" rx="3" />
@@ -112,13 +111,13 @@ const VEX_SVG = `
     <circle cx="138" cy="270" r="26" class="vx-band" />
     <circle cx="138" cy="270" r="17" class="vx-core" />
     <circle cx="138" cy="270" r="4" class="vx-axle" />
-    <path class="vx-spin" d="M106 248 A 38 38 0 0 1 170 248" marker-end="url(#vx-spin)" />
+    <path class="vx-spin" d="M170 248 A 38 38 0 0 0 106 248" marker-end="url(#vx-spin)" />
   </g>
   <g class="vx-drum">
     <circle cx="134" cy="326" r="17" class="vx-band" />
     <circle cx="134" cy="326" r="10" class="vx-core" />
     <circle cx="134" cy="326" r="3.5" class="vx-axle" />
-    <path class="vx-spin" d="M160 312 A 28 28 0 0 0 110 310" marker-end="url(#vx-spin)" />
+    <path class="vx-spin" d="M110 310 A 28 28 0 0 1 160 312" marker-end="url(#vx-spin)" />
   </g>
 
   <!-- the route a pin takes, shown by the toggle -->
@@ -128,18 +127,22 @@ const VEX_SVG = `
   </g>
 
   <!-- numbered callouts (the legend below the drawing names them); a larger set for narrow windows -->
-  ${[{ cls: 'vx-callouts', r: 12, dy: 4.5 }, { cls: 'vx-callouts big', r: 21, dy: 8.5 }].map(({ cls, r, dy }) => `
+  <g class="vx-leaders" aria-hidden="true"><path d="M90 262 L 113 268 M 90 262 L 119 318" /></g>
+  ${[{ cls: 'vx-callouts', r: 12, dy: 4.5 }, { cls: 'vx-callouts big', r: 19, dy: 8 }].map(({ cls, r, dy }) => `
   <g class="${cls}" aria-hidden="true">
-    ${[[40, 296, 1], [92, 214, 2], [92, 370 - (r - 12), 2], [296, 268, 3], [411, 54 + (r - 12), 4]]
+    ${[[36, 302, 1], [84, 260, 2], [296, 268, 3], [411, 54 + (r - 12), 4]]
       .map(([x, y, n]) => `<g transform="translate(${x} ${y})"><circle r="${r}" /><text y="${dy}">${n}</text></g>`).join('')}
   </g>`).join('')}
   <g class="vx-labels" aria-hidden="true">
-    <text x="58" y="300">Pin</text>
-    <text x="16" y="196">Rubber-band drums</text>
+    <text x="54" y="292">Pin</text>
+    <text x="16" y="206">Rubber-band drums</text>
     <text x="314" y="272">Guide plate</text>
     <text x="429" y="58">Scoring mechanism</text>
-    <text class="vx-small" x="16" y="30">SIDE VIEW</text>
-    <text class="vx-small" x="16" y="48">← front of robot</text>
+    <text class="vx-small" x="664" y="368" text-anchor="end">Field tile</text>
+  </g>
+  <g class="vx-orient" aria-hidden="true">
+    <text x="16" y="30">SIDE VIEW</text>
+    <text x="16" y="50">← front of robot</text>
   </g>
 </svg>`;
 
