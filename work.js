@@ -41,7 +41,7 @@ export const files = [
           text: 'I design, build and maintain my own software projects in AI, finance and data science, from research and planning through deployment and iteration.' },
         { when: 'Now', role: 'Contributor', org: 'FinanceMeta', now: true,
           text: 'Developing financial-literacy project ideas and member engagement.' },
-        { when: 'Present', role: 'Hackathons', org: 'Competitor', now: true,
+        { when: 'Present', role: 'Competitor', org: 'Hackathons', now: true,
           text: 'I build financial data tools under time pressure and pitch them to technical judges. I built QuantifyAI solo and won 1st place in Education at a Minorities in STEM hackathon.' },
         { when: '2023 – 26', role: 'Team leader', org: 'Data science teams',
           text: 'I led multi-person data science and finance projects from concept to final presentation, with stand-ups, shared goals and short progress reports.' },
