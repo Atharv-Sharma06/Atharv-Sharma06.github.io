@@ -47,6 +47,11 @@ button { font: inherit; color: inherit; }
   color: rgba(255, 255, 255, 0.94);
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
 }
+.place {
+  display: block; margin-top: 7px;
+  font: 600 11px/1.2 var(--ui); font-style: normal; letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
 .files {
   list-style: none; margin: 0; padding: 0;
   position: absolute; inset: 0 0 calc(var(--dock-h) + 28px + var(--safe-b));
@@ -68,6 +73,7 @@ button { font: inherit; color: inherit; }
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+a.file { color: inherit; text-decoration: none; }
 .thumb {
   display: grid; place-items: end center;
   width: 88px; height: 88px; padding: 3px;
@@ -85,7 +91,9 @@ button { font: inherit; color: inherit; }
   padding: 2px 7px 3px;
   border-radius: 5px;
   font-size: 12.5px; font-weight: 500; line-height: 1.3; letter-spacing: 0.005em;
-  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  /* long names wrap onto a second line, as on a desktop */
+  text-align: center; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 1px rgba(0, 0, 0, 0.7);
 }
 .ext { color: rgba(255, 255, 255, 0.8); }
@@ -125,6 +133,11 @@ button { font: inherit; color: inherit; }
 .dock-btn:active { transform: scale(0.93); }
 .dock-btn:focus { outline: none; }
 .dock-btn:focus-visible { outline: 2px solid #fff; outline-offset: 0; background: rgba(255, 255, 255, 0.14); }
+.dock-btn.here::after {
+  content: ""; position: absolute; left: 50%; bottom: 2px;
+  width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
 .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ico .fill { fill: currentColor; stroke: none; }
 .dock-sep { width: 1px; height: 26px; margin: 0 4px; background: rgba(255, 255, 255, 0.22); }
@@ -185,8 +198,9 @@ button { font: inherit; color: inherit; }
 .win-close:focus-visible .win-dot { outline: 2px solid var(--blue); outline-offset: 3px; }
 .win-file { margin: 0; font-size: 12.5px; font-weight: 500; color: #6b6b6b; letter-spacing: 0.01em; }
 .win-body { flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; padding: 30px 36px 36px; }
-.win-title { margin: 0 0 10px; font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+.win-title { text-wrap: balance; margin: 0 0 10px; font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
 .win-title:focus { outline: none; }
+.win-sub { margin: -2px 0 12px; font-size: 15.5px; font-style: italic; line-height: 1.45; color: #555; }
 .win-desc { margin: 0 0 16px; max-width: 64ch; font-size: 16.5px; line-height: 1.55; color: #2b2b2b; }
 .win-facts { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .win-facts li { padding: 6px 11px; border-radius: 999px; background: #f0f1f3; color: #222; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
@@ -203,6 +217,8 @@ button { font: inherit; color: inherit; }
 .btn .ico { width: 16px; height: 16px; stroke-width: 2.2; }
 .btn-dark { background: #111; color: #fff; }
 .btn-dark:hover { background: #2c2c2c; }
+.btn-light { background: #eef0f2; color: #111; }
+.btn-light:hover { background: #e2e5e9; }
 .btn:focus { outline: none; }
 .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
@@ -287,10 +303,11 @@ button { font: inherit; color: inherit; }
 .ms-verdict { margin: 0; font-size: 15px; line-height: 1.5; color: #222; }
 .ms-proof { margin: 3px 0 0; font-size: 14px; line-height: 1.5; color: #555; }
 @container (max-width: 380px) {
-  .ms-photo { padding: 16px 12px 16px 50px; }
-  .ms-tag { position: static; display: inline-block; margin: 0 0 6px; }
-  .hand { font-size: 25px; line-height: 34px; }
-  .ms-work li { min-height: 34px; }
+  .ms-photo { padding: 9px 12px 16px 50px; }
+  .ms-tag { position: static; display: block; width: max-content; height: 24px; margin: 7px 0 7px; line-height: 12px; }
+  .ms-q { margin: 0; line-height: 38px; }
+  .hand { font-size: 25px; line-height: 38px; }
+  .ms-work li { min-height: 38px; }
   .ms-note { font-size: 17px; white-space: normal; text-align: right; }
 }
 
@@ -362,6 +379,75 @@ button { font: inherit; color: inherit; }
   font-size: 12px; font-weight: 700; transform: translateY(5px);
 }
 
+/* a timeline of roles */
+.timeline { container-type: inline-size; }
+.timeline ol { position: relative; list-style: none; margin: 0; padding: 0; }
+.timeline ol::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 14px; width: 2px; background: #e3e5e8; }
+.timeline li { position: relative; display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 2px 18px; padding: 0 0 18px 28px; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before {
+  content: ""; position: absolute; left: 0; top: 5px;
+  width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #a3a8b0;
+}
+.timeline li.now::before { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11, 95, 216, 0.15); }
+.tl-when { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.7; color: #5f6368; }
+.tl-role { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.tl-org { font-weight: 500; color: #5f6368; }
+.tl-text { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; color: #3c4043; }
+@container (max-width: 460px) { .timeline li { grid-template-columns: minmax(0, 1fr); } }
+
+/* a method as steps, then the results */
+.flow { container-type: inline-size; }
+.vis-kicker { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6368; }
+.flow-steps { list-style: none; counter-reset: s; display: grid; gap: 10px; margin: 0 0 24px; padding: 0; }
+.flow-steps li {
+  counter-increment: s; position: relative;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border: 1px solid #e3e5e8; border-radius: 10px; background: #fafafb;
+  font-size: 14.5px; line-height: 1.45; color: #222;
+}
+.flow-steps li::before {
+  content: counter(s); flex: none; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%; background: #141414; color: #fff; font-size: 12px; font-weight: 700;
+}
+.flow-steps li:not(:last-child)::after { content: ""; position: absolute; left: 26px; bottom: -11px; width: 2px; height: 10px; background: #c9cdd3; }
+.flow-results { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; }
+.flow-results li { display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 15px; border-radius: 12px; background: #141414; color: #fff; }
+.flow-results b { font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.flow-results span { font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.8); }
+@container (max-width: 520px) { .flow-results { grid-template-columns: minmax(0, 1fr); } }
+
+/* a PDF shown as its pages */
+.doc-pages { display: grid; justify-items: center; gap: 14px; padding: 20px; border-radius: 12px; background: #eceef1; }
+.doc-page {
+  display: block; width: min(100%, 540px); overflow: hidden; border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 18px 40px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s;
+}
+.doc-page:hover { transform: translateY(-2px); }
+.doc-page:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.doc-page img { display: block; width: 100%; height: auto; }
+
+/* ── The cursor: a soft work-lamp light, and a little depth ── */
+/* desktop.js sets --lx/--ly (the light) and --px/--py (-1…1) as the mouse moves */
+.lamp {
+  position: fixed; left: 0; top: 0; z-index: 0;
+  width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 240, 214, 0.58), rgba(255, 240, 214, 0.2) 46%, rgba(255, 240, 214, 0) 100%);
+  mix-blend-mode: soft-light;
+  transform: translate3d(var(--lx, 50vw), var(--ly, 50vh), 0);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.lamp.on { opacity: 1; }
+.wallpaper img { transform: translate3d(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -9px), 0) scale(1.03); }
+
+/* moving between the two desktops: a short crossfade where the browser can */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+
 .noscript {
   position: relative; z-index: 2;
   max-width: 560px; margin: 96px 24px; padding: 20px 22px; color-scheme: light;
@@ -371,6 +457,7 @@ button { font: inherit; color: inherit; }
 
 /* ── Desktop screens: nothing scrolls but the window ───────── */
 @media (min-width: 641px) and (min-height: 521px), (min-width: 1025px) {
+  .files { transform: translate3d(calc(var(--px, 0) * 4px), calc(var(--py, 0) * 3px), 0); }
   html, body { height: 100%; overflow: hidden; }
 }
 
@@ -380,16 +467,16 @@ button { font: inherit; color: inherit; }
     position: relative; min-height: 100dvh;
     padding: calc(22px + var(--safe-t)) calc(18px + var(--safe-r)) calc(var(--dock-h) + 44px + var(--safe-b)) calc(18px + var(--safe-l));
   }
-  .signature { position: static; margin: 0 0 40px 6px; font-size: 25px; }
+  .signature { position: static; margin: 0 0 30px 6px; font-size: 25px; }
   .files {
     position: static;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 10px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px;
     max-width: 420px; margin: 0 auto;
   }
   .file-slot { position: static; transform: none; display: flex; justify-content: center; }
   .file { width: 100%; max-width: 168px; padding: 10px 4px 12px; }
-  .thumb { width: 100px; height: 100px; }
-  .thumb-wide img { width: 96px; height: 63px; }
+  .thumb { width: 92px; height: 92px; }
+  .thumb-wide img { width: 90px; height: 59px; }
   .label { max-width: 100%; font-size: 13.5px; }
   .win-layer { align-items: flex-end; padding: calc(10px + var(--safe-t)) 0 0; }
   .win-scrim { background: rgba(0, 0, 0, 0.4); }
@@ -405,12 +492,12 @@ button { font: inherit; color: inherit; }
   .ms-tag { right: 28px; }
 }
 
-/* a phone on its side: all four files fit in one row, and drawings fit the short sheet */
+/* a phone on its side: all the files fit in one row, and drawings fit the short sheet */
 @media (max-height: 520px) and (max-width: 1024px) and (min-width: 560px) {
   .signature { margin-bottom: 18px; }
-  .files { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px; }
+  .files { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); max-width: 880px; }
   .thumb { width: 88px; height: 88px; }
-  .vx-svg { max-height: 62vh; }
+  .vx-stage { max-width: calc(62vh * 680 / 384); margin-inline: auto; }
 }
 /* the narrowest phones: names wrap rather than get cut short */
 @media (max-width: 359px) {
@@ -425,14 +512,21 @@ button { font: inherit; color: inherit; }
   .win-dot svg { stroke: ButtonText; opacity: 1; }
   .btn, .dock ul, .win { border: 1px solid ButtonText; }
   .file.selected .label { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .file.selected .ext { color: HighlightText; }
+  .vx-stage { forced-color-adjust: none; }
+  .switch { border: 1px solid ButtonText; }
+  .switch::after { background: ButtonText; }
+  [aria-pressed="true"] .switch { background: Highlight; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  @view-transition { navigation: none; }
+  .wallpaper img { transform: none; }
 }
 
 @media print {
-  html::before, .wallpaper, .dock, .skip, .win-scrim, .win-close { display: none !important; }
+  html::before, .wallpaper, .lamp, .dock, .skip, .win-scrim, .win-close { display: none !important; }
   html, body { background: #fff !important; color: #000; overflow: visible !important; height: auto !important; }
   .desk { position: static; }
   .signature, .label, .ext { color: #000; text-shadow: none; }

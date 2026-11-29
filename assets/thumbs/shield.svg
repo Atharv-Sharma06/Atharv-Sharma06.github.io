@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- heater shield in steel: riveted bevelled rim, slate face faceted along a centre ridge,
+       and a chat bubble whose bracketed line has one segment crossed out in red -->
+  <defs>
+    <linearGradient id="rim" x1="18" y1="11" x2="102" y2="109" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6f8fa"/>
+      <stop offset=".3" stop-color="#c3cbd3"/>
+      <stop offset=".55" stop-color="#8c96a1"/>
+      <stop offset=".75" stop-color="#b9c1c9"/>
+      <stop offset="1" stop-color="#5e6771"/>
+    </linearGradient>
+    <linearGradient id="lit" x1="18" y1="11" x2="102" y2="109" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#6b7581"/>
+      <stop offset="1" stop-color="#262c33"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="24" y1="17" x2="96" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8d9bab"/>
+      <stop offset=".5" stop-color="#5f6d7d"/>
+      <stop offset="1" stop-color="#36414d"/>
+    </linearGradient>
+    <linearGradient id="sunk" x1="24" y1="17" x2="96" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a323b"/>
+      <stop offset=".55" stop-color="#5b6672"/>
+      <stop offset="1" stop-color="#eef2f5"/>
+    </linearGradient>
+    <linearGradient id="bubble" x1="0" y1="35" x2="0" y2="73" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbfcfd"/>
+      <stop offset="1" stop-color="#d3dae1"/>
+    </linearGradient>
+    <radialGradient id="rivet" cx=".35" cy=".35" r=".7">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#7d8792"/>
+    </radialGradient>
+    <path id="face" d="M24 17.6Q60 25 96 17.6V48.4C96 74.5 80.6 90.6 60 102.2C39.4 90.6 24 74.5 24 48.4Z"/>
+    <clipPath id="in"><use href="#face"/></clipPath>
+  </defs>
+  <!-- rim, with a glint down its lit edge and three rivets across the top -->
+  <path d="M18 11Q60 19 102 11V48C102 78 84 96 60 109C36 96 18 78 18 48Z" fill="url(#rim)" stroke="url(#lit)" stroke-width=".9"/>
+  <path d="M19.8 17V47C19.8 70 32 88 50 100.4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-linecap="round"/>
+  <g fill="url(#rivet)" stroke="#3a424b" stroke-opacity=".6" stroke-width=".4">
+    <circle cx="21.2" cy="14.8" r="1.5"/>
+    <circle cx="60" cy="18.4" r="1.5"/>
+    <circle cx="98.8" cy="14.8" r="1.5"/>
+  </g>
+  <!-- face: right plane in shade, a lit ridge, sheen down the left -->
+  <use href="#face" fill="url(#slate)"/>
+  <g clip-path="url(#in)">
+    <path d="M60 10V110H100V10Z" fill="#0d1217" opacity=".2"/>
+    <path d="M59.4 10V110" stroke="#fff" stroke-opacity=".28" stroke-width=".9"/>
+    <path d="M25 19Q36 21.6 46 22.4C42 46 46 74 58 100.6C40 90 25 75 25 48.4Z" fill="#fff" opacity=".12"/>
+    <path d="M31 20.6Q35 21.4 38 21.8C35 46 39 72 52 96.6C47 93 43 89 40 85C33 72 30 60 31 20.6Z" fill="#fff" opacity=".09"/>
+  </g>
+  <use href="#face" fill="none" stroke="url(#sunk)" stroke-width="1.4"/>
+  <!-- chat bubble -->
+  <path d="M41 33H79A9.5 9.5 0 0 1 88.5 42.5V52.5A9.5 9.5 0 0 1 79 62H55L41.5 72.5L45.5 62H41A9.5 9.5 0 0 1 31.5 52.5V42.5A9.5 9.5 0 0 1 41 33Z" fill="url(#bubble)" stroke="#2b333c" stroke-opacity=".45" stroke-width=".8"/>
+  <!-- [ code line ], the injected segment crossed out -->
+  <g fill="none" stroke="#323b46" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40.5 40.5H38V54.5H40.5M79.5 40.5H82V54.5H79.5" stroke-width="2.6"/>
+    <path d="M43.5 47.5H49.5M53 47.5H56.5M73.5 47.5H76.5" stroke-width="3"/>
+    <path d="M60.5 47.5H69.5" stroke="#7d8792" stroke-width="3"/>
+  </g>
+  <path d="M60 42.5L70 52.5M70 42.5L60 52.5" stroke="#d42a22" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

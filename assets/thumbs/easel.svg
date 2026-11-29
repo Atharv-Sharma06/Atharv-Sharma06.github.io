@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- presentation board on a wooden tripod easel: rising bar chart with a trend line -->
+  <defs>
+    <linearGradient id="slide" x1="16" y1="14" x2="104" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fdfdfb"/>
+      <stop offset=".6" stop-color="#f0efeb"/>
+      <stop offset="1" stop-color="#d9d6ce"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="14" y1="12" x2="106" y2="69" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f2f4f6"/>
+      <stop offset=".5" stop-color="#a7afb7"/>
+      <stop offset="1" stop-color="#5d646c"/>
+    </linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e6b47a"/>
+      <stop offset=".45" stop-color="#b0703c"/>
+      <stop offset="1" stop-color="#6e3f1c"/>
+    </linearGradient>
+    <linearGradient id="rear" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9a5e2f"/>
+      <stop offset="1" stop-color="#5a3315"/>
+    </linearGradient>
+    <linearGradient id="tray" x1="0" y1="66" x2="0" y2="73" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0c48c"/>
+      <stop offset=".3" stop-color="#c1834a"/>
+      <stop offset="1" stop-color="#6e3f1c"/>
+    </linearGradient>
+    <linearGradient id="clamp" x1="0" y1="8.6" x2="0" y2="15.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0c48c"/>
+      <stop offset=".35" stop-color="#c1834a"/>
+      <stop offset="1" stop-color="#7a4620"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2f4f6"/>
+      <stop offset=".5" stop-color="#9aa2ab"/>
+      <stop offset="1" stop-color="#4b525a"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="73" x2="0" y2="81" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a0d04" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1a0d04" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="drop" x1="0" y1="15.4" x2="0" y2="17.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a2a1c" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#3a2a1c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="34" x2="0" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f86d2"/>
+      <stop offset="1" stop-color="#24479f"/>
+    </linearGradient>
+    <path id="legs" d="M35.1 60H42.3L21.4 116H15.8ZM77.7 60H84.9L104.2 116H98.6ZM57.6 60H62.4L61.7 107H58.3Z"/>
+    <clipPath id="legclip"><use href="#legs"/></clipPath>
+  </defs>
+  <!-- rear leg, set back, then the two splayed front legs -->
+  <path d="M57.6 60H62.4L61.7 107H58.3Z" fill="url(#rear)"/>
+  <path d="M35.1 60H42.3L21.4 116H15.8Z" fill="url(#leg)"/>
+  <path d="M77.7 60H84.9L104.2 116H98.6Z" fill="url(#leg)"/>
+  <path d="M31.2 75L18.3 112M84.6 75L98.2 112" stroke="#ffe6c2" stroke-opacity=".45" stroke-width=".7"/>
+  <path d="M32.4 80L20.6 113M90.1 82L100.9 113" stroke="#5a3214" stroke-opacity=".3" stroke-width=".5"/>
+  <rect x="14" y="73" width="92" height="8" fill="url(#shade)" clip-path="url(#legclip)"/>
+  <!-- steel ferrules on the feet -->
+  <path d="M17.35 111.5H23.08L21.4 116H15.8Z" fill="url(#steel)"/>
+  <path d="M96.92 111.5H102.65L104.2 116H98.6Z" fill="url(#steel)"/>
+  <!-- mast poking above the board -->
+  <path d="M57.6 12V4.6Q57.6 2.6 60 2.6T62.4 4.6V12Z" fill="url(#leg)"/>
+  <!-- the board -->
+  <rect x="14" y="12" width="92" height="57" rx="1.6" fill="url(#frame)"/>
+  <rect x="16.2" y="14.2" width="87.6" height="52.6" rx=".6" fill="url(#slide)" stroke="#4b525a" stroke-opacity=".45" stroke-width=".4"/>
+  <!-- title -->
+  <rect x="22" y="19.4" width="26" height="3.4" rx="1.2" fill="#4c4c4c"/>
+  <rect x="22" y="25.2" width="36" height="1.8" rx=".9" fill="#a8a8a8"/>
+  <!-- grid and axes -->
+  <path d="M27 37.5H98M27 45H98M27 52.5H98" stroke="#cfcdc6" stroke-width=".5"/>
+  <path d="M27 31V60.5H98" fill="none" stroke="#6f7072" stroke-width=".9" stroke-linejoin="round"/>
+  <!-- rising bars -->
+  <g fill="url(#bar)">
+    <rect x="31" y="52" width="9" height="8.5"/>
+    <rect x="44" y="47.5" width="9" height="13"/>
+    <rect x="57" y="44" width="9" height="16.5"/>
+    <rect x="70" y="39" width="9" height="21.5"/>
+    <rect x="83" y="34" width="9" height="26.5"/>
+  </g>
+  <path d="M31 52.3H40M44 47.8H53M57 44.3H66M70 39.3H79M83 34.3H92" stroke="#9cc0ee" stroke-width=".6"/>
+  <!-- trend line -->
+  <path d="M35.5 46L48.5 41.5L61.5 37L74.5 29L87.5 24.5" fill="none" stroke="#d42a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#d42a22" stroke="#fdfdfb" stroke-width=".6">
+    <circle cx="35.5" cy="46" r="1.7"/>
+    <circle cx="48.5" cy="41.5" r="1.7"/>
+    <circle cx="61.5" cy="37" r="1.7"/>
+    <circle cx="74.5" cy="29" r="1.7"/>
+    <circle cx="87.5" cy="24.5" r="1.7"/>
+  </g>
+  <!-- clamp gripping the top edge, with its soft shadow on the slide -->
+  <rect x="53" y="15.4" width="14" height="2.4" fill="url(#drop)"/>
+  <rect x="52.5" y="8.6" width="15" height="6.8" rx="1" fill="url(#clamp)"/>
+  <path d="M53.5 9.3H66.5" stroke="#fbe0b8" stroke-width=".5"/>
+  <circle cx="60" cy="12" r="1.3" fill="url(#steel)" stroke="#4b525a" stroke-width=".4"/>
+  <!-- ledge the board rests on -->
+  <path d="M23 66.5H97L96 73H24Z" fill="url(#tray)"/>
+  <path d="M23.2 66.8H96.8" stroke="#fbe0b8" stroke-width=".6"/>
+  <g fill="#c6ccd2" stroke="#4b525a" stroke-width=".4">
+    <circle cx="35.2" cy="69.8" r="1"/>
+    <circle cx="84.8" cy="69.8" r="1"/>
+  </g>
+</svg>

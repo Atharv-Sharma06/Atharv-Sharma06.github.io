@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Work &amp; Research · Atharv Sharma</title>
+  <meta name="description" content="Atharv Sharma’s work experience, research and résumé: a software engineer at Moonshot (YC) and the sole author of a study on earnings-call language and stock returns." />
+  <meta name="theme-color" content="#111111" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-style='italic' font-size='19' fill='%23fff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+  <meta property="og:title" content="Work &amp; Research · Atharv Sharma" />
+  <meta property="og:description" content="Work experience, research and résumé." />
+  <meta property="og:type" content="website" />
+
+  <!-- The wallpaper is the first thing on screen: fetch it before anything else, and paint a tiny blurred copy until it lands. -->
+  <link rel="preload" as="image" href="assets/wallpaper/work-desktop.jpg" media="(min-width: 641px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/wallpaper/work-phone.jpg" media="(max-width: 640px)" fetchpriority="high" />
+  <style>
+    html { background: #141414; }
+    html::before { content: ""; position: fixed; inset: -6%; z-index: -1; background: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAAQABgBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/APNYIXnmSKMZZzgV2Oo+CI7O0E/29HcjJQDge2e9cjc2xgcrkHHpSWk/kTK4OCpznGa2ZNeBt1h8yV9igA5wDj1GKx7i4MzEkda//9k=") 50% 50% / cover no-repeat; filter: blur(22px); }
+    @media (max-width: 640px) { html::before { background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAAVAAwBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/AOP0Lwvfa5ayS2oRVRsFpMgEY7U258M3dtMYmAYjuDW74c1+S1tTawDK+WGO0fxc5/TFQ3l9PJcM5ik59R1rkhdziPy/M+XOcECozK5OS36V/9k="); } }
+  </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- the fonts are decoration: load them without holding up the first paint -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Instrument+Serif:ital@1&display=swap" /></noscript>
+  <link rel="stylesheet" href="desktop.css" />
+  <link rel="modulepreload" href="desktop.js" />
+  <link rel="modulepreload" href="widgets.js" />
+  <link rel="modulepreload" href="site.js" />
+  <link rel="modulepreload" href="work.js" />
+  <script type="module">
+    import { boot } from './desktop.js';
+    import { site, files } from './work.js';
+    boot(site, files);
+  </script>
+</head>
+<body data-page="work.html">
+  <a class="skip" href="#files">Skip to projects</a>
+
+  <picture class="wallpaper" aria-hidden="true">
+    <source media="(max-width: 640px)" srcset="assets/wallpaper/work-phone.jpg" width="1050" height="1867" />
+    <img src="assets/wallpaper/work-desktop.jpg" alt="" width="2800" height="1867" fetchpriority="high" decoding="async" />
+  </picture>
+
+  <main class="desk" aria-labelledby="signature">
+    <h1 class="signature" id="signature">Atharv Sharma <span class="place">Work &amp; Research</span></h1>
+    <p class="sr">Work and research desktop. Each file opens a window; the Projects folder goes back to the projects desktop.</p>
+    <!-- desktop.js draws the files here from work.js -->
+    <ul class="files" id="files" aria-label="Work and research" tabindex="-1"></ul>
+  </main>
+
+  <nav class="dock" aria-label="Dock"><ul id="dock"></ul></nav>
+
+  <div class="win-layer" id="win-layer" hidden>
+    <div class="win-scrim" id="win-scrim"></div>
+    <section class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <header class="win-bar">
+        <button type="button" class="win-close" id="win-close" aria-label="Close">
+          <span class="win-dot" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 7l10 10M17 7 7 17" /></svg></span>
+        </button>
+        <p class="win-file" id="win-file" aria-hidden="true"></p>
+      </header>
+      <div class="win-body" id="win-body">
+        <h2 class="win-title" id="win-title" tabindex="-1"></h2>
+        <div class="win-content" id="win-content"></div>
+      </div>
+    </section>
+  </div>
+
+  <noscript>
+    <div class="noscript">
+      <p>This desktop needs JavaScript to open its files. In short:</p>
+      <ul>
+        <li><b>Work</b>: software engineer at Moonshot (YC) since August 2026; independent software developer; contributor at FinanceMeta.</li>
+        <li><b>Research</b>: <a href="https://doi.org/10.5281/zenodo.21875292">Does Deviation from Prior Earnings-Call Language Predict Stock Returns?</a> (sole author, Zenodo, Aug 2026; major revision at NHSJS), and a systematization of knowledge on prompt-injection attacks and defenses (lead author, in progress).</li>
+      </ul>
+      <p><a href="resume.pdf">Résumé (PDF)</a> · <a href="index.html">Projects</a> · <a href="https://github.com/Atharv-Sharma06">GitHub</a> · <a href="https://www.linkedin.com/in/atharv-sharma-150232408">LinkedIn</a></p>
+    </div>
+  </noscript>
+</body>
+</html>
