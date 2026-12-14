@@ -10,7 +10,6 @@ const html = document.documentElement;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OPEN_MS = 220;   // the window grows out of its file
 const CLOSE_MS = 180;  // and shrinks back into it
-const PRESS_MS = 110;  // the blue filename shows at least this long before the window opens
 
 const ICONS = {
   home: '<path d="M4 11.2 12 4l8 7.2" /><path d="M6.5 9.5V20h4.2v-5.2h2.6V20h4.2V9.5" />',
@@ -28,53 +27,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const newTab = '<span class="sr"> (opens in a new tab)</span>';
 
 export function boot(site, files) {
-  const page = document.body.dataset.page || 'index.html';
   const byId = Object.assign(Object.create(null), Object.fromEntries(files.filter(f => !f.href).map(f => [f.id, f])));
 
   /* ── The files ───────────────────────────────────────────── */
-  // A file with `href` is a folder that leads to another page; every other file opens a window.
-  const filesEl = $('#files');
-  filesEl.innerHTML = files.map(f => {
-    const inner = `
-      <span class="thumb thumb-${esc(f.thumb.shape || 'sheet')}"><img src="${esc(f.thumb.src)}" alt="" draggable="false" decoding="async"></span>
-      <span class="label"><span class="name">${esc(f.name)}</span>${f.ext ? `<span class="ext" aria-hidden="true">.${esc(f.ext)}</span>` : ''}</span>`;
-    const el = f.href
-      ? `<a class="file folder" id="file-${esc(f.id)}" data-id="${esc(f.id)}" href="${esc(f.href)}" draggable="false">${inner}</a>`
-      : `<button type="button" class="file" id="file-${esc(f.id)}" data-id="${esc(f.id)}" aria-haspopup="dialog" aria-controls="win">${inner}</button>`;
-    return `<li class="file-slot" style="--x:${f.position?.x ?? 50};--y:${f.position?.y ?? 50}">${el}</li>`;
-  }).join('');
   const fileBtn = id => document.getElementById(`file-${id}`);
-  const fileBtns = () => [...filesEl.querySelectorAll('.file')];
-
-  /* ── The dock ────────────────────────────────────────────── */
-  // `page` items go to a page (or, on that page, back to its bare desktop); `open` opens a window,
-  // here or on its page; `href` is an outside link.
-  const dockEl = $('#dock');
-  dockEl.innerHTML = site.dock.map((d, i) => {
-    const sep = i > 0 && d.href && !site.dock[i - 1].href ? '<li class="dock-sep" aria-hidden="true"></li>' : '';
-    const tip = `<span class="tip" aria-hidden="true">${esc(d.label)}</span>`;
-    if (d.href) {
-      return `${sep}<li><a class="dock-btn" href="${esc(d.href)}" target="_blank" rel="noopener" aria-label="${esc(d.label)} (opens in a new tab)">${icon(d.icon)}${tip}</a></li>`;
-    }
-    if (d.open && byId[d.open]) {
-      return `${sep}<li><button type="button" class="dock-btn" data-open="${esc(d.open)}" aria-label="${esc(d.label)}">${icon(d.icon)}${tip}</button></li>`;
-    }
-    if (d.open) {
-      return `${sep}<li><a class="dock-btn" href="${esc(d.page)}#${esc(d.open)}" aria-label="${esc(d.label)}">${icon(d.icon)}${tip}</a></li>`;
-    }
-    if (d.page === page) {
-      return `${sep}<li><button type="button" class="dock-btn here" data-action="home" aria-label="${esc(d.label)} (this page)" aria-current="page">${icon(d.icon)}${tip}</button></li>`;
-    }
-    return `${sep}<li><a class="dock-btn" href="${esc(d.page)}" aria-label="${esc(d.label)}">${icon(d.icon)}${tip}</a></li>`;
-  }).join('');
-
-  /* ── The photo credit, small in a corner ─────────────────── */
-  if (site.wallpaper?.credit) {
-    const credit = document.createElement('p');
-    credit.className = 'photo-credit';
-    credit.innerHTML = `<a href="${esc(site.wallpaper.credit.href)}" target="_blank" rel="noopener">${esc(site.wallpaper.credit.text)}${newTab}</a>`;
-    $('.desk').append(credit);
-  }
+  const fileBtns = () => [...document.querySelectorAll("[data-id]")];
 
   /* ── The window ──────────────────────────────────────────── */
   const layer = $('#win-layer');
@@ -84,7 +41,7 @@ export function boot(site, files) {
   const winBody = $('#win-body');
   const winContent = $('#win-content');
   const closeBtn = $('#win-close');
-  const desk = $('.desk');
+  const desk = $('main');
   const skip = $('.skip');
   let openId = null;      // the file whose window is showing (or opening)
   let returnTo = null;    // where keyboard focus goes back to when it closes
@@ -194,7 +151,6 @@ export function boot(site, files) {
   }
 
   // While a window is open, the desktop behind it is out of reach for keyboards and screen readers.
-  // (Pointer clicks on the files still work: the scrim over them finds the file under the pointer.)
   function setBackground(off) {
     if (!('inert' in HTMLElement.prototype)) return;
     desk.inert = off;
@@ -224,7 +180,6 @@ export function boot(site, files) {
   function openProject(id, { from = null, push = true } = {}) {
     const p = byId[id];
     if (!p) return;
-    cancelPending();
     if (openId === id && !layer.hidden && !win.dataset.closing) { winTitle.focus({ preventScroll: true }); return; }
     const swapping = !!openId && !layer.hidden;
     if (swapping) finishClose({ restoreFocus: false, keepHistory: true });
@@ -285,7 +240,6 @@ export function boot(site, files) {
 
   // `keepHistory`: the browser already left the window's entry (Back), so leave history alone.
   function closeProject({ keepHistory = false } = {}) {
-    cancelPending();
     if (!openId || layer.hidden || win.dataset.closing) return;
     // start from wherever the window is now, even halfway through opening
     const now = getComputedStyle(win);
@@ -299,124 +253,12 @@ export function boot(site, files) {
     anim.onfinish = () => finishClose({ keepHistory });
   }
 
-  /* ── Pointer and keyboard on the files ───────────────────── */
-  let pressedAt = 0;
-  let pressed = null;
-  let activating = false;
-  let pressTimer = 0;
-  let pendingId = null;   // a file whose window opens once its blue press has shown
-
-  function press(btn) {
-    fileBtns().forEach(b => { if (b !== btn) b.classList.remove('selected'); });
-    select(btn, true);
-    pressed = btn;
-    pressedAt = performance.now();
-  }
-  function release() {
-    if (activating) return;
-    if (pressed && pressed.dataset.id !== openId) select(pressed, false);
-    pressed = null;
-  }
-  function cancelPending() {
-    clearTimeout(pressTimer);
-    activating = false;
-    pendingId = null;
-    release();
-  }
-  function activate(btn, from = btn) {
-    if (!btn) return;
-    if (pressed !== btn) press(btn);
-    clearTimeout(pressTimer);
-    activating = true;
-    pendingId = btn.dataset.id;
-    const wait = Math.max(0, PRESS_MS - (performance.now() - pressedAt));
-    pressTimer = setTimeout(() => {
-      activating = false;
-      pressed = null;
-      pendingId = null;
-      // a folder goes to its page once the press has shown; a file opens its window
-      if (btn.matches('a.file')) location.assign(btn.href);
-      else openProject(btn.dataset.id, { from });
-    }, wait);
-  }
-
-  filesEl.addEventListener('pointerdown', e => {
-    const btn = e.target.closest('.file');
-    if (btn && e.button === 0) press(btn);
-  });
-  filesEl.addEventListener('pointercancel', release);
-  // A press that is dragged off and let go somewhere else opens nothing, so the highlight goes.
-  document.addEventListener('pointerup', () => setTimeout(release, 0));
-  filesEl.addEventListener('click', e => {
-    const btn = e.target.closest('.file');
-    if (!btn) return;
-    // let ⌘/Ctrl/Shift/middle-click open a folder's page in a new tab or window, as links do
-    if (btn.matches('a.file') && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) { release(); return; }
-    e.preventDefault();
-    activate(btn);
-  });
-
-  // Arrow keys move to the nearest file within 45° of that direction, like icons on a desktop.
-  const centre = n => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-  filesEl.addEventListener('keydown', e => {
-    const dirs = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
-    const d = dirs[e.key];
-    if (!d || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const cur = e.target.closest('.file');
-    if (!cur) return;
-    e.preventDefault();
-    const c = centre(cur);
-    let best = null;
-    let bestScore = Infinity;
-    for (const b of fileBtns()) {
-      if (b === cur) continue;
-      const p = centre(b);
-      const along = (p.x - c.x) * d[0] + (p.y - c.y) * d[1];
-      const across = Math.abs((p.x - c.x) * d[1]) + Math.abs((p.y - c.y) * d[0]);
-      if (along <= 4 || across > along) continue;
-      const score = along + across * 2;
-      if (score < bestScore) { best = b; bestScore = score; }
-    }
-    best?.focus();
-  });
-
-  /* ── Around the window ───────────────────────────────────── */
-  closeBtn.addEventListener('click', () => closeProject());
-
-  // The wallpaper stays visible behind the window. Clicking it closes the window; clicking another
-  // file there opens that one instead (one window at a time). A drag, or the second click of a
-  // double-click on the file that just opened, does neither.
-  const scrim = $('#win-scrim');
-  const fileAt = (x, y) => fileBtns().find(b => {
-    const r = b.getBoundingClientRect();
-    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-  });
-  let scrimDown = null;
-  scrim.addEventListener('pointerdown', e => {
-    const btn = fileAt(e.clientX, e.clientY);
-    scrimDown = { x: e.clientX, y: e.clientY, btn };
-    if (btn && (btn.dataset.id !== openId || win.dataset.closing)) press(btn);
-  });
-  scrim.addEventListener('click', e => {
-    const down = scrimDown;
-    scrimDown = null;
-    const btn = fileAt(e.clientX, e.clientY);
-    const moved = !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || down.btn !== btn;
-    if (moved || e.detail > 1) { release(); return; }
-    if (btn && !win.dataset.closing && (btn.dataset.id === openId || btn.dataset.id === pendingId)) { winTitle.focus({ preventScroll: true }); return; }
-    if (btn?.matches('a.file') && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { release(); window.open(btn.href, '_blank', 'noopener'); return; }
-    if (btn) activate(btn);
-    else { release(); closeProject(); }
-  });
-
-  scrim.addEventListener('auxclick', e => {
-    const btn = fileAt(e.clientX, e.clientY);
-    if (e.button === 1 && btn?.matches('a.file')) { release(); window.open(btn.href, '_blank', 'noopener'); }
-  });
+  for (const button of fileBtns()) button.onclick = () => openProject(button.dataset.id, {from:button});
+  $("#win-scrim").onclick = () => closeProject();
+  closeBtn.onclick = () => closeProject();
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (pendingId) cancelPending();
       if (openId && !layer.hidden) { e.preventDefault(); closeProject(); }
       return;
     }
@@ -432,21 +274,8 @@ export function boot(site, files) {
     else if (!win.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  dockEl.addEventListener('click', e => {
-    const b = e.target.closest('button.dock-btn');
-    if (!b) return;
-    if (b.dataset.open) {
-      if (openId === b.dataset.open && !win.dataset.closing) { winTitle.focus({ preventScroll: true }); return; }
-      activate(fileBtn(b.dataset.open), b);
-    } else if (b.dataset.action === 'home') {
-      cancelPending();
-      if (openId) closeProject();
-      else window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
-    }
-  });
 
   const settle = () => {
-    cancelPending();
     fileBtns().forEach(b => b.classList.toggle('selected', !!openId && b.dataset.id === openId && !!anim && !win.dataset.closing));
   };
   addEventListener('pagehide', settle);
@@ -475,52 +304,5 @@ export function boot(site, files) {
   window.addEventListener('hashchange', () => fromHash(true));
   if (byId[decodeURIComponent(location.hash.slice(1))]) requestAnimationFrame(() => fromHash(false));
 
-  ambient();
   html.classList.add('ready');
-}
-
-/* ── The cursor: a soft work-lamp light follows it, and the photo shifts a little under the files ──
-   Mouse and trackpad only, and nothing at all with reduced motion. */
-function ambient() {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || reduced()) return;
-  const lamp = document.createElement('div');
-  lamp.className = 'lamp';
-  lamp.setAttribute('aria-hidden', 'true');
-  document.querySelector('.wallpaper')?.after(lamp);
-  const root = document.documentElement.style;
-  let tx = 0, ty = 0, x = 0, y = 0;               // parallax: target and current, -1…1
-  let lx = innerWidth / 2, ly = innerHeight / 2;  // light position
-  let gx = lx, gy = ly;
-  let raf = 0, last = 0, first = true;
-  const step = now => {
-    const dt = Math.min(64, now - (last || now));
-    last = now;
-    const k = 1 - Math.exp(-dt / 110);            // smooth, frame-rate independent easing
-    x += (tx - x) * k; y += (ty - y) * k;
-    gx += (lx - gx) * k * 1.4; gy += (ly - gy) * k * 1.4;
-    root.setProperty('--px', x.toFixed(4));
-    root.setProperty('--py', y.toFixed(4));
-    root.setProperty('--lx', `${gx.toFixed(1)}px`);
-    root.setProperty('--ly', `${gy.toFixed(1)}px`);
-    const settled = Math.abs(tx - x) < 0.0005 && Math.abs(ty - y) < 0.0005 && Math.abs(lx - gx) < 0.3 && Math.abs(ly - gy) < 0.3;
-    raf = settled ? 0 : requestAnimationFrame(step);
-  };
-  const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    tx = (e.clientX / innerWidth - 0.5) * 2;
-    ty = (e.clientY / innerHeight - 0.5) * 2;
-    lx = e.clientX; ly = e.clientY;
-    if (!lamp.classList.contains('on')) {
-      gx = lx; gy = ly;
-      if (first) { x = tx; y = ty; first = false; } // no drift on arrival
-    }
-    lamp.classList.add('on');
-    kick();
-  }, { passive: true });
-  document.documentElement.addEventListener('mouseleave', () => {
-    tx = 0; ty = 0;
-    lamp.classList.remove('on');
-    kick();
-  });
 }
