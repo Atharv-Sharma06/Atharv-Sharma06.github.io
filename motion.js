@@ -172,3 +172,30 @@ window.addEventListener('pointermove',event=>{
 document.documentElement.addEventListener('pointerleave',hideGlow);
 window.addEventListener('blur',hideGlow);
 glowEnabled.addEventListener('change',hideGlow);
+
+// Keep view timelines only during entry. Sticky panels remain on screen
+// after entry, so use an inset to release them once the scene has settled.
+const scenes=document.querySelectorAll('.panel,.closing');
+const nearby=new WeakSet();
+const settled=new WeakSet();
+function updateScene(scene){
+  scene.classList.toggle('in-flight',nearby.has(scene) && !settled.has(scene));
+}
+const proximity=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(isIntersecting)nearby.add(target);
+    else nearby.delete(target);
+    updateScene(target);
+  }
+},{rootMargin:'0px 0px 96px'});
+const completion=new IntersectionObserver(entries=>{
+  for(const {target,intersectionRatio,boundingClientRect} of entries){
+    if(intersectionRatio>=.999 || boundingClientRect.top<0)settled.add(target);
+    else settled.delete(target);
+    updateScene(target);
+  }
+},{rootMargin:'0px 0px -12px',threshold:.999});
+for(const scene of scenes){
+  proximity.observe(scene);
+  completion.observe(scene);
+}

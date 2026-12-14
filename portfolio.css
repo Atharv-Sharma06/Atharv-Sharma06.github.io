@@ -128,7 +128,7 @@ nav>*:hover:after,nav>*:focus-visible:after{transform:scaleX(1);transform-origin
 #research button:nth-of-type(3){animation-delay:.12s}
 #research button:nth-of-type(4){animation-delay:.18s}
 #research button:nth-of-type(5){animation-delay:.24s}
-h2.arrived{animation:unmask .8s cubic-bezier(.18,.8,.23,1) both}
+h2.arrived{animation:unmask .8s cubic-bezier(.18,.8,.23,1) backwards}
 @keyframes unmask{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 .win-content>.vis{animation:enter .48s .09s cubic-bezier(.2,.8,.2,1) backwards}
 }
@@ -194,7 +194,7 @@ main{overflow-x:clip;overflow-clip-margin:4vw}
 }
 @supports (animation-timeline:view()){
   @media(prefers-reduced-motion:no-preference){
-    .reading-progress{will-change:transform;animation:progress linear both;animation-timeline:scroll(root)}
+    .reading-progress{animation:progress linear both;animation-timeline:scroll(root)}
     @keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     .hero{view-timeline:--hero}
     html:not(.opening) .hero figure:has(#motion:not(.paused)) canvas{
@@ -229,6 +229,10 @@ main{overflow-x:clip;overflow-clip-margin:4vw}
     .closing{view-timeline:--end}
     .closing a{animation-name:signoff;animation-timeline:--end;animation-range:entry 0% entry 100%}
     @keyframes signoff{from{transform:translateY(86%) rotate(4deg)}to{transform:none}}
+    .panel:not(.in-flight) :is(.panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window),
+    .closing:not(.in-flight) a{animation:none}
+    .panel:not(.in-flight) .pin{transform:translateX(422px)}
+    .panel:not(.in-flight) .reverse{transform:rotate(440deg)}
   }
 }
 
