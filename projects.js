@@ -63,6 +63,7 @@ export const projects = [
       'I build competition robots in VEX Robotics. Here is how the intake works: two wide drums wrapped in rubber bands spin toward each other, grab a pin and draw it inward, then a guide plate steers it toward the scoring mechanism.',
     facts: ['Competition robot', 'Intake design', 'Rubber-band drums + guide plate'],
     visual: { type: 'vex-schematic' },
+    links: [{ label: 'Open robot CAD in Onshape', href: 'https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca' }],
   },
   {
     id: 'quantifyai',
