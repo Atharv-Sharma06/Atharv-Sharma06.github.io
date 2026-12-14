@@ -3,11 +3,17 @@
 <head>
 <script>if(!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches && history.scrollRestoration && performance.getEntriesByType("navigation")[0]?.type!=="back_forward")document.documentElement.classList.add("opening")</script>
 <meta charset="utf-8">
+<script>
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+let themeChoice;
+try { themeChoice = localStorage.getItem('portfolio-theme'); } catch {}
+document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'dark' : 'light');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atharv Sharma — Developer & Robotics Builder</title>
 <meta name="description" content="Atharv Sharma’s projects in AI, computer vision and robotics, plus research, experience and contact information.">
 <link rel="stylesheet" href="desktop.css">
-<link rel="stylesheet" href="portfolio.css?v=7">
+<link rel="stylesheet" href="portfolio.css?v=8">
 <script type="module" src="portfolio.js?v=5"></script>
 </head>
 <body>
@@ -19,11 +25,34 @@
 <header class="top">
 <a class="logo" href="./" aria-label="Atharv Sharma home">AS<span>.</span></a>
 <nav><a href="#projects">Projects</a><a href="#research">Research</a><button id="file-about" data-id="about">About</button></nav>
+<div class="tools">
+<button type="button" id="theme" aria-label="Dark mode" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+<path class="moon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+</svg></button>
 <a class="contact" href="mailto:atharv.eck@gmail.com">Get in touch <i>↗</i></a>
+</div>
 </header>
+<script>
+const themeButton = document.getElementById('theme');
+function applyTheme(){
+  const dark = themeChoice ? themeChoice === 'dark' : systemDark.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeButton.setAttribute('aria-pressed', String(dark));
+  themeButton.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+themeButton.onclick = () => {
+  themeChoice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  try { localStorage.setItem('portfolio-theme',themeChoice); } catch {}
+};
+systemDark.addEventListener('change',applyTheme);
+applyTheme();
+</script>
 <section class="hero">
 <div class="intro">
-<div class="eyebrow"><b>✳︎</b> Student & Developer</div>
+<div class="eyebrow"><b>✳︎</b> Student & Developer <a class="score-link" href="https://score.motion.dev/site/atharv-sharma06.github.io" target="_blank" rel="noopener"><img src="https://api.motion.dev/score/badge?url=atharv-sharma06.github.io" width="124" height="22" onerror="this.onerror=null;this.src='assets/motionscore.svg'" alt="View Atharv Sharma’s MotionScore report" style="display:block"></a></div>
 <h1><strong><span>Atharv</span></strong> <strong><span>Sharma<span></span></span></strong></h1>
 <p>I’m a high school student building AI tools, computer vision apps, and competition robots.</p>
 <div class="actions"><a class="primary" href="#projects">View projects <i>↓</i></a><a href="resume.pdf">Résumé <i>↗</i></a></div>
@@ -127,7 +156,7 @@
 </section>
 <div class="closing"><a href="mailto:atharv.eck@gmail.com">Let’s talk<span>.</span></a></div>
 <footer><a href="mailto:atharv.eck@gmail.com">atharv.eck@gmail.com</a><a href="https://github.com/Atharv-Sharma06">GitHub <i>↗</i></a><a href="https://www.linkedin.com/in/atharv-sharma-150232408">LinkedIn <i>↗</i></a><a class="replay" href="./?intro=play" aria-label="Replay opening animation">Replay intro</a>
-<a href="https://score.motion.dev/site/atharv-sharma06.github.io" target="_blank" rel="noopener"><img src="https://api.motion.dev/score/badge?url=atharv-sharma06.github.io" width="124" height="22" loading="lazy" alt="View Atharv Sharma’s MotionScore report" style="display:block"></a>
+<a class="score-link" href="https://score.motion.dev/site/atharv-sharma06.github.io" target="_blank" rel="noopener"><img src="https://api.motion.dev/score/badge?url=atharv-sharma06.github.io" width="124" height="22" onerror="this.onerror=null;this.src='assets/motionscore.svg'" alt="View Atharv Sharma’s MotionScore report" style="display:block"></a>
 </footer>
 </main>
   <div class="win-layer" id="win-layer" hidden>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="22" role="img" aria-label="MotionScore: S">
+  <title>MotionScore: S</title>
+  <rect width="96" height="22" fill="#0d1111"/>
+  <rect x="96" width="28" height="22" fill="#ffd60a"/>
+  <rect width="123" height="21" x="0.5" y="0.5" fill="none" stroke="#2a2f31" stroke-width="1"/>
+  <g font-family="'Geist Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" font-weight="500">
+    <text x="48" y="15" fill="#ededec" text-anchor="middle" letter-spacing="1.2">MOTIONSCORE</text>
+    <text x="110" y="15" fill="#0d1111" text-anchor="middle" font-weight="700" font-size="12">S</text>
+  </g>
+</svg>
