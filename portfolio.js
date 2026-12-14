@@ -51,6 +51,7 @@ function draw(){
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
 let speed=0, pitch=0, phase=0, request=0;
 function schedule(){
+  if(document.documentElement.classList.contains("opening"))return;
   if(!request && visible && !paused && !drag && !document.hidden && !document.querySelector('main').inert)
     request=requestAnimationFrame(frame);
 }
@@ -112,6 +113,7 @@ canvas.onkeydown=e=>{
 };
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
 new MutationObserver(schedule).observe(document.querySelector('main'),{attributes:true,attributeFilter:['inert']});
+document.addEventListener("introend",schedule);
 document.addEventListener('visibilitychange',schedule);
 canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
 canvas.addEventListener('webglcontextrestored',()=>{render=sculpture(canvas);draw()});
