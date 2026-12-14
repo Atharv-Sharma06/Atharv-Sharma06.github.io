@@ -31,6 +31,12 @@
     document.addEventListener('keydown',e=>{
       if(['Escape','Tab',' ','PageDown','ArrowDown'].includes(e.key))finish();
     },{signal});
+    const canvas=document.querySelector('canvas');
+    const box=canvas.getBoundingClientRect();
+    const dx=box.left+box.width/2-innerWidth/2;
+    const dy=box.top+box.height/2-innerHeight/2;
+    const scale=box.width/Math.min(390,Math.max(190,Math.min(innerWidth,innerHeight)*.4));
+    const centered='translate('+(-dx)+'px,'+(-dy)+'px) scale('+(1/scale)+')';
     stage.hidden=false;
     const timeout=setTimeout(finish,3200/introRate);
     signal.addEventListener('abort',()=>clearTimeout(timeout));
@@ -76,9 +82,10 @@
     dial.append(ticks);
     const arc=document.createElementNS(ns,'circle');
     for(const [key,value] of Object.entries({cx:500,cy:500,r:495,fill:'none',stroke:'#ff743d','stroke-width':3,pathLength:1,transform:'rotate(-90 500 500)'}))arc.setAttribute(key,value);
-    arc.style.strokeDasharray='1';
+    arc.style.strokeDasharray='.18 .07';
+    arc.style.transformOrigin='center';
     dial.append(arc);
-    play(arc,[{strokeDashoffset:1},{strokeDashoffset:0}],drawTime,0,drawEase);
+    play(arc,[{transform:'rotate(-220deg)'},{transform:'rotate(0deg)'}],drawTime,0,drawEase);
     play(dial,[{transform:'scale(.72)',opacity:0},{transform:'none',opacity:1}],440);
     play(dial,[{transform:'none',opacity:1},{transform:'scale(1.32)',opacity:0}],500,970);
     const signature=document.createElement('div');
@@ -86,27 +93,29 @@
     signature.setAttribute('aria-hidden','true');
     signature.textContent='Atharv Sharma';
     stage.append(signature);
-    play(signature,[{opacity:0,transform:'translateY(12px)',letterSpacing:'.48em'},{opacity:1,transform:'none',letterSpacing:'.26em'}],580,60);
+    play(signature,[{opacity:0,transform:'translateY(12px) scale(1.18)'},{opacity:1,transform:'none'}],580,60);
     play(signature,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],260,1030);
 
     const path=document.createElementNS(ns,'path');
     path.setAttribute('d',curve);
     path.setAttribute('stroke','#ff6627');
-    path.setAttribute('pathLength','1');
-    path.style.strokeDasharray='1';
+    // Three fine orbits align with the solid knot without repainting the stroke.
+    path.setAttribute('stroke-width','9');
+    for(const angle of [-42,42,0]){
+      const orbit=path.cloneNode();
+      orbit.style.transformOrigin='center';
+      group.append(orbit);
+      play(orbit,[{transform:'rotate('+angle+'deg) scale(.25)',opacity:0},
+        {transform:'rotate('+angle+'deg) scale(.88)',opacity:.78,offset:.45},
+        {transform:'none',opacity:angle?0:1}],950,0,drawEase);
+    }
+    path.setAttribute('stroke-width','182');
     group.append(path);
-    play(path,[{strokeDashoffset:1},{strokeDashoffset:0}],drawTime,0,drawEase);
-    play(path,[{strokeWidth:'16px'},{strokeWidth:'48px',offset:.42},{strokeWidth:'185px'}],610,545,'cubic-bezier(.5,0,.24,1)');
+    play(path,[{opacity:0},{opacity:1}],320,765);
     dot.setAttribute('fill','#fff2d2');
     play(dot,points.map(([x,y],i)=>({offset:lengths[i]/lengths.at(-1),transform:'translate('+x+'px,'+y+'px)'})),drawTime,0,drawEase);
     play(dot,[{opacity:1},{opacity:0}],150,820);
     // Register the line and the real canvas in the same screen coordinates.
-    const canvas=document.querySelector('canvas');
-    const box=canvas.getBoundingClientRect();
-    const dx=box.left+box.width/2-innerWidth/2;
-    const dy=box.top+box.height/2-innerHeight/2;
-    const scale=box.width/svg.getBoundingClientRect().width;
-    const centered='translate('+(-dx)+'px,'+(-dy)+'px) scale('+(1/scale)+')';
     play(svg,[{transform:'scale(.79) rotate(-38deg)'},{transform:'none'}],950);
     play(svg,[{opacity:1},{opacity:0}],265,965);
     play(canvas,[{opacity:0},{opacity:1}],240,935);
@@ -115,11 +124,11 @@
       document.dispatchEvent(new Event('sculpturelive'));
     };
     play(canvas,[{transform:centered},{transform:'translate(0px,0px) scale(1)'}],760,1190,flightEase);
-    play(stage.querySelector('.curtain'),[{clipPath:'inset(0 0 0% 0 round 0%)'},{clipPath:'inset(0 0 100% 0 round 0%)'}],620,1210,flightEase);
+    play(stage.querySelector('.curtain'),[{transform:'none'},{transform:'translateY(-100%)'}],620,1210,flightEase);
     play(stage.querySelector('button'),[{opacity:1},{opacity:0}],200,1140);
     jobs.at(-1).onfinish=()=>{stage.style.pointerEvents='none'};
     for(const [i,line] of document.querySelectorAll('h1 strong>span').entries()){
-      play(line,[{transform:'translateY(116%) rotate(6deg)',transformOrigin:'left bottom'}, {transform:'none',transformOrigin:'left bottom'}],690,1490+85*i);
+      play(line,[{transform:'translateY(116%) rotate(6deg)'}, {transform:'none'}],690,1490+85*i);
     }
     const order=['.eyebrow','.intro p','.actions','.top','.hero figcaption','#projects'];
     order.forEach((selector,i)=>{
@@ -130,7 +139,7 @@
   try{open()}catch(error){finish();console.warn(error)}
 
   // A small depth response follows the pointer inside each project frame.
-  for(const art of document.querySelectorAll('.art')){
+  for(const art of document.querySelectorAll('.illustration')){
     const card=art.parentElement;
     card.addEventListener('pointermove',event=>{
       if(event.pointerType!=='mouse'||reduced.matches)return;
@@ -138,7 +147,6 @@
       const x=(event.clientX-rect.left)/rect.width-.5;
       const y=(event.clientY-rect.top)/rect.height-.5;
       art.style.transform='perspective(800px) rotateX('+(-y*11)+'deg) rotateY('+x*13+'deg)';
-      art.style.setProperty('--shine',(50+x*100)+'% '+(50+y*100)+'%');
     });
     card.addEventListener('pointerleave',()=>art.style.transform='');
   }

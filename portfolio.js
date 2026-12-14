@@ -1,5 +1,5 @@
 import {sculpture} from './sculpture.js';
-import {boot} from './desktop.js';
+import {boot} from './desktop.js?v=5';
 import {projects,site} from './projects.js';
 import {files} from './work.js';
 boot(site,[...projects,...files]);
@@ -120,46 +120,3 @@ canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
 canvas.addEventListener('webglcontextrestored',()=>{render=sculpture(canvas);draw()});
 sync();
 draw();
-
-// Read geometry from stationary parents so transforms never feed back into scroll.
-const cards=[...document.querySelectorAll('.grid button')];
-const figure=canvas.parentElement;
-const progress=document.createElement('div');
-progress.className='reading-progress';
-progress.setAttribute('aria-hidden','true');
-document.body.append(progress);
-const clamp=n=>Math.min(1,Math.max(0,n));
-const smooth=n=>n*n*(3-2*n);
-let pendingScroll=false;
-function updateScroll(){
-  pendingScroll=false;
-  const height=innerHeight;
-  const total=document.documentElement.scrollHeight-height;
-  const top=figure.getBoundingClientRect().top;
-  const positions=cards.map(card=>card.getBoundingClientRect().top);
-  const stacked=innerWidth<=760;
-  progress.style.transform='scaleX('+clamp(scrollY/Math.max(1,total))+')';
-  if(preference.matches)return;
-  if(!paused && !drag){
-    const turn=smooth(clamp(scrollY/Math.max(1,top+scrollY+figure.offsetHeight*.65)));
-    figure.style.setProperty('--turn',turn);
-  }
-  cards.forEach((card,i)=>{
-    const stagger=stacked?0:i*.055;
-    const t=clamp((1-positions[i]/height-stagger)/.43);
-    card.style.setProperty('--arrival',smooth(t));
-    card.style.setProperty('--scan',clamp((t-.22)/.78));
-  });
-}
-function queueScroll(){
-  if(!pendingScroll){
-    pendingScroll=true;
-    requestAnimationFrame(updateScroll);
-  }
-}
-window.addEventListener('scroll',queueScroll,{passive:true});
-window.addEventListener('resize',queueScroll);
-preference.addEventListener('change',queueScroll);
-document.addEventListener('introend',queueScroll);
-motion.addEventListener('click',queueScroll);
-updateScroll();

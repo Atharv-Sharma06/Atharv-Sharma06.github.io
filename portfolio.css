@@ -30,21 +30,8 @@ canvas:active{cursor:grabbing}
 main h2{font-size:clamp(32px,3.2vw,46px);letter-spacing:-.06em;font-weight:500;margin:0 0 30px}
 sup{vertical-align:top;display:inline-block;margin-top:6px;color:#706f69}
 #projects,#research{padding:48px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.grid button,#research button{text-align:left;font-size:23px;letter-spacing:-.04em;min-width:0}
-.grid i,#research i{float:right}
-.grid small{display:block;font:15px Arial;color:#65655f;letter-spacing:0;margin-top:6px}
-.art{display:grid;place-items:center;aspect-ratio:1.3;overflow:hidden;border-radius:18px;margin-bottom:19px}
-.art>*{transition:transform .6s cubic-bezier(.2,.7,.2,1);width:72%;filter:drop-shadow(0 14px 14px #20202030)}
-.math{background:#c5d9fc}
-.sheet{background:white;transform:rotate(-10deg) translateY(11%);padding:7%;border-radius:9px;line-height:1.65;height:92%;font-size:min(2vw,28px)}
-.sheet small{color:#2855bb;margin:0 0 12px;font-weight:bold}
-.sheet em{display:block;font-family:Georgia}
-.sheet em:last-child{color:#b63923}
-.robot{background:#ffab75}
-.robot img{width:63%}
-.finance{background:#cdc4fc}
-.grid button:hover .art>div{transform:scale(1.04)}
+#research button{text-align:left;font-size:23px;letter-spacing:-.04em;min-width:0}
+#research i{float:right}
 #research button{width:100%;padding:22px 0;display:flex;justify-content:space-between;font-size:20px}
 footer{gap:22px;padding:32px 0;flex-wrap:wrap;border:0}
 footer a:first-child{margin-right:auto}
@@ -54,11 +41,10 @@ main{width:90%}
 nav{gap:14px;margin:0;font-size:14px}
 .top .contact{padding:9px 12px;font-size:13px}
 .logo{font-size:28px}
-.hero,.grid{grid-template-columns:1fr;gap:38px}
+.hero{grid-template-columns:1fr;gap:38px}
 .hero{padding:42px 0 60px}
 h1{font-size:min(21vw,110px)}
 .hero figure{width:min(100%,430px);margin:auto}
-.sheet{font-size:6vw}
 #projects,#research{padding:34px 0}
 footer{font-size:14px}
 }
@@ -72,29 +58,14 @@ h1 span:empty{display:inline-block;width:.135em;height:.135em;border-radius:50%;
 .eyebrow b{font-size:0;width:24px;height:24px;background:repeating-conic-gradient(var(--accent) 0deg 15deg,transparent 15deg 45deg);border-radius:50%}
 h1 span:empty{vertical-align:baseline;overflow:hidden;line-height:0}
 h1 strong{display:block;overflow:hidden;padding:.09em .05em .09em 0;margin:-.09em 0;font-weight:inherit}
-h1 strong>span{display:block}
+h1 strong>span{display:block;transform-origin:left bottom}
 #motion{display:grid;place-items:center}
 #motion:before{content:"";width:9px;height:11px;border-inline:3px solid}
 #motion.paused:before{border:6px solid transparent;border-left:9px solid;width:0;height:0;margin-left:9px}
 canvas:focus-visible{outline:2px solid var(--accent);border-radius:20px}
 .win-scrim{background:#21190944;backdrop-filter:blur(8px)}
 .win{box-shadow:0 25px 80px #27170f33;border-radius:20px}
-.art{position:relative;isolation:isolate}
-.sheet{position:relative;text-align:left}
-.robot{display:flex;justify-content:center;background-color:#ffac78;background-image:radial-gradient(#99471a44 1px,transparent 1px);background-size:16px 16px}
-.robot img{width:56%;flex:none;margin:0 -5.6%;position:relative;top:11%}
-.robot img:first-child{top:-11%;transform:rotate(9deg)}
-.chart{background:#201e33;border-radius:14px;padding:6%;width:80%;transform:rotate(6deg)}
-.chart small{color:white;font-weight:bold;text-align:left;margin:0 0 8%}
-.chart svg{display:block;width:100%;background:repeating-linear-gradient(0deg,#ffffff18 0 1px,transparent 1px 25%)}
-.chart path{fill:none;stroke:#b6a1ff;stroke-width:3;stroke-dasharray:1}
 @media(prefers-reduced-motion:no-preference){
-.grid button:is(:hover,:focus-visible) .robot img{transform:rotate(-72deg);transition-duration:1.2s}
-.grid button:is(:hover,:focus-visible) .robot img:first-child{transform:rotate(81deg)}
-.sheet:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:#296bff;box-shadow:0 -5px 18px #296bff;opacity:0}
-.grid button:is(:hover,:focus-visible) .sheet:after{animation:scan 1.2s ease-in-out}
-@keyframes scan{20%,80%{opacity:1}to{top:100%}}
-.grid button:is(:hover,:focus-visible) path{animation:trace 1s ease-out}
 @keyframes trace{from{stroke-dashoffset:1}}
 .win-scrim{animation:fade .25s both}
 @keyframes fade{from{opacity:0}}
@@ -102,7 +73,6 @@ canvas:focus-visible{outline:2px solid var(--accent);border-radius:20px}
 .win-layer:has([data-closing]) .win-scrim{animation:exit .18s both}
 @keyframes exit{to{opacity:0}}
 }
-@media(prefers-reduced-motion:reduce){.grid button:hover .art>*{transform:none}}
 .win .vis-caption{font:13px/1.5 var(--ui);color:#666}
 .answers:not([hidden]){display:flex;gap:7px;margin:10px 0}
 .answers button,.next-demo{border:1px solid #dbdbe0;border-radius:10px;padding:10px 12px;background:white;cursor:pointer}
@@ -146,9 +116,6 @@ canvas:focus-visible{outline:2px solid var(--accent);border-radius:20px}
 #overture svg{position:relative;width:clamp(150px,31vmin,320px);overflow:visible}
 #overture button{position:absolute;bottom:6%;right:7%;font:12px monospace;letter-spacing:.05em;color:#eee;background:none;border:1px solid #ffffff50;border-radius:50px;padding:12px 19px;cursor:pointer}
 @media(prefers-reduced-motion:no-preference){
-.art{transition:transform .42s cubic-bezier(.18,.72,.21,1)}
-.art:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--shine,50% 50%),#ffffff42,transparent 60%);opacity:0;transition:opacity .35s;pointer-events:none}
-.grid button:hover .art:after{opacity:1}
 nav>*{position:relative}
 nav>*:after{content:"";position:absolute;bottom:-6px;left:0;width:100%;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.22,.75,.2,1)}
 nav>*:hover:after,nav>*:focus-visible:after{transform:scaleX(1);transform-origin:left}
@@ -162,7 +129,7 @@ nav>*:hover:after,nav>*:focus-visible:after{transform:scaleX(1);transform-origin
 #research button:nth-of-type(4){animation-delay:.18s}
 #research button:nth-of-type(5){animation-delay:.24s}
 h2.arrived{animation:unmask .8s cubic-bezier(.18,.8,.23,1) both}
-@keyframes unmask{from{clip-path:inset(0 100% 0 0);transform:translateX(-12px)}to{clip-path:inset(-10% -10%);transform:none}}
+@keyframes unmask{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 .win-content>.vis{animation:enter .48s .09s cubic-bezier(.2,.8,.2,1) backwards}
 }
 @media(prefers-reduced-motion:reduce){.replay{display:none}}
@@ -179,34 +146,88 @@ h2.arrived{animation:unmask .8s cubic-bezier(.18,.8,.23,1) both}
     position:fixed;inset:0 0 auto;z-index:8;height:3px;
     pointer-events:none;transform-origin:left;background:#ff5419;
   }
-  html:not(.opening) .hero canvas{
-    rotate:calc(var(--turn,0)*48deg);
-    scale:calc(1 - var(--turn,0)*.18);
-    translate:0 calc(var(--turn,0)*7%);
-  }
-  .grid button{--side:0;--arrival:1;--scan:1}
-  .grid button:first-child{--side:-1}
-  .grid button:last-child{--side:1}
-  .grid button:focus-visible{--arrival:1!important;--scan:1!important}
-  .art{
-    --remaining:calc(1 - var(--arrival));
-    translate:calc(var(--side)*var(--remaining)*-8%) calc(var(--remaining)*12%);
-    rotate:calc(var(--side)*var(--remaining)*7deg);
-    scale:calc(1 - var(--remaining)*.14);
-    transform-origin:50% 80%;
-  }
-  .robot img{rotate:calc((1 - var(--arrival))*90deg)}
-  .robot img:first-child{rotate:calc((var(--arrival) - 1)*90deg)}
-  .chart path{stroke-dashoffset:calc((1 - var(--scan))*.93)}
-  .sheet:before{
-    content:"";position:absolute;inset-inline:0;top:calc(var(--scan)*100%);
-    height:2px;background:#296bff;box-shadow:0 -6px 15px #296bff;
-    opacity:clamp(0,min(var(--scan)*6,(1 - var(--scan))*6),1);
-  }
-  @media(max-width:760px){
-    .grid button:nth-child(2){--side:1}
-    .grid button:last-child{--side:-1}
-    .art{translate:calc(var(--side)*var(--remaining)*3%) calc(var(--remaining)*10%)}
-  }
 }
 main{overflow-x:clip;overflow-clip-margin:4vw}
+.signature-intro{letter-spacing:.26em}
+.panel{
+  display:grid;grid-template-columns:45% 55%;align-items:center;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:clamp(420px,59svh,660px);padding:4% 3% 4% 6%;
+  border-radius:clamp(20px,3vw,40px);margin-bottom:28px;
+  background:#c4dafe;color:#171719
+}
+.panel.vex{background:#ffad7c}
+.panel.quantifyai{background:#d2c4ff}
+.panel-copy{position:relative;z-index:1}
+.chapter{font:12px/1.5 monospace;letter-spacing:.095em;text-transform:uppercase}
+.panel h3{font-size:clamp(38px,5.15vw,72px);line-height:1;letter-spacing:-.075em;margin:26px 0 18px;font-weight:600}
+.panel p{max-width:32ch;margin:0 0 28px;font:400 clamp(16px,1.35vw,20px)/1.45 Arial;letter-spacing:-.02em}
+.panel button{background:#191916;color:white;padding:15px 22px;border-radius:40px;font-size:15px}
+.panel button:hover{background:white;color:#191916}
+.panel button i{filter:invert(1)}
+.panel button:hover i{filter:none}
+.illustration{min-width:0;transition:transform .4s cubic-bezier(.16,.72,.27,1)}
+.illustration svg{display:block;width:100%;max-height:54svh;overflow:visible}
+.homework,.page-back,.wheel,.stock,.answer{transform-box:fill-box;transform-origin:center}
+.homework{transform:rotate(-6deg)}
+.page-back{transform:rotate(8deg)}
+.laser{opacity:0}
+.stock{transform:rotate(4deg)}
+.closing{margin:40px 0 0;border-block:1px solid #cecec9;overflow:hidden}
+.closing a{display:block;padding:.18em 0 .24em;font-size:min(18vw,235px);line-height:1;letter-spacing:-.09em;font-weight:700}
+.closing span{color:var(--accent)}
+@media(max-width:850px){
+  .panel{grid-template-columns:1fr;gap:18px;padding:7%;min-height:0}
+  .illustration{grid-row:1}
+  .illustration svg{height:clamp(175px,32svh,320px)}
+  .panel h3{font-size:clamp(34px,9vw,55px);margin:12px 0}
+  .panel p{margin-bottom:16px;max-width:39ch}
+  .chapter{font-size:11px}
+  .panel button{padding:13px 18px}
+  .closing{margin-top:10px}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:680px){
+  .panel{position:sticky;top:8svh;scroll-margin-top:9svh}
+  .panel.vex{top:10svh}
+  .panel.quantifyai{top:12svh}
+  .panel:has(:focus-visible){z-index:2}
+}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .reading-progress{will-change:transform;animation:progress linear both;animation-timeline:scroll(root)}
+    @keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    .hero{view-timeline:--hero}
+    html:not(.opening) .hero figure:has(#motion:not(.paused)) canvas{
+      animation:recede linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%
+    }
+    @keyframes recede{to{transform:translateY(10%) rotate(48deg) scale(.73)}}
+    .panel{view-timeline:--scene}
+    .panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window,.closing a{
+      animation:arrive linear both;
+      animation-timeline:--scene;
+      animation-range:entry 0% entry 90%
+    }
+    @keyframes arrive{from{transform:translateY(35px);opacity:.25}to{transform:none;opacity:1}}
+    .homework{animation-name:unfold}
+    @keyframes unfold{from{transform:translateY(42%) rotate(18deg)}to{transform:rotate(-6deg)}}
+    .laser{animation-name:readsheet;animation-range:entry 23% entry 80%}
+    @keyframes readsheet{0%{opacity:0;transform:none}15%,85%{opacity:1}100%{opacity:0;transform:translateY(276px)}}
+    .mark,.answer{animation-range:entry 68% entry 94%;animation-name:correct}
+    .answer{animation-range:entry 76% entry 100%}
+    @keyframes correct{from{opacity:0;transform:scale(.7)}70%{opacity:1;transform:scale(1.06)}to{opacity:1;transform:none}}
+    .wheel{animation-name:drive;animation-range:entry 12% entry 100%}
+    .reverse{animation-direction:reverse}
+    @keyframes drive{from{transform:rotate(440deg)}to{transform:rotate(0deg)}}
+    .pin{animation-name:feed;animation-range:entry 12% entry 100%}
+    @keyframes feed{from{transform:none}to{transform:translateX(422px)}}
+    .stock{animation-name:float-in}
+    @keyframes float-in{from{transform:translateY(28%) rotate(-12deg) scale(.78)}to{transform:rotate(4deg)}}
+    .chart-window{animation-name:plot;animation-range:entry 10% entry 96%}
+    .quotes{animation-name:prices;animation-timing-function:steps(19,end);animation-range:entry 10% entry 96%}
+    @keyframes prices{from{transform:translateY(1140px)}to{transform:none}}
+    @keyframes plot{from{transform:translateX(-458px)}to{transform:none}}
+    .closing{view-timeline:--end}
+    .closing a{animation-name:signoff;animation-timeline:--end;animation-range:entry 0% entry 100%}
+    @keyframes signoff{from{transform:translateY(86%) rotate(4deg)}to{transform:none}}
+  }
+}

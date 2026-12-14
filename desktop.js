@@ -171,7 +171,7 @@ export function boot(site, files) {
 
   // The transform that puts the window over a file's thumbnail. Measure with no animation running.
   function towards(id) {
-    const thumb = fileBtn(id)?.querySelector('.art');
+    const thumb = fileBtn(id)?.closest(".panel")?.querySelector(".illustration");
     const to = win.getBoundingClientRect();
     if (!thumb || !to.width) return 'scale(0.9)';
     const r = thumb.getBoundingClientRect();
