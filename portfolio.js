@@ -1,10 +1,12 @@
+import {sculpture} from './sculpture.js';
 import {boot} from './desktop.js';
 import {projects,site} from './projects.js';
 import {files} from './work.js';
 boot(site,[...projects,...files]);
 
 const canvas=document.querySelector('canvas');
-const ctx=canvas.getContext('2d');
+let render=sculpture(canvas);
+const ctx=render ? null : canvas.getContext('2d');
 const motion=document.querySelector('#motion');
 const {sin,cos,PI}=Math;
 // Sample a trefoil tube in cross sections. Draw the ribs back to front.
@@ -15,6 +17,7 @@ const rings=Array.from({length:270},(_,i)=>{
 let rotation=-.32, tilt=.35, drag, visible=true, last=0;
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function draw(){
+  if(render)return render(rotation,tilt);
   ctx.clearRect(0,0,1000,920);
   const points=rings.map(([x,y,z])=>{
     const h=y*cos(tilt)-z*sin(tilt);
@@ -45,31 +48,83 @@ function draw(){
     ctx.stroke();
   }
 }
+const preference=matchMedia('(prefers-reduced-motion: reduce)');
+let speed=0, pitch=0, phase=0, request=0;
+function schedule(){
+  if(!request && visible && !paused && !drag && !document.hidden && !document.querySelector('main').inert)
+    request=requestAnimationFrame(frame);
+}
 function frame(time){
-  if(!paused && visible && !drag && time-last>=32){
-    rotation+=Math.min(time-last,60)*.00016;
-    last=time;
-    draw();
-  }
-  requestAnimationFrame(frame);
+  request=0;
+  if(paused || drag || !visible || document.querySelector('main').inert)return;
+  if(time-last<15){schedule();return;}
+  const dt=Math.min((time-last)/1000,.045);
+  last=time;
+  phase+=dt*.55;
+  rotation+=dt*(.13+.045*sin(phase)+speed);
+  tilt+=dt*(.092*cos(phase)+pitch);
+  speed*=Math.exp(-4.6*dt);
+  pitch*=Math.exp(-5*dt);
+  draw();
+  schedule();
 }
 function sync(){
-  motion.textContent=paused?'▶︎':'Ⅱ';
+  speed=pitch=0;
   motion.setAttribute('aria-label',paused?'Play rotation':'Pause rotation');
+  motion.classList.toggle('paused',paused);
+  schedule();
 }
+motion.textContent='';
 motion.onclick=()=>{paused=!paused;sync()};
+preference.onchange=e=>{paused=e.matches;sync()};
 canvas.onpointerdown=e=>{
+  if(!e.isPrimary)return;
   canvas.setPointerCapture(e.pointerId);
-  drag={x:e.clientX,y:e.clientY,rotation,tilt};
+  speed=pitch=0;
+  drag={x:e.clientX,y:e.clientY,time:e.timeStamp};
 };
 canvas.onpointermove=e=>{
-  if(!drag)return;
-  rotation=drag.rotation+(e.clientX-drag.x)*.01;
-  tilt=drag.tilt+(e.clientY-drag.y)*.01;
+  if(!drag || !e.isPrimary)return;
+  const gain=4/canvas.clientWidth;
+  const dx=(e.clientX-drag.x)*gain, dy=(e.clientY-drag.y)*gain;
+  const dt=Math.max(8,e.timeStamp-drag.time)/1000;
+  rotation+=dx;
+  tilt+=dy;
+  speed=.6*speed+.4*dx/dt;
+  pitch=.6*pitch+.4*dy/dt;
+  drag={x:e.clientX,y:e.clientY,time:e.timeStamp};
   draw();
 };
-canvas.onlostpointercapture=()=>drag=null;
-new IntersectionObserver(([entry])=>visible=entry.isIntersecting).observe(canvas);
+canvas.onlostpointercapture=e=>{
+  if(!drag)return;
+  const coast=v=>e.timeStamp-drag.time>100 || paused ? 0 : 3*Math.tanh(v/3);
+  speed=coast(speed);
+  pitch=coast(pitch);
+  drag=null;
+  schedule();
+};
+canvas.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  rotation+=.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+  tilt+=.12*((e.key==='ArrowDown')-(e.key==='ArrowUp'));
+  draw();
+};
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
+new MutationObserver(schedule).observe(document.querySelector('main'),{attributes:true,attributeFilter:['inert']});
+document.addEventListener('visibilitychange',schedule);
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+canvas.addEventListener('webglcontextrestored',()=>{render=sculpture(canvas);draw()});
 sync();
 draw();
-requestAnimationFrame(frame);
+
+const reveal=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+    entry.target.classList.add('shown');
+    reveal.unobserve(entry.target);
+  }
+},{threshold:.08});
+for(const card of document.querySelectorAll('.grid button')){
+  card.classList.add('reveal');
+  reveal.observe(card);
+}

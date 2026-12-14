@@ -8,7 +8,7 @@ import { mathscanDemo, vexSchematic } from './widgets.js';
 const $ = (s, r = document) => r.querySelector(s);
 const html = document.documentElement;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const OPEN_MS = 220;   // the window grows out of its file
+const OPEN_MS = 360;   // the window grows out of its file
 const CLOSE_MS = 180;  // and shrinks back into it
 
 const ICONS = {
@@ -159,14 +159,14 @@ export function boot(site, files) {
 
   // The transform that puts the window over a file's thumbnail. Measure with no animation running.
   function towards(id) {
-    const thumb = fileBtn(id)?.querySelector('.thumb');
+    const thumb = fileBtn(id)?.querySelector('.art');
     const to = win.getBoundingClientRect();
     if (!thumb || !to.width) return 'scale(0.9)';
     const r = thumb.getBoundingClientRect();
-    const s = Math.max(0.06, Math.min(r.width / to.width, r.height / to.height) * 1.15);
+    const s = Math.max(.64, Math.min(.9, r.width / to.width));
     const dx = r.left + r.width / 2 - (to.left + to.width / 2);
     const dy = r.top + r.height / 2 - (to.top + to.height / 2);
-    return `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${s.toFixed(3)})`;
+    return `translate(${(dx*.42).toFixed(1)}px, ${(dy*.42).toFixed(1)}px) scale(${s.toFixed(3)})`;
   }
 
   function stopAnim() {
