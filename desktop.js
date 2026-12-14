@@ -3,7 +3,7 @@
    Each page passes in its content (projects.js, work.js) with boot(site, files);
    this file draws the desktop and runs it.
    ───────────────────────────────────────────────────────────── */
-import { mathscanDemo, vexSchematic } from './widgets.js';
+import { mathscanDemo, vexSchematic, marketDemo } from './widgets.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const html = document.documentElement;
@@ -52,6 +52,7 @@ export function boot(site, files) {
   function visualFor(p) {
     const v = p.visual;
     if (!v) return null;
+    if (v.type === 'market') return marketDemo();
     if (v.type === 'mathscan-demo') return mathscanDemo();
     if (v.type === 'vex-schematic') return vexSchematic();
     const fig = document.createElement('figure');
@@ -140,6 +141,17 @@ export function boot(site, files) {
         return `<a class="${cls}" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ${icon('ext')}${newTab}</a>`;
       }).join('');
       winContent.append(links);
+    }
+    const demos=['mathscan','vex','quantifyai'];
+    const index=demos.indexOf(p.id);
+    if(index!==-1){
+      winFile.textContent='Project 0'+(index+1)+' / 03';
+      const next=byId[demos[(index+1)%demos.length]];
+      const button=document.createElement('button');
+      button.className='next-demo';
+      button.innerHTML='<span>Next project</span>'+esc(next.name)+' →';
+      button.onclick=()=>openProject(next.id,{from:returnTo});
+      winContent.append(button);
     }
     win.dataset.project = p.id;
   }

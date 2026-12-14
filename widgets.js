@@ -1,4 +1,4 @@
-/* The two interactive visuals inside project windows. Both run entirely in the browser. */
+/* The interactive visuals inside project windows. Both run entirely in the browser. */
 
 const el = (tag, attrs = {}, html = '') => {
   const n = document.createElement(tag);
@@ -29,12 +29,15 @@ export function mathscanDemo() {
       <button type="button" class="btn btn-dark ms-check">Check the work</button>
       <div class="ms-result" aria-live="polite"></div>
     </div>
-    <figcaption class="vis-caption">A sample, not a real scan: it runs in your browser with a built-in answer key.</figcaption>`;
+    <figcaption class="vis-caption">This sample uses a built-in answer key.</figcaption>`;
 
   const btn = root.querySelector('.ms-check');
   const result = root.querySelector('.ms-result');
   const notes = [...root.querySelectorAll('.ms-note')];
+  const final=root.querySelector('.ms-final .hand');
+  const original=final.innerHTML;
   let timer = 0;
+  root.stop=()=>clearTimeout(timer);
 
   const showFeedback = () => {
     root.classList.add('checked');
@@ -42,15 +45,34 @@ export function mathscanDemo() {
     notes[1].innerHTML = '<span class="ok">✓</span> −5 both sides';
     notes[2].innerHTML = '<span class="bad">✗</span> check';
     result.innerHTML = `
-      <p class="ms-verdict"><b>Step 3 needs another look.</b> Dividing 15 by 3 gives <b>x = 5</b>, not 3.</p>
-      <p class="ms-proof">Check it: 3 × 5 + 5 = 20. Steps 1 and 2 are right.</p>`;
+      <p class="ms-verdict"><b>Can you fix step 3?</b> Divide both sides by 3.</p>
+      <div class="answers"><button> x = 4 </button><button> x = 5 </button><button> x = 6 </button></div>
+      <p class="ms-proof"></p>`;
+    result.querySelectorAll('button').forEach((choice,i)=>{
+      choice.onclick=()=>{
+        const x=i+4;
+        const correct=x===5;
+        result.querySelector('.ms-proof').textContent=correct
+          ? 'Correct! 3 × 5 + 5 = 20.'
+          : '3 × '+x+' + 5 = '+(3*x+5)+'. Try again to get 20.';
+        if(correct){
+          root.classList.add('solved');
+          notes[2].textContent='✓ corrected';
+          root.querySelector('.ms-final .hand').textContent='→ x = 5';
+          result.querySelector('.ms-verdict').textContent='All three steps check out.';
+          result.querySelector('.answers').hidden=true;
+          btn.focus({preventScroll:true});
+        }
+      };
+    });
     btn.textContent = 'Reset the sample';
   };
 
   btn.addEventListener('click', () => {
     clearTimeout(timer);
     if (root.classList.contains('checked') || root.classList.contains('scanning')) {
-      root.classList.remove('checked', 'scanning');
+      root.classList.remove('checked', 'scanning','solved');
+      final.innerHTML=original;
       notes.forEach(n => { n.textContent = ''; });
       result.textContent = '';
       btn.textContent = 'Check the work';
@@ -151,10 +173,10 @@ export function vexSchematic() {
   root.innerHTML = `
     <div class="vx-stage">${VEX_SVG}</div>
     <div class="vx-controls">
-      <button type="button" class="btn btn-toggle vx-toggle" aria-pressed="false">
-        <span class="switch" aria-hidden="true"></span> Show pin path
+      <button type="button" class="btn btn-dark vx-toggle">
+        Play intake
       </button>
-      <p class="vx-status" aria-live="polite"></p>
+      <input class="vx-progress" type="range" aria-label="Pin position" value="0" max="100">
     </div>
     <ol class="vx-legend">
       <li><span><b>Pin</b> on the field, in front of the robot.</span></li>
@@ -162,48 +184,102 @@ export function vexSchematic() {
       <li><span><b>Guide plate</b>, curved, behind the drums.</span></li>
       <li><span><b>Scoring mechanism</b>, where the pin ends up.</span></li>
     </ol>
-    <figcaption class="vis-caption">Schematic, not to scale. Drawn for this page; CAD images can replace it.</figcaption>`;
+    <figcaption class="vis-caption">Drag the slider to follow the pin. Diagram drawn to illustrate the motion.</figcaption>`;
 
   const toggle = root.querySelector('.vx-toggle');
-  const status = root.querySelector('.vx-status');
-  const ghost = root.querySelector('.vx-ghost');
-  const route = root.querySelector('#vx-route');
-  let raf = 0;
-
-  // Move a ghost pin along the route, then rest at the end and go again.
-  const run = () => {
+  const slider=root.querySelector('.vx-progress');
+  const route=root.querySelector('#vx-route');
+  const ghost=root.querySelector('.vx-ghost');
+  const length=route.getTotalLength();
+  const stages=[...root.querySelectorAll('.vx-legend li')];
+  let raf=0;
+  root.classList.add('path-on');
+  function seek(fraction){
+    const distance=fraction*length;
+    const point=route.getPointAtLength(distance);
+    const prev=route.getPointAtLength(distance-1);
+    const next=route.getPointAtLength(distance+1);
+    const angle=Math.atan2(next.y-prev.y,next.x-prev.x)*180/Math.PI;
+    ghost.setAttribute('transform','translate('+point.x+' '+point.y+') rotate('+angle+')');
+    slider.value=Math.round(fraction*100);
+    const active=fraction<.12?0:fraction<.32?1:fraction<.87?2:3;
+    stages.forEach((stage,i)=>stage.classList.toggle('active',i===active));
+    slider.setAttribute('aria-valuetext',slider.value+'% · '+stages[active].querySelector('b').textContent);
+  }
+  function pause(){
     cancelAnimationFrame(raf);
-    const len = route.getTotalLength();
-    const start = performance.now();
-    const LOOP = 2600;
-    const step = now => {
-      const t = ((now - start) % LOOP) / LOOP;
-      const k = Math.min(1, t / 0.78);
-      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      const at = route.getPointAtLength(e * len);
-      const ahead = route.getPointAtLength(Math.min(len, e * len + 1));
-      const angle = Math.atan2(ahead.y - at.y, ahead.x - at.x) * 180 / Math.PI;
-      ghost.setAttribute('transform', `translate(${at.x} ${at.y}) rotate(${angle})`);
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-  };
-
-  toggle.addEventListener('click', () => {
-    const on = toggle.getAttribute('aria-pressed') !== 'true';
-    toggle.setAttribute('aria-pressed', String(on));
-    root.classList.toggle('path-on', on);
-    status.textContent = on
-      ? 'Pin path shown: the drums pull the pin in between them, the guide plate turns it upward, and it reaches the scoring mechanism.'
-      : '';
-    if (on && !reduced()) run();
-    else {
-      cancelAnimationFrame(raf);
-      const end = route.getPointAtLength(route.getTotalLength());
-      ghost.setAttribute('transform', `translate(${end.x} ${end.y}) rotate(-38)`);
+    raf=0;
+    toggle.textContent=reduced()?'Next stage':slider.value==='100'?'Replay intake':'Play intake';
+  }
+  slider.oninput=()=>{seek(slider.value/100);pause()};
+  toggle.onclick=()=>{
+    if(raf)return pause();
+    const from=slider.value==='100'?0:slider.value/100;
+    if(reduced()){
+      seek(slider.value==='100'?0:[.2,.6,1].find(n=>n>from));
+      toggle.textContent=slider.value==='100'?'Restart':'Next stage';
+      return;
     }
-  });
-  // stop the loop when the window closes and this figure leaves the page
-  root.stop = () => cancelAnimationFrame(raf);
+    const start=performance.now();
+    toggle.textContent='Pause';
+    function tick(now){
+      const t=Math.min(1,from+Math.max(0,now-start)/4200);
+      seek(t);
+      if(t===1)pause();
+      else raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  seek(0);
+  pause();
+  root.stop=()=>cancelAnimationFrame(raf);
+  return root;
+}
+
+export function marketDemo(){
+  const root=el('figure',{class:'vis market'});
+  root.innerHTML=`
+    <div class="terminal">
+      <div class="market-head">Sample portfolio <span>20 trading days</span></div>
+      <div class="quote"><output></output><span></span></div>
+      <svg viewBox="0 0 500 170" role="img" aria-label="Sample portfolio value over twenty days">
+        <defs><linearGradient id="wash" x2="0" y2="1">
+          <stop stop-color="#bba2ff" stop-opacity=".45"/><stop offset="1" stop-color="#bba2ff" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0 20H500M0 85H500M0 150H500" stroke="#ffffff20"/>
+        <path class="area" fill="url(#wash)"/>
+        <path class="trend" pathLength="1" stroke="#c8b4ff" stroke-width="3" fill="none"/>
+        <path class="cursor" stroke="white" stroke-dasharray="4 4"/>
+        <circle r="6" fill="white" stroke="#8152ee" stroke-width="3"/>
+      </svg>
+      <input type="range" min="1" max="20" value="13" aria-label="Trading day">
+      <div class="market-head"><span>Day 1</span><strong></strong><span>Day 20</span></div>
+    </div>
+    <p class="insight" aria-live="polite"></p>
+    <figcaption class="vis-caption">Illustrative data. Move the slider to compare your return with the drop from the highest value so far.</figcaption>`;
+  const prices=[100,104,103,108,107,111,106,109,107,113,112,117,109,111,116,119,117,123,121,126];
+  const points=prices.map((price,i)=>[8+i*484/19,150-(price-100)*5]);
+  const line='M'+points.join(' L');
+  const find=selector=>root.querySelector(selector);
+  find('.area').setAttribute('d',line+' V170 H8 Z');
+  find('.trend').setAttribute('d',line);
+  const slider=find('input');
+  function update(){
+    const day=Number(slider.value);
+    const [x,y]=points[day-1];
+    const price=prices[day-1];
+    const peak=Math.max(...prices.slice(0,day));
+    find('circle').setAttribute('cx',x);
+    find('circle').setAttribute('cy',y);
+    find('.cursor').setAttribute('d','M'+x+' 0 V170');
+    find('strong').textContent='Day '+day;
+    find('output').textContent='$'+price+'.00';
+    find('.quote span').textContent='+'+(price-100)+'% since day 1';
+    find('.insight').textContent=price===peak
+      ? day===1?'You started with $100.':'New high. The portfolio has no drawdown today.'
+      :'You’re up '+(price-100)+'% overall, but '+((1-price/peak)*100).toFixed(1)+'% below the $'+peak+' peak. That drop is called drawdown.';
+  }
+  slider.oninput=update;
+  update();
   return root;
 }
