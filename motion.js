@@ -3,9 +3,10 @@
   const stage = document.querySelector('#overture');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = 'cubic-bezier(.2,.8,.2,1)';
+  const introRate = 0.85;
   const jobs = [];
   const play = (target,frames,duration,delay=0,easing=ease) => {
-    const animation = target.animate(frames,{duration,delay,easing,fill:'both'});
+    const animation = target.animate(frames,{duration:duration/introRate,delay:delay/introRate,easing,fill:'both'});
     jobs.push(animation);
     return animation;
   };
@@ -31,7 +32,7 @@
       if(['Escape','Tab',' ','PageDown','ArrowDown'].includes(e.key))finish();
     },{signal});
     stage.hidden=false;
-    const timeout=setTimeout(finish,3200);
+    const timeout=setTimeout(finish,3200/introRate);
     signal.addEventListener('abort',()=>clearTimeout(timeout));
     stage.addEventListener('click',finish,{signal});
     const svg=stage.querySelector('svg');
