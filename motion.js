@@ -159,3 +159,16 @@
   });
   document.querySelectorAll('#research button,main h2,footer').forEach(el=>observer.observe(el));
 })();
+
+// Only transition between mouse positions, so entry never sweeps across the page.
+const glow=document.querySelector('.cursor-glow');
+const glowEnabled=matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference)');
+const hideGlow=()=>glow.classList.remove('tracking');
+window.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse' || !glowEnabled.matches)return hideGlow();
+  glow.style.transform='translate3d('+event.clientX+'px,'+event.clientY+'px,0)';
+  glow.classList.add('tracking');
+},{passive:true});
+document.documentElement.addEventListener('pointerleave',hideGlow);
+window.addEventListener('blur',hideGlow);
+glowEnabled.addEventListener('change',hideGlow);

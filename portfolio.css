@@ -231,3 +231,17 @@ main{overflow-x:clip;overflow-clip-margin:4vw}
     @keyframes signoff{from{transform:translateY(86%) rotate(4deg)}to{transform:none}}
   }
 }
+
+.cursor-glow{display:none}
+@media (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cursor-glow{
+    display:block;position:fixed;top:-28px;left:-28px;z-index:60;
+    width:56px;height:56px;pointer-events:none;opacity:0;
+    background:radial-gradient(circle,#ff641d66, #ff621b30 32%, #ff621b00 70%);
+    transition:opacity .14s;
+  }
+  .cursor-glow.tracking{
+    opacity:1;
+    transition:opacity .14s,transform .1s cubic-bezier(.18,.72,.26,1);
+  }
+}
