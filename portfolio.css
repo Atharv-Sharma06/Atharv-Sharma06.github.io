@@ -170,3 +170,10 @@ h2.arrived{animation:unmask .8s cubic-bezier(.18,.8,.23,1) both}
 .win-content>.vis{animation:enter .48s .09s cubic-bezier(.2,.8,.2,1) backwards}
 }
 @media(prefers-reduced-motion:reduce){.replay{display:none}}
+#overture{--mark:clamp(190px,40vmin,390px)}
+#overture svg{width:var(--mark);grid-area:1/1}
+#overture .dial{width:calc(var(--mark)*1.18)}
+#overture svg:not(.dial){filter:drop-shadow(0 0 15px #ff570033)}
+#overture svg:not(.dial) circle{filter:drop-shadow(0 0 19px #ff681f)}
+.signature-intro{position:absolute;top:calc(50% + var(--mark)*.71);color:#ffece0;text-transform:uppercase;font:500 12px/1.5 monospace;white-space:nowrap}
+.opening body:has(#overture:not([hidden])) .hero canvas{position:relative;z-index:21;pointer-events:none}

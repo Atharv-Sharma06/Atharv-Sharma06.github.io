@@ -53,43 +53,76 @@
       lengths.push(lengths[i-1]+Math.hypot(x-px,y-py));
     }
     const curve='M'+points.join(' L');
-    const drawEase='cubic-bezier(.5,.03,.24,1)';
-    // Three offset strokes converge into one continuous mark.
-    for(const i of [-1,1,0]){
-      const path=document.createElementNS(svg.namespaceURI,'path');
-      path.setAttribute('d',curve);
-      path.setAttribute('stroke',i?'#ff9459':'#ff5419');
-      path.setAttribute('stroke-width',i?'5':'28');
-      path.setAttribute('pathLength','1');
-      path.style.strokeDasharray='1';
-      path.style.transformOrigin='center';
-      group.append(path);
-      play(path,[{strokeDashoffset:1},{strokeDashoffset:0}],1020,80,drawEase);
-      if(i)play(path,[{transform:'rotate('+i*16+'deg)',opacity:.65},{transform:'none',opacity:0}],780,400);
-      else play(path,[{strokeWidth:'28px'},{strokeWidth:'176px'}],650,950);
-    }
-    play(dot,points.map(([x,y],i)=>({offset:lengths[i]/lengths.at(-1),transform:'translate('+x+'px,'+y+'px)'})),1020,80,drawEase);
-    play(dot,[{opacity:1},{opacity:0}],130,1040);
-    const box=document.querySelector('canvas').getBoundingClientRect();
+    const drawEase='cubic-bezier(.42,.02,.32,1)';
+    const ns=svg.namespaceURI;
+    const drawTime=960;
+    const flightEase='cubic-bezier(.71,0,.14,1)';
+    // The dial measures the stroke's progress, independently of its rotation.
+    const dial=document.createElementNS(ns,'svg');
+    dial.setAttribute('viewBox','0 0 1000 1000');
+    dial.setAttribute('aria-hidden','true');
+    dial.classList.add('dial');
+    stage.insertBefore(dial,svg);
+    const ticks=document.createElementNS(ns,'path');
+    ticks.setAttribute('d',Array.from({length:72},(_,i)=>{
+      const a=i*PI/36;
+      const p=r=>[500+r*sin(a),500-r*cos(a)];
+      return 'M'+p(481)+'L'+p(i%6?470:451);
+    }).join(''));
+    ticks.setAttribute('stroke','#fce3ce');
+    ticks.setAttribute('stroke-width',3);
+    ticks.setAttribute('opacity','.55');
+    dial.append(ticks);
+    const arc=document.createElementNS(ns,'circle');
+    for(const [key,value] of Object.entries({cx:500,cy:500,r:495,fill:'none',stroke:'#ff743d','stroke-width':3,pathLength:1,transform:'rotate(-90 500 500)'}))arc.setAttribute(key,value);
+    arc.style.strokeDasharray='1';
+    dial.append(arc);
+    play(arc,[{strokeDashoffset:1},{strokeDashoffset:0}],drawTime,0,drawEase);
+    play(dial,[{transform:'scale(.72)',opacity:0},{transform:'none',opacity:1}],440);
+    play(dial,[{transform:'none',opacity:1},{transform:'scale(1.32)',opacity:0}],500,970);
+    const signature=document.createElement('div');
+    signature.className='signature-intro';
+    signature.setAttribute('aria-hidden','true');
+    signature.textContent='Atharv Sharma';
+    stage.append(signature);
+    play(signature,[{opacity:0,transform:'translateY(12px)',letterSpacing:'.48em'},{opacity:1,transform:'none',letterSpacing:'.26em'}],580,60);
+    play(signature,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px)'}],260,1030);
+
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',curve);
+    path.setAttribute('stroke','#ff6627');
+    path.setAttribute('pathLength','1');
+    path.style.strokeDasharray='1';
+    group.append(path);
+    play(path,[{strokeDashoffset:1},{strokeDashoffset:0}],drawTime,0,drawEase);
+    play(path,[{strokeWidth:'16px'},{strokeWidth:'48px',offset:.42},{strokeWidth:'185px'}],610,545,'cubic-bezier(.5,0,.24,1)');
+    dot.setAttribute('fill','#fff2d2');
+    play(dot,points.map(([x,y],i)=>({offset:lengths[i]/lengths.at(-1),transform:'translate('+x+'px,'+y+'px)'})),drawTime,0,drawEase);
+    play(dot,[{opacity:1},{opacity:0}],150,820);
+    // Register the line and the real canvas in the same screen coordinates.
+    const canvas=document.querySelector('canvas');
+    const box=canvas.getBoundingClientRect();
     const dx=box.left+box.width/2-innerWidth/2;
     const dy=box.top+box.height/2-innerHeight/2;
     const scale=box.width/svg.getBoundingClientRect().width;
-    play(svg,[
-      {transform:'scale(.65) rotate(-24deg)',easing:ease},
-      {transform:'scale(1) rotate(0deg)',offset:.56,easing:'cubic-bezier(.65,0,.14,1)'},
-      {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'}
-    ],1720,0,"linear");
-    play(svg,[{opacity:1},{opacity:0}],320,1510);
-    play(stage.querySelector('.curtain'),[{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 100% 0)'}],680,980,'cubic-bezier(.75,0,.18,1)');
-    play(stage.querySelector('button'),[{opacity:1},{opacity:0}],200,1000);
-    play(document.querySelector('canvas'),[{opacity:0},{opacity:1}],330,1460);
+    const centered='translate('+(-dx)+'px,'+(-dy)+'px) scale('+(1/scale)+')';
+    play(svg,[{transform:'scale(.79) rotate(-38deg)'},{transform:'none'}],950);
+    play(svg,[{opacity:1},{opacity:0}],265,965);
+    play(canvas,[{opacity:0},{opacity:1}],240,935);
+    jobs.at(-1).onfinish=()=>{
+      canvas.dataset.live='';
+      document.dispatchEvent(new Event('sculpturelive'));
+    };
+    play(canvas,[{transform:centered},{transform:'translate(0px,0px) scale(1)'}],760,1190,flightEase);
+    play(stage.querySelector('.curtain'),[{clipPath:'inset(0 0 0% 0 round 0%)'},{clipPath:'inset(0 0 100% 0 round 0%)'}],620,1210,flightEase);
+    play(stage.querySelector('button'),[{opacity:1},{opacity:0}],200,1140);
     jobs.at(-1).onfinish=()=>{stage.style.pointerEvents='none'};
     for(const [i,line] of document.querySelectorAll('h1 strong>span').entries()){
-      play(line,[{transform:'translateY(116%) rotate(6deg)',transformOrigin:'left bottom'}, {transform:'none',transformOrigin:'left bottom'}],730,1330+90*i);
+      play(line,[{transform:'translateY(116%) rotate(6deg)',transformOrigin:'left bottom'}, {transform:'none',transformOrigin:'left bottom'}],690,1490+85*i);
     }
     const order=['.eyebrow','.intro p','.actions','.top','.hero figcaption','#projects'];
     order.forEach((selector,i)=>{
-      const job=play(document.querySelector(selector),[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],570,1360+65*i);
+      const job=play(document.querySelector(selector),[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],530,1500+60*i);
       if(i===order.length-1)job.onfinish=finish;
     });
   }

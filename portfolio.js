@@ -114,6 +114,7 @@ canvas.onkeydown=e=>{
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
 new MutationObserver(schedule).observe(document.querySelector('main'),{attributes:true,attributeFilter:['inert']});
 document.addEventListener("introend",schedule);
+document.addEventListener('sculpturelive',schedule);
 document.addEventListener('visibilitychange',schedule);
 canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
 canvas.addEventListener('webglcontextrestored',()=>{render=sculpture(canvas);draw()});
