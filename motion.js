@@ -54,6 +54,18 @@
   }
   try{open()}catch(error){finish();console.warn(error)}
 
+  // A small depth response follows the pointer inside each project frame.
+  for(const art of document.querySelectorAll('.illustration')){
+    const card=art.parentElement;
+    card.addEventListener('pointermove',event=>{
+      if(event.pointerType!=='mouse'||reduced.matches)return;
+      const rect=card.getBoundingClientRect();
+      const x=(event.clientX-rect.left)/rect.width-.5;
+      const y=(event.clientY-rect.top)/rect.height-.5;
+      art.style.transform='perspective(800px) rotateX('+(-y*11)+'deg) rotateY('+x*13+'deg)';
+    });
+    card.addEventListener('pointerleave',()=>art.style.transform='');
+  }
   const observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(!entry.isIntersecting)continue;
@@ -76,3 +88,30 @@ window.addEventListener('pointermove',event=>{
 document.documentElement.addEventListener('pointerleave',hideGlow);
 window.addEventListener('blur',hideGlow);
 glowEnabled.addEventListener('change',hideGlow);
+
+// Keep view timelines only during entry. Sticky panels remain on screen
+// after entry, so use an inset to release them once the scene has settled.
+const scenes=document.querySelectorAll('.panel');
+const nearby=new WeakSet();
+const settled=new WeakSet();
+function updateScene(scene){
+  scene.classList.toggle('in-flight',nearby.has(scene) && !settled.has(scene));
+}
+const proximity=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(isIntersecting)nearby.add(target);
+    else nearby.delete(target);
+    updateScene(target);
+  }
+},{rootMargin:'0px 0px 96px'});
+const completion=new IntersectionObserver(entries=>{
+  for(const {target,intersectionRatio,boundingClientRect} of entries){
+    if(intersectionRatio>=.999 || boundingClientRect.top<0)settled.add(target);
+    else settled.delete(target);
+    updateScene(target);
+  }
+},{rootMargin:'0px 0px -12px',threshold:.999});
+for(const scene of scenes){
+  proximity.observe(scene);
+  completion.observe(scene);
+}

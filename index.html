@@ -17,7 +17,7 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
 <link rel="icon" href="assets/as.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="desktop.css">
-<link rel="stylesheet" href="portfolio.css?v=12">
+<link rel="stylesheet" href="portfolio.css?v=13">
 <script type="module" src="portfolio.js?v=12"></script>
 </head>
 <body>
@@ -79,20 +79,89 @@ applyTheme();
 <p>I presented my research on inflation and household spending to educators and community members in 2024.</p>
 </article>
 </div></section>
-<section id="builds" class="collection"><h3>Projects</h3><div>
-<article>
-<h4><button id="file-mathscan" data-id="mathscan" aria-haspopup="dialog">MathScan AI</button></h4>
-<p>An iOS app that reads a photo of a worksheet and shows where a solution went wrong.</p>
+<section id="builds" aria-label="Projects">
+<div class="grid">
+<article class="panel mathscan">
+<div class="panel-copy"><div class="chapter">01 / 03 &nbsp; · &nbsp; Computer vision</div>
+<h3>MathScan AI</h3><p>Find the first wrong step in a handwritten equation, then try the correction.</p>
+<button aria-haspopup="dialog" id="file-mathscan" data-id="mathscan" aria-label="MathScan AI — Check the work">Check the work <i>↗</i></button></div>
+<div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="paper-demo">
+<defs><pattern id="squares" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#cddfff" fill="none"/></pattern></defs>
+<g class="page-back"><rect x="124" y="41" width="318" height="364" rx="10" fill="#e1ebff" stroke="#7393ce"/></g>
+<g class="homework">
+<rect x="120" y="31" width="320" height="370" rx="10" fill="#fff"/>
+<rect x="120" y="31" width="320" height="370" rx="10" fill="url(#squares)"/>
+<path d="M159 31V401" stroke="#ffb2a8"/>
+<g font-family="Georgia, serif" font-size="36" font-style="italic" fill="#26395f">
+<text x="186" y="148">3x + 5 = 20</text><text x="191" y="214">3x = 15</text>
+<text x="191" y="280">x = 3</text></g>
+<text x="187" y="84" fill="#516286" font-size="13" letter-spacing="2">04 / SOLVE FOR X</text>
+<path class="mark" pathLength="1" d="M192 290Q218 282 267 287Q296 288 276 254Q262 229 223 241Q181 249 187 279Q190 294 214 297" stroke="#e04c35" stroke-width="4" fill="none"/>
+<g class="answer"><rect x="285" y="297" width="185" height="68" rx="16" fill="#174ce5"/><text x="377" y="341" font-size="27" text-anchor="middle" fill="white">15 ÷ 3 = 5</text></g>
+</g>
+<g class="laser"><rect x="76" y="65" width="408" height="3" rx="2" fill="#004cff"/><circle cx="76" cy="66" r="6" fill="#004cff"/><circle cx="484" cy="66" r="6" fill="#004cff"/></g>
+</svg></div>
 </article>
-<article>
-<h4><button id="file-vex" data-id="vex" aria-haspopup="dialog">VEX Robotics</button></h4>
-<p>A competition robot intake that uses two rubber-band drums to pull a pin onto a curved guide plate.</p><a href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD <i>↗</i></a>
+<article class="panel vex">
+<div class="panel-copy"><div class="chapter">02 / 03 &nbsp; · &nbsp; Mechanical design</div>
+<h3>VEX Robotics</h3><p>Follow a pin from the field through a pair of spinning rubber-band drums.</p>
+<button aria-haspopup="dialog" id="file-vex" data-id="vex" aria-label="VEX Robotics — Run the intake">Run the intake <i>↗</i></button><a href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD <i>↗</i></a></div>
+<div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="machine">
+<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#83320b" opacity=".36"/></pattern></defs>
+<rect width="560" height="440" fill="url(#dots)"/>
+<g transform="rotate(-18 280 220)">
+<path d="M48 220H490" stroke="#9a340d" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M76 126V92H480V126M76 316V350H480V316" fill="none" stroke="#612508" stroke-width="2"/>
+<g fill="#612508" font-size="14" letter-spacing="2"><text x="82" y="81">INTAKE</text><text x="410" y="374">DRIVE</text></g>
+<g class="pin"><rect x="26" y="201" width="77" height="38" rx="19" fill="#ffe352" stroke="#2b1c14" stroke-width="3"/><path d="M45 211H86" stroke="white" stroke-width="4" stroke-linecap="round"/></g>
+<g stroke="#202023" fill="#474749" stroke-width="9">
+<rect x="183" y="14" width="193" height="186" rx="93"/><rect x="183" y="240" width="193" height="186" rx="93"/></g>
+<g fill="none" stroke="#bab9ad" stroke-width="5" stroke-dasharray="5 9" class="treads">
+<rect x="183" y="14" width="193" height="186" rx="93"/><rect x="183" y="240" width="193" height="186" rx="93"/></g>
+<image class="wheel" href="assets/thumbs/vex.svg" x="197" y="24" width="166" height="166"/>
+<image class="wheel reverse" href="assets/thumbs/vex.svg" x="197" y="250" width="166" height="166"/>
+</g></svg></div>
 </article>
-<article>
-<h4><button id="file-quantifyai" data-id="quantifyai" aria-haspopup="dialog">QuantifyAI</button></h4>
-<p>A stock research tool that explains volatility and drawdowns for first-time investors.</p><a href="https://quantifyai-by-as.netlify.app" target="_blank" rel="noopener">Live site <i>↗</i></a>
+<article class="panel quantifyai">
+<div class="panel-copy"><div class="chapter">03 / 03 &nbsp; · &nbsp; Financial research</div>
+<h3>QuantifyAI</h3><p>See how a portfolio can gain value and still fall from its peak.</p>
+<button aria-haspopup="dialog" id="file-quantifyai" data-id="quantifyai" aria-label="QuantifyAI — Explore risk">Explore risk <i>↗</i></button><a href="https://quantifyai-by-as.netlify.app" target="_blank" rel="noopener">Live site <i>↗</i></a></div>
+<div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="stock">
+<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#c5a7ff" stop-opacity=".6"/><stop offset="1" stop-color="#c5a7ff" stop-opacity="0"/></linearGradient>
+<clipPath id="window-chart"><rect class="chart-window" x="48" y="144" width="466" height="200"/></clipPath></defs>
+<rect x="21" y="39" width="518" height="362" rx="25" fill="#1e1932"/>
+<g font-family="monospace" font-size="14" fill="#ded3fc" letter-spacing="1">
+<text x="53" y="87">SAMPLE PORTFOLIO</text><text x="53" y="371">DAY 01</text><text x="450" y="371">DAY 20</text></g>
+<clipPath id="quote-mask"><rect x="43" y="98" width="475" height="52"/></clipPath>
+<g clip-path="url(#quote-mask)"><g class="quotes">
+<g transform="translate(0 -1140)"><text x="50" y="141" font-size="46" fill="white">$100.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+0%</text></g>
+<g transform="translate(0 -1080)"><text x="50" y="141" font-size="46" fill="white">$104.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+4%</text></g>
+<g transform="translate(0 -1020)"><text x="50" y="141" font-size="46" fill="white">$103.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+3%</text></g>
+<g transform="translate(0 -960)"><text x="50" y="141" font-size="46" fill="white">$108.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+8%</text></g>
+<g transform="translate(0 -900)"><text x="50" y="141" font-size="46" fill="white">$107.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+7%</text></g>
+<g transform="translate(0 -840)"><text x="50" y="141" font-size="46" fill="white">$111.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+11%</text></g>
+<g transform="translate(0 -780)"><text x="50" y="141" font-size="46" fill="white">$106.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+6%</text></g>
+<g transform="translate(0 -720)"><text x="50" y="141" font-size="46" fill="white">$109.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+9%</text></g>
+<g transform="translate(0 -660)"><text x="50" y="141" font-size="46" fill="white">$107.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+7%</text></g>
+<g transform="translate(0 -600)"><text x="50" y="141" font-size="46" fill="white">$113.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+13%</text></g>
+<g transform="translate(0 -540)"><text x="50" y="141" font-size="46" fill="white">$112.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+12%</text></g>
+<g transform="translate(0 -480)"><text x="50" y="141" font-size="46" fill="white">$117.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+17%</text></g>
+<g transform="translate(0 -420)"><text x="50" y="141" font-size="46" fill="white">$109.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+9%</text></g>
+<g transform="translate(0 -360)"><text x="50" y="141" font-size="46" fill="white">$111.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+11%</text></g>
+<g transform="translate(0 -300)"><text x="50" y="141" font-size="46" fill="white">$116.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+16%</text></g>
+<g transform="translate(0 -240)"><text x="50" y="141" font-size="46" fill="white">$119.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+19%</text></g>
+<g transform="translate(0 -180)"><text x="50" y="141" font-size="46" fill="white">$117.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+17%</text></g>
+<g transform="translate(0 -120)"><text x="50" y="141" font-size="46" fill="white">$123.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+23%</text></g>
+<g transform="translate(0 -60)"><text x="50" y="141" font-size="46" fill="white">$121.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+21%</text></g>
+<g transform="translate(0 0)"><text x="50" y="141" font-size="46" fill="white">$126.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+26%</text></g>
+</g></g>
+<path d="M51 166H507M51 218H507M51 270H507M51 322H507" stroke="#ffffff26"/>
+<g clip-path="url(#window-chart)"><path fill="url(#shade)" d="M51 322 L75 298 L99 304 L123 274 L147 280 L171 256 L195 286 L219 268 L243 280 L267 244 L291 250 L315 220 L339 268 L363 256 L387 226 L411 208 L435 220 L459 184 L483 196 L507 166V340H51Z"/>
+<path id="price-path" d="M51 322 L75 298 L99 304 L123 274 L147 280 L171 256 L195 286 L219 268 L243 280 L267 244 L291 250 L315 220 L339 268 L363 256 L387 226 L411 208 L435 220 L459 184 L483 196 L507 166" fill="none" stroke="#c7aaff" stroke-width="5" stroke-linejoin="round"/></g>
+<g clip-path="url(#window-chart)"><circle id="price-head" cx="507" cy="166" r="8" fill="#fff" stroke="#9765ff" stroke-width="4"/></g></svg></div>
 </article>
-</div></section>
+</div>
+</section>
 <section class="collection"><h3>Background</h3><div class="background-links">
 <button id="file-experience" data-id="experience">Work experience</button>
 <button id="file-resume" data-id="resume">Résumé</button>
@@ -118,5 +187,5 @@ applyTheme();
     </section>
   </div>
 
-<script src="motion.js?v=12"></script>
+<script src="motion.js?v=13"></script>
 </body></html>

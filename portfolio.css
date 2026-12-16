@@ -210,3 +210,90 @@ footer{border-top:1px solid #8886}
  .collection p{margin-right:0}
  .collection article{padding:20px 0 24px}
 }
+
+.panel{
+  display:grid;grid-template-columns:45% 55%;align-items:center;
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:clamp(420px,59svh,660px);padding:4% 3% 4% 6%;
+  border-radius:clamp(20px,3vw,40px);margin-bottom:28px;
+  background:#c4dafe;color:#171719
+}
+.panel.vex{background:#ffad7c}
+.panel.quantifyai{background:#d2c4ff}
+.panel-copy{position:relative;z-index:1}
+.chapter{font:12px/1.5 monospace;letter-spacing:.095em;text-transform:uppercase}
+.panel h3{font:600 clamp(32px,4.2vw,58px)/1.04 Unbounded,Arial,sans-serif;letter-spacing:-.03em;margin:26px 0 18px}
+.panel p{max-width:32ch;margin:0 0 28px;font:400 clamp(16px,1.35vw,20px)/1.45 Arial;letter-spacing:-.02em}
+.panel button{background:#191916;color:white;padding:15px 22px;border-radius:40px;font-size:15px}
+.panel button:hover{background:white;color:#191916}
+.panel button i{filter:invert(1)}
+.panel button:hover i{filter:none}
+.illustration{min-width:0;transition:transform .4s cubic-bezier(.16,.72,.27,1)}
+.illustration svg{display:block;width:100%;max-height:54svh;overflow:visible}
+.homework,.page-back,.wheel,.stock,.answer{transform-box:fill-box;transform-origin:center}
+.homework{transform:rotate(-6deg)}
+.page-back{transform:rotate(8deg)}
+.laser{opacity:0}
+.stock{transform:rotate(4deg)}
+@media(max-width:850px){
+  .panel{grid-template-columns:1fr;gap:18px;padding:7%;min-height:0}
+  .illustration{grid-row:1}
+  .illustration svg{height:clamp(175px,32svh,320px)}
+  .panel h3{font-size:clamp(28px,7.4vw,44px);margin:12px 0}
+  .panel p{margin-bottom:16px;max-width:39ch}
+  .chapter{font-size:11px}
+  .panel button{padding:13px 18px}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:680px){
+  .panel{position:sticky;top:8svh;scroll-margin-top:9svh}
+  .panel.vex{top:10svh}
+  .panel.quantifyai{top:12svh}
+  .panel:has(:focus-visible){z-index:2}
+}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .panel{view-timeline:--scene}
+    .panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window{
+      animation:arrive linear both;
+      animation-timeline:--scene;
+      animation-range:entry 0% entry 90%
+    }
+    @keyframes arrive{from{transform:translateY(35px);opacity:.25}to{transform:none;opacity:1}}
+    .homework{animation-name:unfold}
+    @keyframes unfold{from{transform:translateY(42%) rotate(18deg)}to{transform:rotate(-6deg)}}
+    .laser{animation-name:readsheet;animation-range:entry 23% entry 80%}
+    @keyframes readsheet{0%{opacity:0;transform:none}15%,85%{opacity:1}100%{opacity:0;transform:translateY(276px)}}
+    .mark,.answer{animation-range:entry 68% entry 94%;animation-name:correct}
+    .answer{animation-range:entry 76% entry 100%}
+    @keyframes correct{from{opacity:0;transform:scale(.7)}70%{opacity:1;transform:scale(1.06)}to{opacity:1;transform:none}}
+    .wheel{animation-name:drive;animation-range:entry 12% entry 100%}
+    .reverse{animation-direction:reverse}
+    @keyframes drive{from{transform:rotate(440deg)}to{transform:rotate(0deg)}}
+    .pin{animation-name:feed;animation-range:entry 12% entry 100%}
+    @keyframes feed{from{transform:none}to{transform:translateX(422px)}}
+    .stock{animation-name:float-in}
+    @keyframes float-in{from{transform:translateY(28%) rotate(-12deg) scale(.78)}to{transform:rotate(4deg)}}
+    .chart-window{animation-name:plot;animation-range:entry 10% entry 96%}
+    .quotes{animation-name:prices;animation-timing-function:steps(19,end);animation-range:entry 10% entry 96%}
+    @keyframes prices{from{transform:translateY(1140px)}to{transform:none}}
+    @keyframes plot{from{transform:translateX(-458px)}to{transform:none}}
+    .panel:not(.in-flight) :is(.panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window),
+    .panel:not(.in-flight) .pin{transform:translateX(422px)}
+    .panel:not(.in-flight) .reverse{transform:rotate(440deg)}
+  }
+}
+  [data-theme=dark] .panel{color:#fff;background:#1c304d}
+  [data-theme=dark] .vex{background:#512b19}
+  [data-theme=dark] .quantifyai{background:#352b50}
+  [data-theme=dark] .machine [stroke="#612508"],[data-theme=dark] .machine [stroke="#9a340d"]{stroke:#ffb085}
+  [data-theme=dark] .machine [fill="#612508"]{fill:#ffd1ac}
+  [data-theme=dark] :is(.btn-dark,.panel button){background:#f5f3ee;color:#171715}
+  [data-theme=dark] .panel button i{filter:none}
+  [data-theme=dark] :is(.btn-dark,.panel button):hover{background:#ff9768}
+
+#builds{padding:26px 0 8px;scroll-margin-top:20px}
+.panel-copy a{display:inline-block;margin:14px 0 14px 18px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.panel-copy a i{width:11px!important;height:11px!important}
+.panel-copy a:hover{color:inherit}
+[data-theme=dark] .panel-copy a i{filter:invert(1)}
+@media(max-width:410px){.panel-copy a{margin-left:10px}.panel button{padding-inline:13px}}
