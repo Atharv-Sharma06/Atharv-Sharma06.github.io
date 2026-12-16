@@ -1,33 +1,7 @@
-/* ─────────────────────────────────────────────────────────────
-   The work & research desktop (work.html): its files and their windows.
-   Same format as projects.js (see the notes at the top of that file).
-   The dock and email are shared, in site.js.
-
-   Extra window visuals used here:
-     { type: 'timeline', items: [{ when, role, org?, text?, now? }] }
-     { type: 'flow', title, steps: [...], resultsTitle, results: [{ value, label }], caption }
-     { type: 'document', pages: [image, ...], pdf, alt, width, height, caption }
-   Links: { label, href } opens in a new tab; add download: true for a download.
-
-   Wallpaper  assets/wallpaper/work-desktop.jpg and work-phone.jpg (and the
-              two tiny placeholders in work.html's <style>).
-   ───────────────────────────────────────────────────────────── */
-import { shared } from './site.js';
-
-export const site = {
-  ...shared,
-  wallpaper: {
-    credit: { text: 'Wallpaper photo by Beth Stevenson on Unsplash', href: 'https://unsplash.com/photos/okUB5th8QtQ' },
-  },
-};
-
 export const files = [
   {
     id: 'experience',
     name: 'Work Experience',
-    ext: 'md',
-    thumb: { src: 'assets/thumbs/experience.svg', shape: 'note' },
-    position: { x: 88, y: 10 },
     title: 'Work Experience',
     description:
       'I’m a software engineer at Moonshot, a Y Combinator company, and a 9th grader at Cuthbertson High School. Alongside school I build my own software, lead project teams and present my research.',
@@ -53,13 +27,10 @@ export const files = [
   {
     id: 'earnings-study',
     name: 'Earnings-Call Study',
-    ext: 'pdf',
-    thumb: { src: 'assets/thumbs/paper.svg', shape: 'sheet' },
-    position: { x: 90, y: 38 },
     title: 'Does Deviation from Prior Earnings-Call Language Predict Stock Returns?',
     subtitle: 'A TF-IDF Pilot Study on SEC EDGAR Transcripts',
     description:
-      'I tested whether a change in a company’s own earnings-call language from one year to the next is associated with its later stock returns, using verbatim transcripts from SEC EDGAR. It is the first such test on fully public data.',
+      'I tested whether a change in a company’s own earnings-call language from one year to the next is associated with its later stock returns, using verbatim transcripts from SEC EDGAR.',
     facts: ['Sole author', 'Zenodo, Aug 2026', 'Major revision, NHSJS'],
     visual: {
       type: 'flow',
@@ -83,21 +54,15 @@ export const files = [
   {
     id: 'injection-sok',
     name: 'Prompt-Injection SoK',
-    ext: 'tex',
-    thumb: { src: 'assets/thumbs/shield.svg', shape: 'round' },
-    position: { x: 87, y: 64 },
     title: 'SoK: Prompt Injection Attacks and Defenses in Large Language Model Systems',
     description:
       'I’m the lead author of a systematization of knowledge on prompt-injection attacks against large language model systems, and the defenses against them. It is in progress.',
-    facts: ['Lead author', 'In progress', 'LLM security · AI safety'],
+    facts: ['Lead author', 'In progress', 'Language model security'],
     links: [{ label: 'Experiment code', href: 'https://github.com/Atharv-Sharma06/v5' }],
   },
   {
     id: 'resume',
     name: 'Résumé',
-    ext: 'pdf',
-    thumb: { src: 'assets/thumbs/resume.webp', shape: 'sheet' },
-    position: { x: 10, y: 16 },
     title: 'Résumé',
     description: 'My résumé on one page: research, projects, experience, skills and awards.',
     facts: ['One page', 'PDF'],
@@ -118,19 +83,9 @@ export const files = [
   {
     id: 'inflation',
     name: 'Inflation & Spending',
-    ext: 'key',
-    thumb: { src: 'assets/thumbs/easel.svg', shape: 'note' },
-    position: { x: 12, y: 44 },
     title: 'Inflation Trends and Consumer Spending',
     description:
       'Independent economic research on inflation trends and how they relate to consumer spending. I presented it to panels of educators and community stakeholders as clear, visual stories.',
-    facts: ['2024', 'Independent research', 'Macroeconomics · Data visualization'],
-  },
-  {
-    id: 'projects',
-    name: 'Projects',
-    thumb: { src: 'assets/thumbs/folder.svg', shape: 'folder' },
-    position: { x: 9, y: 70 },
-    href: 'index.html',
+    facts: ['2024', 'Independent research', 'Macroeconomics'],
   },
 ];

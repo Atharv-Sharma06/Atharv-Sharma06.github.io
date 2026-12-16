@@ -244,11 +244,11 @@ export function marketDemo(){
       <div class="quote"><output></output><span></span></div>
       <svg viewBox="0 0 500 170" role="img" aria-label="Sample portfolio value over twenty days">
         <defs><linearGradient id="wash" x2="0" y2="1">
-          <stop stop-color="#bba2ff" stop-opacity=".45"/><stop offset="1" stop-color="#bba2ff" stop-opacity="0"/>
+          <stop stop-color="#a5d6b6" stop-opacity=".45"/><stop offset="1" stop-color="#a5d6b6" stop-opacity="0"/>
         </linearGradient></defs>
         <path d="M0 20H500M0 85H500M0 150H500" stroke="#ffffff20"/>
         <path class="area" fill="url(#wash)"/>
-        <path class="trend" pathLength="1" stroke="#c8b4ff" stroke-width="3" fill="none"/>
+        <path class="trend" pathLength="1" stroke="#b6e2cc" stroke-width="3" fill="none"/>
         <path class="cursor" stroke="white" stroke-dasharray="4 4"/>
         <circle r="6" fill="white" stroke="#8152ee" stroke-width="3"/>
       </svg>

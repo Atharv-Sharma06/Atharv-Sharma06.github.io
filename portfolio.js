@@ -1,4 +1,5 @@
-import {boot} from './desktop.js?v=5';
-import {projects,site} from './projects.js';
-import {files} from './work.js';
-boot(site,[...projects,...files]);
+import {boot} from './desktop.js?v=14';
+import {projects} from './projects.js?v=14';
+import {files} from './work.js?v=14';
+import {shared} from './site.js?v=14';
+boot(shared,[...projects,...files]);

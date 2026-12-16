@@ -1,9 +1,4 @@
-/* ─────────────────────────────────────────────────────────────
-   Atharv Sharma — the desktop engine.
-   Each page passes in its content (projects.js, work.js) with boot(site, files);
-   this file draws the desktop and runs it.
-   ───────────────────────────────────────────────────────────── */
-import { mathscanDemo, vexSchematic, marketDemo } from './widgets.js';
+import { mathscanDemo, vexSchematic, marketDemo } from './widgets.js?v=14';
 
 const $ = (s, r = document) => r.querySelector(s);
 const html = document.documentElement;
@@ -12,12 +7,6 @@ const OPEN_MS = 360;   // the window grows out of its file
 const CLOSE_MS = 180;  // and shrinks back into it
 
 const ICONS = {
-  home: '<path d="M4 11.2 12 4l8 7.2" /><path d="M6.5 9.5V20h4.2v-5.2h2.6V20h4.2V9.5" />',
-  work: '<rect x="3.5" y="7.5" width="17" height="12" rx="2" /><path d="M9 7.5V5.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7M3.5 12.5h17M11 12.5v1.6h2v-1.6" />',
-  about: '<path d="M6 3.5h8.5L19 8v12.5H6z" /><path d="M14.5 3.5V8H19" /><path d="M9 12h7M9 15.5h7M9 19h4" />',
-  github: '<path class="fill" d="M12 2.5a9.6 9.6 0 0 0-3 18.7c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.2-1.2-3.2-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.4-1.1-4.4-4.8 0-1.1.4-1.9 1-2.6-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.8 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.5 1 2.6 0 3.7-2.3 4.6-4.4 4.8.3.3.6.9.6 1.8v2.7c0 .3.2.6.7.5A9.6 9.6 0 0 0 12 2.5Z" />',
-  linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M8 10.5V17M8 7.4v.1M11.5 17v-6.5M11.5 13.5c0-2 1.2-3.1 2.7-3.1s2.3 1 2.3 3V17" />',
-  close: '<path d="M6 6l12 12M18 6 6 18" />',
   ext: '<path d="M8 16 16 8M9.5 8H16v6.5" />',
   down: '<path d="M12 4.5v11M7 11l5 5 5-5M5 19.5h14" />',
 };
@@ -65,7 +54,7 @@ export function boot(site, files) {
       contact.innerHTML = `
         <p class="note-contact">
           ${site.email ? `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>` : ''}
-          ${site.dock.filter(d => d.href).map(d => `<a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.label)}${newTab}</a>`).join('')}
+          ${site.links.map(d => `<a href="${esc(d.href)}" target="_blank" rel="noopener">${esc(d.label)}${newTab}</a>`).join('')}
         </p>`;
       const wrap = document.createElement('div');
       wrap.className = 'vis';
@@ -122,7 +111,7 @@ export function boot(site, files) {
   }
 
   function fill(p) {
-    winFile.textContent = `${p.name}${p.ext ? `.${p.ext}` : ''}`;
+    winFile.textContent = p.name;
     winTitle.textContent = p.title;
     closeBtn.setAttribute('aria-label', `Close ${p.title}`);
     const parts = [];
@@ -302,7 +291,7 @@ export function boot(site, files) {
   // (Forward, a typed or followed link) each have their own history entry, which closing steps back off.
   function fromHash(viaNavigation) {
     if (expectPop) { expectPop = false; if (!location.hash) return; }
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = location.hash.slice(1);
     if (byId[id]) {
       if (openId !== id || win.dataset.closing) {
         openProject(id, { push: false });
@@ -314,7 +303,7 @@ export function boot(site, files) {
     }
   }
   window.addEventListener('hashchange', () => fromHash(true));
-  if (byId[decodeURIComponent(location.hash.slice(1))]) requestAnimationFrame(() => fromHash(false));
+  if (byId[location.hash.slice(1)]) requestAnimationFrame(() => fromHash(false));
 
   html.classList.add('ready');
 }
