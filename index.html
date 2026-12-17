@@ -12,6 +12,15 @@
 :root{--paper:#f6f7f1;--ink:#202520;--muted:#505c50;--line:#c8d0c4;--green:#335445;--bright:#dcf77d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
 *,*::before,*::after{box-sizing:border-box}html{scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,sans-serif}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.24em}a:hover{color:var(--green);text-decoration-thickness:2px}:focus-visible{outline:3px solid #446b56;outline-offset:5px}.wrap{width:min(100% - 3rem,72rem);margin-inline:auto}.skip{position:absolute;top:1rem;left:1rem;transform:translateY(-250%);background:var(--bright);padding:.6rem 1rem}.skip:focus{transform:none}.mast{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.45rem 0;border-bottom:1px solid var(--line)}.brand{font-weight:750;text-decoration:none;letter-spacing:-.04em;font-size:1.18rem}.nav{display:flex;gap:clamp(.8rem,3vw,2.3rem);flex-wrap:wrap}.nav a,.micro{font: .82rem/1.45 var(--mono)}.nav a{text-decoration:none}.nav a:hover{text-decoration:underline}.micro{margin:0;color:var(--muted);letter-spacing:.025em}.hero{padding:clamp(3.8rem,11vw,8rem) 0 clamp(3.6rem,9vw,5.6rem)}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--serif);font-weight:400}h1{font-size:clamp(2.65rem,8.2vw,6.5rem);line-height:.99;letter-spacing:-.065em;max-width:12.2ch;margin:.75rem 0 1.5rem}.intro{font-size:clamp(1.05rem,2vw,1.3rem);max-width:42rem;color:var(--muted);margin-bottom:1.5rem}.hero-actions{display:flex;gap:.85rem 1.25rem;align-items:center;flex-wrap:wrap}.primary{display:inline-block;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:.55rem .9rem;text-decoration:none}.primary:hover{color:var(--ink);background:var(--bright)}.section{border-top:1px solid var(--line);padding:2rem 0 3.75rem}.heading{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1.5rem}.heading h2{font-size:clamp(2.25rem,5vw,4rem);line-height:1;letter-spacing:-.055em;margin:0}.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.2rem}.project{min-width:0}.feature{grid-column:1 / -1}.art{border:1px solid rgba(0,0,0,.12);background:#293a30;overflow:hidden;aspect-ratio:1.7;display:grid;place-items:center}.feature .art{aspect-ratio:2.35}.art svg{width:100%;height:100%;display:block}.art-bench{background:#dfebe3}.art-math{background:#eeebdc}.caption{padding:1.05rem 0 .5rem}.caption h3{font-size:clamp(1.75rem,3.6vw,2.65rem);line-height:1.05;letter-spacing:-.045em;margin:.35rem 0 .45rem}.caption p:not(.micro){color:var(--muted);max-width:50ch;margin-bottom:.55rem}.links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:.95rem}.rows{display:grid}.row{display:grid;grid-template-columns:minmax(9rem,1fr) minmax(0,2fr);gap:.75rem 1.5rem;padding:1.15rem 0;border-top:1px solid var(--line)}.row h3{margin:0;font-size:1.45rem;letter-spacing:-.02em}.row p{margin:0;color:var(--muted)}.detail{max-width:49rem;padding:.2rem 0 1.1rem;color:var(--muted)}details{border-top:1px solid var(--line);padding:.8rem 0}summary{cursor:pointer;font-weight:650}details p{max-width:66ch;margin:.65rem 0 0;color:var(--muted)}.foot{padding:2rem 0 3rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}.foot p{margin:0}.foot a{margin-right:1rem}
 @media(max-width:600px){.wrap{width:calc(100% - 2rem)}.mast{align-items:flex-start}.nav{gap:.5rem .85rem;justify-content:flex-end}.hero{padding-top:3.5rem}.section{padding-bottom:2.75rem}.heading{align-items:flex-start}.heading .micro{text-align:right}.projects{grid-template-columns:1fr;gap:1.55rem}.feature .art{aspect-ratio:1.65}.row{grid-template-columns:1fr;gap:.35rem}.hero-actions{gap:.75rem}.feature .art svg{width:140%;max-width:none;justify-self:center}}
+/* Quiet, one-time motion; markup stays readable without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero > * { animation: intro-in 620ms cubic-bezier(.21,.73,.25,1) both; }
+  .hero > :nth-child(2) { animation-delay: 55ms; }
+  .hero > :nth-child(3) { animation-delay: 110ms; }
+  .hero > :nth-child(4) { animation-delay: 155ms; }
+  .hero:focus-within > * { animation: none; }
+  @keyframes intro-in { from { opacity: .38; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
 </style>
 </head>
 <body>
@@ -66,5 +75,35 @@
 </main>
 <footer class="foot"><p><strong>Atharv Sharma</strong></p><div><a href="https://github.com/Atharv-Sharma06">GitHub</a><a href="https://meetyare.dev/">Yare</a></div></footer>
 </div>
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduce.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const active = new Set();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el = entry.target;
+      observer.unobserve(el);
+      if (reduce.matches || el.contains(document.activeElement)) continue;
+      const animation = el.animate([
+        { opacity: .72, transform: 'translateY(9px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: 480, easing: 'cubic-bezier(.21,.73,.25,1)' });
+      active.add(animation);
+      animation.finished.then(() => active.delete(animation), () => active.delete(animation));
+    }
+  }, { threshold: .12 });
+  for (const el of document.querySelectorAll('.project, .row, #notes article, #about .detail')) {
+    if (el.getBoundingClientRect().top >= window.innerHeight) observer.observe(el);
+  }
+  reduce.addEventListener('change', (event) => {
+    if (!event.matches) return;
+    observer.disconnect();
+    for (const animation of active) animation.cancel();
+    active.clear();
+  });
+})();
+</script>
 </body>
 </html>
