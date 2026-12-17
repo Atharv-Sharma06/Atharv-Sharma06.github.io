@@ -341,3 +341,34 @@ code,pre,.stat{font-variant-numeric:tabular-nums slashed-zero}
  .panel{position:relative!important;top:auto!important}
  .panel-copy a{white-space:nowrap}
 }
+
+/* Keep the Research cover in the project stack without pinning the expanded studies. */
+.research-card{min-width:0;margin-bottom:28px;scroll-margin-top:24px}
+.research-cover.panel{position:relative;top:auto;min-height:clamp(300px,45svh,460px);margin:0;gap:clamp(18px,3vw,42px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:clamp(24px,5vw,65px);background:#eae4f4;color:#282039;cursor:pointer;list-style:none}
+.research-cover::-webkit-details-marker{display:none}
+.research-cover::marker{content:""}
+.research-cover:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.research-card-copy,.research-index{display:grid;justify-items:start;min-width:0}
+.research-eyebrow,.research-index-title{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.research-card-title{margin:.27em 0;font:600 clamp(32px,5vw,64px)/1.04 Unbounded,Arial,sans-serif;letter-spacing:-.055em}
+.research-description{max-width:33ch;font-size:clamp(16px,1.4vw,21px);line-height:1.4}
+.research-cta{display:inline-flex;align-items:center;gap:12px;margin-top:24px;padding:11px 15px;border-radius:10px;background:#282039;color:#fff;font-size:14px;font-weight:600}
+.research-cover:hover .research-cta{background:#493665}
+.research-open,.research-card[open] .research-closed{display:none}
+.research-card[open] .research-open{display:inline}
+.research-card[open] .research-chevron{rotate:180deg}
+.research-index{align-self:center;width:100%;padding:clamp(14px,2vw,26px);background:#f8f5fc;border:1px solid #59477436;border-radius:16px;font-size:clamp(13px,1.3vw,17px)}
+.research-index>span:not(.research-index-title){display:grid;grid-template-columns:2rem 1fr;gap:.5rem;width:100%;padding:.67em 0;border-top:1px solid #59477430}
+.research-index b{font:500 .8em/1.65 ui-monospace,monospace;color:#674b8a}
+.research-index-title{margin-bottom:12px}
+.research-content{padding-top:16px;scroll-margin-top:20px}
+[data-theme=dark] .research-cover.panel{background:#32263f;color:#f8edf9}
+[data-theme=dark] .research-index{background:#251d30;border-color:#c4a4e351}
+[data-theme=dark] .research-index>span:not(.research-index-title){border-color:#c4a4e338}
+[data-theme=dark] .research-index b{color:#d7b9fa}
+[data-theme=dark] .research-cta{background:#eadcf5;color:#282039}
+[data-theme=dark] .research-cover:hover .research-cta{background:#fff4ff}
+@media(max-width:680px){
+  .research-cover.panel{grid-template-columns:minmax(0,1fr);min-height:0}
+  .research-index{max-width:100%}
+}

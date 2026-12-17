@@ -26,7 +26,7 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
 <link rel="icon" href="assets/as.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="desktop.css?v=14">
-<link rel="stylesheet" href="portfolio.css?v=layers1">
+<link rel="stylesheet" href="portfolio.css?v=research1">
 <link rel="stylesheet" href="assets/portfolio-cinema.css?v=as1">
 <link rel="stylesheet" href="assets/fullscreen-prologue.css?v=as1">
 <script>
@@ -109,8 +109,26 @@ applyTheme();
 </section>
 <section id="projects">
 <h2>What I’ve built</h2>
-<section id="research" aria-labelledby="papers">
-<h3 id="papers">Research</h3>
+<section id="builds" aria-labelledby="build-heading">
+<h3 id="build-heading">Projects</h3>
+<div class="grid">
+<details class="research-card" id="research">
+<summary class="panel research-cover">
+  <span class="research-card-copy">
+    <span class="research-eyebrow">Selected research</span>
+    <span class="research-card-title">Research</span>
+    <span class="research-description">How AI follows instructions, how markets respond to information, and how households respond to rising prices.</span>
+    <span class="research-cta"><span class="research-closed">Explore 4 studies</span><span class="research-open">Hide studies</span><span class="research-chevron" aria-hidden="true">↓</span></span>
+  </span>
+  <span class="research-index" aria-hidden="true">
+    <span class="research-index-title">Research index</span>
+    <span><b>01</b> Earnings calls &amp; returns</span>
+    <span><b>02</b> Prompt injection</span>
+    <span><b>03</b> Inflation &amp; spending</span>
+    <span><b>04</b> CascadeBench</span>
+  </span>
+</summary>
+<div class="research-content" id="papers">
 <div class="studies">
 <article class="study earnings">
 <div>
@@ -152,10 +170,9 @@ applyTheme();
 <h4>CascadeBench</h4>
 <p>If an AI research agent corrects one piece of evidence, does it update every analysis, chart, and conclusion that depends on it? I’m building a benchmark to measure that without rewarding unnecessary changes.</p>
 </article>
-</div></section>
-<section id="builds" aria-labelledby="build-heading">
-<h3 id="build-heading">Projects</h3>
-<div class="grid">
+</div>
+</div>
+</details>
 <article class="panel mathscan">
 <div class="panel-copy">
 <h4>MathScan AI</h4><p>Find the first wrong step in a handwritten equation, then try the correction.</p>
@@ -274,4 +291,18 @@ applyTheme();
   </div>
 
 <script type="module" src="assets/portfolio-prologue.js?v=layers1"></script>
+<script>
+  (() => {
+    const card = document.getElementById('research');
+    const revealResearchLink = () => {
+      const id = location.hash.slice(1);
+      const target = id && document.getElementById(id);
+      if (!target || target === card || !card.contains(target)) return;
+      card.open = true;
+      requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
+    };
+    revealResearchLink();
+    window.addEventListener('hashchange', revealResearchLink);
+  })();
+</script>
 </body></html>
