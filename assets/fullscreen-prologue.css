@@ -1,0 +1,16 @@
+.prologue{display:none}
+html[data-prologue] .prologue{display:grid}
+.prologue{position:fixed;inset:0;z-index:45;place-items:center;overflow:hidden;isolation:isolate;pointer-events:none;font-family:Unbounded,Arial,sans-serif;color:#fff0df}
+.prologue-shutter{position:absolute;inset-inline:0;height:calc(50% + 1px);z-index:-1;background:#1c1513}
+.prologue-shutter-top{top:0;background:radial-gradient(ellipse at 50% 114%,#5a2e20 0%,#281a17 52%,#170f12 100%)}
+.prologue-shutter-bottom{bottom:0;background:radial-gradient(ellipse at 50% -26%,#5a2e20 0%,#281a17 52%,#170f12 100%)}
+.prologue-core{text-align:center;width:min(78vw,34rem);padding-block:1rem}
+.prologue-plate{width:100%;height:auto;max-height:min(35dvh,13rem);overflow:visible}
+.prologue-path{stroke:#ffae75;stroke-width:2.3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.prologue-light{filter:drop-shadow(0 0 7px #f2894d)}
+.prologue-label,.prologue-credits{font:500 .8rem/1.45 ui-monospace,monospace;letter-spacing:.17em;color:#e9b497;margin:.9rem 0 0}
+.prologue-name{font-size:clamp(1.55rem,5.5vw,3.35rem);letter-spacing:-.07em;line-height:1.12;margin:.55rem 0 0}
+.prologue-credits{letter-spacing:.075em;color:#e8c7b3;margin:.75rem 0 0}
+.prologue-skip{position:absolute;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.25rem,env(safe-area-inset-bottom));padding:.65rem .9rem;background:#211715;color:#fbd8c1;border:1px solid #c79878;border-radius:.4rem;pointer-events:auto;font:500 .85rem/1.2 ui-monospace,monospace;cursor:pointer}
+.prologue-skip:focus-visible{outline:2px solid #fff1dc;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html[data-prologue] .prologue{display:none}}

@@ -28,11 +28,42 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
 <link rel="stylesheet" href="desktop.css?v=14">
 <link rel="stylesheet" href="portfolio.css?v=14">
 <link rel="stylesheet" href="assets/portfolio-cinema.css">
+<link rel="stylesheet" href="assets/fullscreen-prologue.css">
+<script>
+(() => {
+  const replay = new URLSearchParams(location.search).get('intro') === 'play';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (location.hash && !replay) || (!replay && performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) return;
+  const root = document.documentElement;
+  root.dataset.prologue = 'pending';
+  window.setTimeout(() => { delete root.dataset.prologue; }, 2500);
+})();
+</script>
 <script type="module" src="portfolio.js?v=14"></script>
 </head>
 <body>
 
 <div class="reading-progress" aria-hidden="true"></div>
+<div class="prologue" aria-label="Portfolio opening">
+  <div class="prologue-shutter prologue-shutter-top" aria-hidden="true"></div>
+  <div class="prologue-shutter prologue-shutter-bottom" aria-hidden="true"></div>
+  <div class="prologue-core" aria-hidden="true">
+    <svg class="prologue-plate" viewBox="0 0 520 204" fill="none">
+      <defs><pattern id="prologue-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" stroke="#edba98" stroke-opacity=".09"/></pattern></defs>
+      <rect class="prologue-reveal" x="10" y="10" width="500" height="184" rx="18" fill="url(#prologue-grid)" stroke="#f2bd9b" stroke-opacity=".24"/>
+      <g class="prologue-reveal" stroke="#dc956b" stroke-opacity=".65">
+        <path d="M31 49V31h18m422 0h18v18M31 155v18h18m422 0h18v-18M31 103h32m394 0h32M260 31v20m0 102v20"/>
+        <ellipse cx="260" cy="102" rx="123" ry="56" transform="rotate(-17 260 102)"/>
+        <ellipse cx="260" cy="102" rx="128" ry="51" transform="rotate(21 260 102)" stroke-dasharray="2 6" stroke-opacity=".35"/>
+      </g>
+      <path class="prologue-path" pathLength="1" d="M46 137C92 141 128 154 170 133S220 58 260 65s48 80 94 77 74-44 120-64"/>
+      <circle class="prologue-light" cx="474" cy="78" r="5.5" fill="#ffd6a8"/>
+    </svg>
+    <p class="prologue-label">FIELD NOTES</p>
+    <p class="prologue-name">Atharv Sharma</p>
+    <p class="prologue-credits">Research · Software · Robotics</p>
+  </div>
+  <button class="prologue-skip" type="button">Skip opening</button>
+</div>
 <a class="skip" href="#projects">Skip to work</a>
 <main>
 <header class="top">
@@ -256,5 +287,5 @@ applyTheme();
     </section>
   </div>
 
-<script type="module" src="assets/portfolio-cinema.js"></script>
+<script type="module" src="assets/portfolio-prologue.js"></script>
 </body></html>
