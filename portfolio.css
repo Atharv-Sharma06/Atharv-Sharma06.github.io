@@ -224,8 +224,8 @@ footer{border-top:1px solid #8886}
 }
 @supports (animation-timeline:view()){
   @media(prefers-reduced-motion:no-preference){
-    .panel{view-timeline:--scene}
-    .panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window{
+    .panel.in-flight{view-timeline:--scene}
+    :where(.panel.in-flight) :is(.panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window){
       animation:arrive linear both;
       animation-timeline:--scene;
       animation-range:entry 0% entry 90%
@@ -249,7 +249,6 @@ footer{border-top:1px solid #8886}
     .quotes{animation-name:prices;animation-timing-function:steps(19,end);animation-range:entry 10% entry 96%}
     @keyframes prices{from{transform:translateY(1140px)}to{transform:none}}
     @keyframes plot{from{transform:translateX(-458px)}to{transform:none}}
-    .panel:not(.in-flight) :is(.panel-copy,.homework,.laser,.mark,.answer,.pin,.wheel,.stock,.quotes,.chart-window),
     .panel:not(.in-flight) .pin{transform:translateX(422px)}
     .panel:not(.in-flight) .reverse{transform:rotate(440deg)}
   }

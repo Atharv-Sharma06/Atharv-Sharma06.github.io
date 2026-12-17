@@ -5,11 +5,35 @@ const spring = { type: 'spring', stiffness: 300, damping: 26, mass: 1 };
 const active = new Map();
 const teardown = [];
 
-function play(element, keyframes, options) {
+function play(element, keyframes, options, { keepTransform = false, onDone } = {}) {
   active.get(element)?.stop();
+  const properties = ['transform', 'opacity', 'will-change'];
+  const previous = properties.map((property) => [property, element.style.getPropertyValue(property), element.style.getPropertyPriority(property)]);
   const control = animate(element, keyframes, { ...spring, ...options });
-  active.set(element, control);
-  control.then(() => { if (active.get(element) === control) active.delete(element); });
+  function restore(skipTransform = false) {
+    previous.forEach(([name, value, priority]) => {
+      if (skipTransform && name === 'transform') return;
+      if (value) element.style.setProperty(name, value, priority);
+      else element.style.removeProperty(name);
+    });
+  }
+  const run = {
+    stop() { control.stop(); restore(); },
+    cancel() { control.cancel(); restore(); },
+  };
+  active.set(element, run);
+  control.then(() => {
+    if (active.get(element) !== run) return;
+    // Motion writes its final styles during rendering. Release them afterward,
+    // but let a newer animation take ownership if one starts before cleanup.
+    requestAnimationFrame(() => {
+      if (active.get(element) !== run) return;
+      active.delete(element);
+      restore(keepTransform);
+      onDone?.();
+    });
+  });
+  return run;
 }
 
 if (!reduce.matches) {
@@ -25,11 +49,12 @@ if (!reduce.matches) {
     const mark = region.querySelector('.portfolio-monogram');
     const letters = mark.querySelector('.monogram-letters');
     const dot = mark.querySelector('.monogram-dot');
-    const ink = animate(letters, { opacity: [.35, 1], y: [8, 0] }, { ...spring, delay: .04 });
-    const accent = animate(dot, { opacity: [0, 1], scale: [.25, 1] }, { ...spring, delay: .17 });
-    function cancel() { ink.cancel(); accent.cancel(); sceneCleanup.delete(cancel); }
+    const ink = play(letters, { opacity: [.35, 1], y: [8, 0] }, { delay: .04 });
+    const accent = play(dot, { opacity: [0, 1], scale: [.25, 1] }, { delay: .17 }, {
+      onDone() { sceneCleanup.delete(cancel); done(); },
+    });
+    function cancel() { ink.cancel(); accent.cancel(); active.delete(letters); active.delete(dot); sceneCleanup.delete(cancel); }
     sceneCleanup.add(cancel);
-    accent.then(() => { sceneCleanup.delete(cancel); done(); });
     return cancel;
   }
 
@@ -109,29 +134,42 @@ if (!reduce.matches) {
     }, { amount: .36 }));
   }
 
-  const scrollItems = [...document.querySelectorAll('#projects > h2, .study, .panel, .collection, main > footer')];
+  const scrollItems = [...document.querySelectorAll('#projects > h2, .study, .collection')];
   const panels = [...document.querySelectorAll('.panel')];
   const triggers = [...document.querySelectorAll('.panel-copy > button, .sources > button')];
 
   if ('IntersectionObserver' in window) {
     // Preserve the original illustrations' scroll-driven scenes on the restored layout.
-    const near = new WeakSet(), settled = new WeakSet();
-    const update = (panel) => panel.classList.toggle('in-flight', near.has(panel) && !settled.has(panel));
+    const near = new Set();
+    let ticket = 0;
+    const updatePanels = () => {
+      ticket = 0;
+      const viewHeight = document.documentElement.clientHeight;
+      const entering = [...near].map((panel) => {
+        const rect = panel.getBoundingClientRect();
+        const stickyTop = parseFloat(getComputedStyle(panel).top) || 0;
+        return [panel, rect.top > stickyTop + 1 && rect.top < viewHeight && rect.bottom > viewHeight - 12];
+      });
+      entering.forEach(([panel, shouldPlay]) => panel.classList.toggle('in-flight', shouldPlay));
+    };
+    const schedulePanels = () => { if (near.size && !ticket) ticket = requestAnimationFrame(updatePanels); };
     const proximity = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) near.add(target); else near.delete(target);
-        update(target);
+        if (isIntersecting) near.add(target);
+        else { near.delete(target); target.classList.remove('in-flight'); }
       }
+      schedulePanels();
     }, { rootMargin: '0px 0px 96px' });
-    const completion = new IntersectionObserver((entries) => {
-      for (const { target, intersectionRatio, boundingClientRect } of entries) {
-        if (intersectionRatio >= .999 || boundingClientRect.top < 0) settled.add(target);
-        else settled.delete(target);
-        update(target);
-      }
-    }, { rootMargin: '0px 0px -12px', threshold: .999 });
-    panels.forEach((panel) => { proximity.observe(panel); completion.observe(panel); });
-    teardown.push(() => { proximity.disconnect(); completion.disconnect(); });
+    panels.forEach((panel) => proximity.observe(panel));
+    window.addEventListener('scroll', schedulePanels, { passive: true });
+    window.addEventListener('resize', schedulePanels, { passive: true });
+    teardown.push(() => {
+      proximity.disconnect();
+      cancelAnimationFrame(ticket);
+      window.removeEventListener('scroll', schedulePanels);
+      window.removeEventListener('resize', schedulePanels);
+      panels.forEach((panel) => panel.classList.remove('in-flight'));
+    });
 
     const below = scrollItems.filter((el) => el.getBoundingClientRect().top >= innerHeight - 40);
     if (below.length) teardown.push(inView(below, (el) => {
@@ -143,8 +181,8 @@ if (!reduce.matches) {
 
   teardown.push(hover(triggers, (el) => {
     if (reduce.matches) return;
-    play(el, { scale: 1.02 });
-    return () => { if (!reduce.matches) play(el, { scale: 1 }); };
+    play(el, { scale: 1.02 }, {}, { keepTransform: true });
+    return () => { if (!reduce.matches) play(el, { scale: 1 }, {}, { onDone() { el.style.removeProperty('transform'); } }); };
   }));
 
   document.addEventListener('focusin', ({ target }) => {
