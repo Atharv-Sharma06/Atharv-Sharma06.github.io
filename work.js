@@ -80,12 +80,4 @@ export const files = [
       { label: 'Download', href: 'resume.pdf', download: true },
     ],
   },
-  {
-    id: 'inflation',
-    name: 'Inflation & Spending',
-    title: 'Inflation Trends and Consumer Spending',
-    description:
-      'Independent economic research on inflation trends and how they relate to consumer spending. I presented it to panels of educators and community stakeholders as clear, visual stories.',
-    facts: ['2024', 'Independent research', 'Macroeconomics'],
-  },
 ];
