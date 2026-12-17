@@ -27,8 +27,8 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
 <link rel="preload" href="assets/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="desktop.css?v=14">
 <link rel="stylesheet" href="portfolio.css?v=14">
-<link rel="stylesheet" href="assets/portfolio-cinema.css">
-<link rel="stylesheet" href="assets/fullscreen-prologue.css">
+<link rel="stylesheet" href="assets/portfolio-cinema.css?v=as1">
+<link rel="stylesheet" href="assets/fullscreen-prologue.css?v=as1">
 <script>
 (() => {
   const replay = new URLSearchParams(location.search).get('intro') === 'play';
@@ -47,18 +47,13 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
   <div class="prologue-shutter prologue-shutter-top" aria-hidden="true"></div>
   <div class="prologue-shutter prologue-shutter-bottom" aria-hidden="true"></div>
   <div class="prologue-core" aria-hidden="true">
-    <svg class="prologue-plate" viewBox="0 0 520 204" fill="none">
-      <defs><pattern id="prologue-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" stroke="#edba98" stroke-opacity=".09"/></pattern></defs>
-      <rect class="prologue-reveal" x="10" y="10" width="500" height="184" rx="18" fill="url(#prologue-grid)" stroke="#f2bd9b" stroke-opacity=".24"/>
-      <g class="prologue-reveal" stroke="#dc956b" stroke-opacity=".65">
-        <path d="M31 49V31h18m422 0h18v18M31 155v18h18m422 0h18v-18M31 103h32m394 0h32M260 31v20m0 102v20"/>
-        <ellipse cx="260" cy="102" rx="123" ry="56" transform="rotate(-17 260 102)"/>
-        <ellipse cx="260" cy="102" rx="128" ry="51" transform="rotate(21 260 102)" stroke-dasharray="2 6" stroke-opacity=".35"/>
-      </g>
-      <path class="prologue-path" pathLength="1" d="M46 137C92 141 128 154 170 133S220 58 260 65s48 80 94 77 74-44 120-64"/>
-      <circle class="prologue-light" cx="474" cy="78" r="5.5" fill="#ffd6a8"/>
-    </svg>
-    <p class="prologue-label">FIELD NOTES</p>
+    <svg class="portfolio-monogram prologue-plate" viewBox="0 0 260 140" aria-hidden="true" focusable="false">
+    <g class="monogram-letters" fill="currentColor">
+      <path fill-rule="evenodd" d="M14 114 56 26h17l42 88H95L85 92H43l-10 22Zm36-38h28L64 45Z"/>
+      <path d="M204 39 192 51c-7-7-16-11-27-11-12 0-19 4-19 11 0 6 6 10 21 13 26 5 39 13 39 28 0 16-15 26-38 26-19 0-35-6-45-18l12-12c8 9 19 14 34 14 12 0 20-4 20-11 0-6-7-10-23-13-25-5-37-12-37-27 0-16 15-27 36-27 16 0 30 5 39 15Z"/>
+    </g>
+    <circle class="monogram-dot" cx="229" cy="105" r="8"/>
+  </svg>
     <p class="prologue-name">Atharv Sharma</p>
     <p class="prologue-credits">Research · Software · Robotics</p>
   </div>
@@ -102,21 +97,12 @@ applyTheme();
 <div class="actions"><a class="primary" href="#projects">View work <i>↓</i></a><a href="resume.pdf">Résumé <i>↗</i></a></div>
 </div>
 <figure class="film-frame film-frame-open" aria-hidden="true">
-  <svg viewBox="0 0 460 348" fill="none">
-    <defs>
-      <linearGradient id="film-wash" x2="1" y2="1"><stop stop-color="#f6ad6c" stop-opacity=".31"/><stop offset="1" stop-color="#d9754b" stop-opacity=".08"/></linearGradient>
-      <pattern id="film-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="currentColor" stroke-opacity=".12"/></pattern>
-    </defs>
-    <g class="film-grid-layer">
-      <rect x="24" y="24" width="412" height="300" rx="23" fill="url(#film-wash)"/>
-      <rect x="40" y="40" width="380" height="268" rx="12" fill="url(#film-grid)" stroke="currentColor" stroke-opacity=".26"/>
-      <circle cx="232" cy="173" r="91" stroke="currentColor" stroke-opacity=".31"/><circle cx="232" cy="173" r="66" stroke="currentColor" stroke-opacity=".27" stroke-dasharray="3 7"/>
-      <path d="M232 53v22m0 196v22M112 173h22m196 0h22M57 80V57h23m300 0h23v23M57 268v23h23m300 0h23v-23" stroke="currentColor" stroke-opacity=".57"/>
-      <text x="64" y="99" class="film-type">FIELD NOTES</text><text x="64" y="274" class="film-type">RESEARCH / SOFTWARE / ROBOTICS</text>
+  <svg class="portfolio-monogram" viewBox="0 0 260 140" aria-hidden="true" focusable="false">
+    <g class="monogram-letters" fill="currentColor">
+      <path fill-rule="evenodd" d="M14 114 56 26h17l42 88H95L85 92H43l-10 22Zm36-38h28L64 45Z"/>
+      <path d="M204 39 192 51c-7-7-16-11-27-11-12 0-19 4-19 11 0 6 6 10 21 13 26 5 39 13 39 28 0 16-15 26-38 26-19 0-35-6-45-18l12-12c8 9 19 14 34 14 12 0 20-4 20-11 0-6-7-10-23-13-25-5-37-12-37-27 0-16 15-27 36-27 16 0 30 5 39 15Z"/>
     </g>
-    <path class="film-trail" d="M64 234C112 234 134 216 162 184S195 100 243 110s49 109 102 96c25-6 41-24 51-50" pathLength="1"/>
-    <circle cx="64" cy="234" r="4" fill="currentColor" opacity=".7"/><circle cx="243" cy="110" r="5" fill="currentColor" opacity=".7"/>
-    <circle class="film-spark" cx="396" cy="156" r="6"/>
+    <circle class="monogram-dot" cx="229" cy="105" r="8"/>
   </svg>
 </figure>
 <button class="film-skip" type="button" hidden>Skip intro</button>
@@ -259,12 +245,12 @@ applyTheme();
 <footer class="film-footer">
 <section class="film-coda" aria-labelledby="film-coda-title">
   <div class="film-coda-copy"><p class="film-kicker">End of the tour</p><h2 id="film-coda-title">Still building.</h2><p>Thanks for taking a look.</p></div>
-  <svg class="film-frame film-frame-end" viewBox="0 0 460 250" fill="none" aria-hidden="true">
-    <g class="film-grid-layer"><path d="M52 70V49h21m314 0h21v21M52 180v21h21m314 0h21v-21" stroke="currentColor" stroke-opacity=".52"/>
-    <circle cx="230" cy="125" r="74" stroke="currentColor" stroke-opacity=".28"/><circle cx="230" cy="125" r="51" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 7"/>
-    <path d="M230 36v18m0 143v18M141 125h18m142 0h18" stroke="currentColor" stroke-opacity=".41"/></g>
-    <path class="film-trail" d="M64 159c48 0 62-65 99-65 29 0 27 31 67 31s54-41 85-41c31 0 46 29 81 29" pathLength="1"/>
-    <circle class="film-spark" cx="396" cy="113" r="6"/>
+  <svg class="portfolio-monogram film-frame film-frame-end" viewBox="0 0 260 140" aria-hidden="true" focusable="false">
+    <g class="monogram-letters" fill="currentColor">
+      <path fill-rule="evenodd" d="M14 114 56 26h17l42 88H95L85 92H43l-10 22Zm36-38h28L64 45Z"/>
+      <path d="M204 39 192 51c-7-7-16-11-27-11-12 0-19 4-19 11 0 6 6 10 21 13 26 5 39 13 39 28 0 16-15 26-38 26-19 0-35-6-45-18l12-12c8 9 19 14 34 14 12 0 20-4 20-11 0-6-7-10-23-13-25-5-37-12-37-27 0-16 15-27 36-27 16 0 30 5 39 15Z"/>
+    </g>
+    <circle class="monogram-dot" cx="229" cy="105" r="8"/>
   </svg>
 </section>
 <a href="mailto:atharv.eck@gmail.com">atharv.eck@gmail.com</a><a href="https://github.com/Atharv-Sharma06">GitHub <i>↗</i></a><a href="https://www.linkedin.com/in/atharv-sharma-150232408">LinkedIn <i>↗</i></a><a class="replay" href="./?intro=play" aria-label="Replay opening animation">Replay intro</a>
@@ -287,5 +273,5 @@ applyTheme();
     </section>
   </div>
 
-<script type="module" src="assets/portfolio-prologue.js"></script>
+<script type="module" src="assets/portfolio-prologue.js?v=as1"></script>
 </body></html>

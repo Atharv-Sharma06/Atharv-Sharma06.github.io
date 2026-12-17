@@ -4,10 +4,8 @@
 .film-opening .intro h1 strong{display:block;white-space:nowrap}
 .film-frame{margin:0;min-width:0;color:#934222;pointer-events:none}
 .film-frame svg{display:block;width:100%;height:auto}
-.film-frame-open{align-self:center;transform:translateY(7px)}
-.film-trail{stroke:#c75123;stroke-width:2.3;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.film-spark{fill:#e85d2b;stroke:#fff4e6;stroke-width:2;vector-effect:non-scaling-stroke}
-.film-type,.film-kicker{fill:currentColor;font:500 11px/1.5 ui-monospace,monospace;letter-spacing:.11em}
+.film-frame-open{display:grid;place-items:center;align-self:center;min-height:clamp(180px,24vw,290px);border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:18px;background:radial-gradient(ellipse at 70% 75%,rgba(225,120,67,.15),transparent 72%)}
+.film-kicker{fill:currentColor;font:500 11px/1.5 ui-monospace,monospace;letter-spacing:.11em}
 .film-opening .film-skip{position:absolute;right:0;bottom:.55rem;font:500 12px/1.4 ui-monospace,monospace;text-decoration:underline;text-underline-offset:.2em;z-index:2}
 .film-opening .film-skip[hidden]{display:none}
 .film-coda{display:grid;flex:0 0 100%;grid-template-columns:minmax(0,1fr) minmax(0,.83fr);align-items:center;gap:1rem;padding:clamp(24px,5vw,60px);border-radius:20px;background:radial-gradient(ellipse at 74% 48%,#5b3020 0%,#321c14 38%,#241610 76%);color:#fff0e1;overflow:hidden}
@@ -15,15 +13,12 @@
 .film-coda-copy>p:last-child{margin:0;color:#ead4c3}
 .film-kicker{margin:0;color:#f8bf9c}
 .film-frame-end{width:100%;color:#f2ad89}
-.film-frame-end .film-trail{stroke:#ffaa70}
-.film-frame-end .film-spark{fill:#ffb387;stroke:#fff2d6}
 [data-theme=dark] .film-frame-open{color:#f1a17b}
-[data-theme=dark] .film-frame-open .film-trail{stroke:#ff996b}
 @media(max-width:760px){
  .film-opening{grid-template-columns:1fr;gap:18px;padding:38px 0 49px}
  .film-opening .intro h1{font-size:clamp(44px,12vw,90px)}
  .film-frame-open{width:min(100%,430px);justify-self:center;transform:none}
- .film-frame-open svg{max-height:305px}
+ .film-frame-open{min-height:150px;margin-bottom:.35rem}
  .film-coda{grid-template-columns:1fr;gap:0}
  .film-frame-end{width:min(100%,315px);justify-self:center}
 }
@@ -33,3 +28,8 @@
 .film-opening .intro h1 strong{display:block;max-width:100%;overflow:visible}
 .film-opening .intro h1 strong>span{display:inline-block}
 @media(max-width:760px){.film-opening .intro h1{font-size:clamp(38px,12vw,90px)}}
+.monogram-dot{fill:#da7848;transform-box:fill-box;transform-origin:center}
+.monogram-letters{transform-box:fill-box;transform-origin:center}
+.film-frame-open .portfolio-monogram{width:min(68%,250px)}
+.film-frame-end{width:min(100%,260px);justify-self:center}
+.prologue .monogram-dot,.film-frame-end .monogram-dot{fill:#ffae75}

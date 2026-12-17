@@ -22,32 +22,14 @@ if (!reduce.matches) {
   const sceneCleanup = new Set();
 
   function frame(region, done = () => {}) {
-    const trail = region.querySelector('.film-trail');
-    const spark = region.querySelector('.film-spark');
-    const grid = region.querySelector('.film-grid-layer');
-    const length = trail.getTotalLength();
-    const endpoint = trail.getPointAtLength(length);
-    const reset = () => {
-      trail.style.removeProperty('stroke-dasharray');
-      trail.style.removeProperty('stroke-dashoffset');
-      spark.removeAttribute('transform');
-      grid.style.removeProperty('opacity');
-    };
-    trail.style.strokeDasharray = '1';
-    trail.style.strokeDashoffset = '1';
-    spark.setAttribute('transform', 'translate(' + (trail.getPointAtLength(0).x - endpoint.x) + ' ' + (trail.getPointAtLength(0).y - endpoint.y) + ')');
-    const backdrop = animate(grid, { opacity: [.14, 1] }, { duration: .7 });
-    const path = animate(0, 1, {
-      duration: 1.03, delay: .09, ease: [.38, .04, .22, 1],
-      onUpdate(t) {
-        const xy = trail.getPointAtLength(t * length);
-        trail.style.strokeDashoffset = String(1 - t);
-        spark.setAttribute('transform', 'translate(' + (xy.x - endpoint.x) + ' ' + (xy.y - endpoint.y) + ')');
-      },
-    });
-    function cancel() { backdrop.cancel(); path.cancel(); reset(); sceneCleanup.delete(cancel); }
+    const mark = region.querySelector('.portfolio-monogram');
+    const letters = mark.querySelector('.monogram-letters');
+    const dot = mark.querySelector('.monogram-dot');
+    const ink = animate(letters, { opacity: [.35, 1], y: [8, 0] }, { ...spring, delay: .04 });
+    const accent = animate(dot, { opacity: [0, 1], scale: [.25, 1] }, { ...spring, delay: .17 });
+    function cancel() { ink.cancel(); accent.cancel(); sceneCleanup.delete(cancel); }
     sceneCleanup.add(cancel);
-    path.then(() => { reset(); sceneCleanup.delete(cancel); done(); });
+    accent.then(() => { sceneCleanup.delete(cancel); done(); });
     return cancel;
   }
 
@@ -89,10 +71,6 @@ if (!reduce.matches) {
     const cue = new AbortController();
     const skipStage = stage.querySelector('.prologue-skip');
     const core = stage.querySelector('.prologue-core');
-    const trace = stage.querySelector('.prologue-path');
-    const lamp = stage.querySelector('.prologue-light');
-    const routeLength = trace.getTotalLength();
-    const last = trace.getPointAtLength(routeLength);
     const anims = [];
     let closed = false;
     function dismiss() {
@@ -105,16 +83,8 @@ if (!reduce.matches) {
       if (moveFocus) opening.querySelector('.actions .primary')?.focus({ preventScroll: true });
     }
     anims.push(animate(core, { scale: [.94, 1] }, { duration: .58, ease: [.2,.8,.2,1] }));
-    anims.push(animate(core.querySelector('.prologue-plate'), { opacity: [.33, 1] }, { duration: .56 }));
-    trace.style.strokeDasharray = '0 2';
-    anims.push(animate(0, 1, {
-      duration: .72, delay: .07, ease: [.35,.03,.23,1],
-      onUpdate(t) {
-        const p = trace.getPointAtLength(t * routeLength);
-        trace.style.strokeDasharray = t + ' 2';
-        lamp.setAttribute('transform', 'translate(' + (p.x-last.x) + ' ' + (p.y-last.y) + ')');
-      },
-    }));
+    anims.push(animate(core.querySelector('.monogram-letters'), { opacity: [.18, 1], y: [10, 0] }, { ...spring, delay: .02 }));
+    anims.push(animate(core.querySelector('.monogram-dot'), { opacity: [0, 1], scale: [.22, 1] }, { ...spring, delay: .23 }));
     anims.push(animate(core, { opacity: 0, y: -8 }, { duration: .26, delay: .94, ease: [.3,.0,.6,1] }));
     anims.push(animate(stage.querySelector('.prologue-shutter-top'), { y: '-102%' }, { delay: 1.03, duration: .56, ease: [.68,.06,.18,1] }));
     const down = animate(stage.querySelector('.prologue-shutter-bottom'), { y: '102%' }, { delay: 1.03, duration: .56, ease: [.68,.06,.18,1] });
