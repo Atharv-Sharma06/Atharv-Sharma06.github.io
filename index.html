@@ -2,72 +2,229 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atharv Sharma — AI engineering &amp; research</title>
-<meta name="description" content="Selected work by Atharv Sharma: Yare, CascadeBench, MathScan Checker, and open-source engineering.">
-<meta name="color-scheme" content="light">
+<script>
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+let themeChoice;
+try { themeChoice = localStorage.getItem('portfolio-theme'); } catch {}
+document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'dark' : 'light');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atharv Sharma — Research, software and robotics</title>
 <link rel="canonical" href="https://atharv-sharma06.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://atharv-sharma06.github.io/">
+<meta property="og:title" content="Atharv Sharma — Research, software and robotics">
+<meta property="og:description" content="Research on earnings calls, language models, and consumer spending, plus interactive software and robotics projects.">
+<meta property="og:image" content="https://atharv-sharma06.github.io/assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Atharv Sharma — research, software and robotics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Atharv Sharma’s projects in AI, computer vision and robotics, plus research, experience and contact information.">
+<meta name="theme-color" content="#f9f8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18110c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/as.svg" type="image/svg+xml">
-<style>
-:root{--paper:#f6f7f1;--ink:#202520;--muted:#505c50;--line:#c8d0c4;--green:#335445;--bright:#dcf77d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,"Times New Roman",serif}
-*,*::before,*::after{box-sizing:border-box}html{scroll-padding-top:1.5rem}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,sans-serif}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.24em}a:hover{color:var(--green);text-decoration-thickness:2px}:focus-visible{outline:3px solid #446b56;outline-offset:5px}.wrap{width:min(100% - 3rem,72rem);margin-inline:auto}.skip{position:absolute;top:1rem;left:1rem;transform:translateY(-250%);background:var(--bright);padding:.6rem 1rem}.skip:focus{transform:none}.mast{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.45rem 0;border-bottom:1px solid var(--line)}.brand{font-weight:750;text-decoration:none;letter-spacing:-.04em;font-size:1.18rem}.nav{display:flex;gap:clamp(.8rem,3vw,2.3rem);flex-wrap:wrap}.nav a,.micro{font: .82rem/1.45 var(--mono)}.nav a{text-decoration:none}.nav a:hover{text-decoration:underline}.micro{margin:0;color:var(--muted);letter-spacing:.025em}.hero{padding:clamp(3.8rem,11vw,8rem) 0 clamp(3.6rem,9vw,5.6rem)}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--serif);font-weight:400}h1{font-size:clamp(2.65rem,8.2vw,6.5rem);line-height:.99;letter-spacing:-.065em;max-width:12.2ch;margin:.75rem 0 1.5rem}.intro{font-size:clamp(1.05rem,2vw,1.3rem);max-width:42rem;color:var(--muted);margin-bottom:1.5rem}.hero-actions{display:flex;gap:.85rem 1.25rem;align-items:center;flex-wrap:wrap}.primary{display:inline-block;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:.55rem .9rem;text-decoration:none}.primary:hover{color:var(--ink);background:var(--bright)}.section{border-top:1px solid var(--line);padding:2rem 0 3.75rem}.heading{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1.5rem}.heading h2{font-size:clamp(2.25rem,5vw,4rem);line-height:1;letter-spacing:-.055em;margin:0}.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1.2rem}.project{min-width:0}.feature{grid-column:1 / -1}.art{border:1px solid rgba(0,0,0,.12);background:#293a30;overflow:hidden;aspect-ratio:1.7;display:grid;place-items:center}.feature .art{aspect-ratio:2.35}.art svg{width:100%;height:100%;display:block}.art-bench{background:#dfebe3}.art-math{background:#eeebdc}.caption{padding:1.05rem 0 .5rem}.caption h3{font-size:clamp(1.75rem,3.6vw,2.65rem);line-height:1.05;letter-spacing:-.045em;margin:.35rem 0 .45rem}.caption p:not(.micro){color:var(--muted);max-width:50ch;margin-bottom:.55rem}.links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:.95rem}.rows{display:grid}.row{display:grid;grid-template-columns:minmax(9rem,1fr) minmax(0,2fr);gap:.75rem 1.5rem;padding:1.15rem 0;border-top:1px solid var(--line)}.row h3{margin:0;font-size:1.45rem;letter-spacing:-.02em}.row p{margin:0;color:var(--muted)}.detail{max-width:49rem;padding:.2rem 0 1.1rem;color:var(--muted)}details{border-top:1px solid var(--line);padding:.8rem 0}summary{cursor:pointer;font-weight:650}details p{max-width:66ch;margin:.65rem 0 0;color:var(--muted)}.foot{padding:2rem 0 3rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}.foot p{margin:0}.foot a{margin-right:1rem}
-@media(max-width:600px){.wrap{width:calc(100% - 2rem)}.mast{align-items:flex-start}.nav{gap:.5rem .85rem;justify-content:flex-end}.hero{padding-top:3.5rem}.section{padding-bottom:2.75rem}.heading{align-items:flex-start}.heading .micro{text-align:right}.projects{grid-template-columns:1fr;gap:1.55rem}.feature .art{aspect-ratio:1.65}.row{grid-template-columns:1fr;gap:.35rem}.hero-actions{gap:.75rem}.feature .art svg{width:140%;max-width:none;justify-self:center}}
-.art { text-decoration:none; }
-.art:hover { color:inherit; }
-</style>
+<link rel="preload" href="assets/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="desktop.css?v=14">
+<link rel="stylesheet" href="portfolio.css?v=14">
+<script type="module" src="portfolio.js?v=14"></script>
 </head>
 <body>
-<a href="#content" class="skip">Skip to content</a>
-<div class="wrap">
-<header class="mast"><a class="brand" href="#top">Atharv Sharma</a><nav class="nav" aria-label="Main navigation"><a href="#work">Work</a><a href="#notes">Notes</a><a href="#about">About</a></nav></header>
-<main id="content">
-<section class="hero" id="top" aria-labelledby="intro-title">
-<p class="micro">AI engineering · research · product</p>
-<h1 id="intro-title">I build tools for AI agents, and test what happens when they get things wrong.</h1>
-<p class="intro">I’m Atharv, a student engineer and co-founder of Yare. I work on software for people running AI agents and on better ways to measure whether those agents can recover from mistakes.</p>
-<div class="hero-actions"><a class="primary" href="#work">See selected work</a><a href="https://github.com/Atharv-Sharma06">GitHub</a></div>
+
+<div class="reading-progress" aria-hidden="true"></div>
+<a class="skip" href="#projects">Skip to work</a>
+<main>
+<header class="top">
+<a class="logo" href="./" aria-label="Atharv Sharma home">AS<span>.</span></a>
+<nav><a href="#builds">Projects</a><a href="#research">Research</a><button id="file-about" data-id="about">About</button></nav>
+<div class="tools">
+<button type="button" id="theme" aria-label="Dark mode" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+<path class="moon" d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+</svg></button>
+<a class="contact" href="mailto:atharv.eck@gmail.com">Get in touch <i>↗</i></a>
+</div>
+</header>
+<script>
+const themeButton = document.getElementById('theme');
+function applyTheme(){
+  const dark = themeChoice ? themeChoice === 'dark' : systemDark.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeButton.setAttribute('aria-pressed', String(dark));
+  themeButton.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+themeButton.onclick = () => {
+  themeChoice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  try { localStorage.setItem('portfolio-theme',themeChoice); } catch {}
+};
+systemDark.addEventListener('change',applyTheme);
+applyTheme();
+</script>
+<section class="hero">
+<div class="intro">
+<div class="eyebrow">Student researcher and developer</div>
+<h1><strong><span>Atharv</span></strong> <strong><span>Sharma</span></strong></h1>
+<p>I study whether earnings calls predict stock returns and how AI follows instructions. I’m also a high school student building apps and competition robots.</p>
+<div class="actions"><a class="primary" href="#projects">View work <i>↓</i></a><a href="resume.pdf">Résumé <i>↗</i></a></div>
+</div>
+
 </section>
-<section class="section" id="work" aria-labelledby="work-title">
-<span id="projects"></span><span id="builds"></span>
-<div class="heading"><h2 id="work-title">Selected work</h2><p class="micro">Products &amp; research</p></div>
-<div class="projects">
-<article class="project feature">
-<a class="art" href="https://meetyare.dev/" tabindex="-1" aria-label="Visit Yare"><svg viewBox="0 0 1000 420" aria-hidden="true" focusable="false">
-<rect width="1000" height="420" fill="#293a30"/><g stroke="#698574" opacity=".36"><path d="M0 62h1000M0 114h1000M0 166h1000M0 218h1000M0 270h1000M0 322h1000M0 374h1000"/><path d="M100 0v420M200 0v420M300 0v420M400 0v420M500 0v420M600 0v420M700 0v420M800 0v420M900 0v420"/></g>
-<g transform="translate(240 54)"><rect width="520" height="312" rx="22" fill="#17251e" stroke="#86a18c" stroke-width="2"/><text x="32" y="45" fill="#ddf77d" font-size="18" font-family="monospace">YARE / CONCEPT ILLUSTRATION</text><path d="M31 65h458" stroke="#658471"/><g font-family="monospace" font-size="20" fill="#eaf4e9"><text x="32" y="111">Frontend agent</text><text x="32" y="176">Test runner</text><text x="32" y="241">Research agent</text></g><g fill="#3d5849"><rect x="244" y="94" width="244" height="20" rx="5"/><rect x="244" y="159" width="244" height="20" rx="5"/><rect x="244" y="224" width="244" height="20" rx="5"/></g><g fill="#ddf77d"><rect x="244" y="94" width="174" height="20" rx="5"/><rect x="244" y="159" width="92" height="20" rx="5"/><rect x="244" y="224" width="139" height="20" rx="5"/></g></g>
-</svg></a>
-<div class="caption"><p class="micro">Yare · Co-founder · Early access</p><h3>Give parallel coding agents room to work.</h3><p>Building a macOS tool for developers to manage system resources while multiple coding agents run at once.</p><div class="links"><a href="https://meetyare.dev/">Visit Yare</a></div></div>
+<section id="projects">
+<h2>What I’ve built</h2>
+<section id="research" aria-labelledby="papers">
+<h3 id="papers">Research</h3>
+<div class="studies">
+<article class="study earnings">
+<div>
+<h4>Earnings calls and stock returns</h4>
+<p>When a company changes how it talks about its business, does its stock behave differently? I compared earnings calls from 24 firms across 358 firm-quarters. The link to later returns was statistically inconclusive.</p>
+<div class="sources"><button id="file-earnings-study" data-id="earnings-study" aria-haspopup="dialog">Study details</button>
+<a href="https://doi.org/10.5281/zenodo.21875292">Read preprint <i>↗</i></a></div>
+</div>
+<figure class="estimate">
+<figcaption>Monthly return after adjusting for risk</figcaption>
+<div class="stat">1.27% <small>estimated</small></div><div class="bar short"></div>
+<div class="stat">6% <small>minimum detectable effect</small></div><div class="bar"></div>
+</figure>
 </article>
-<article class="project">
-<a class="art art-bench" href="#cascade-note" tabindex="-1" aria-label="Read the CascadeBench research note"><svg viewBox="0 0 640 380" aria-hidden="true" focusable="false"><rect width="640" height="380" fill="#dfebe3"/><g stroke="#385747" stroke-width="2" fill="none"><path d="M320 131v37m0 0H141v42m179-42v42m0-42h179v42"/></g><rect x="205" y="67" width="230" height="64" rx="8" fill="#355747"/><g fill="#f7faf5" stroke="#648573"><rect x="73" y="210" width="136" height="58" rx="8"/><rect x="252" y="210" width="136" height="58" rx="8"/><rect x="431" y="210" width="136" height="58" rx="8"/></g><g font-family="monospace" text-anchor="middle" font-size="19"><text x="320" y="107" fill="#fff">Evidence changes</text><g fill="#263c2f"><text x="141" y="245">Analysis</text><text x="320" y="245">Chart</text><text x="499" y="245">Conclusion</text></g><text x="320" y="327" fill="#385747">What needs to change next?</text></g></svg></a>
-<div class="caption"><p class="micro">CascadeBench · Research in progress</p><h3>Can an agent update everything a correction touches?</h3><p>A benchmark in development that tests whether a research agent updates affected analyses, charts, and conclusions without changing unrelated work.</p><div class="links"><a href="#cascade-note">Read the research note</a></div></div>
+<article class="study security">
+<svg aria-hidden="true" viewBox="0 0 440 135">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M0 29H170L246 107H440M0 107H170L246 29H440M0 68H440" opacity=".35"/>
+<g class="routes"><path d="M30 29H170L246 107H408" stroke="#ff8861" stroke-width="5"/><path d="M32 107H170L246 29H408" stroke-width="4"/></g></g>
+<rect x="110" y="18" width="42" height="22" fill="#ff8861"/><circle cx="325" cy="29" r="11" fill="currentColor"/>
+</svg>
+<h4>Prompt injection in language models</h4>
+<p>What happens when a model treats text in a document as an instruction? I’m leading a review of these attacks and the defenses researchers have tested.</p>
+<div class="sources"><button id="file-injection-sok" data-id="injection-sok" aria-haspopup="dialog">Review in progress</button>
+<a href="https://github.com/Atharv-Sharma06/v5">Experiment code <i>↗</i></a></div>
 </article>
-<article class="project">
-<a class="art art-math" href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" tabindex="-1" aria-label="View MathScan Checker in the App Store"><svg viewBox="0 0 640 380" aria-hidden="true" focusable="false"><rect width="640" height="380" fill="#eeebdc"/><g transform="translate(207 22)"><rect width="226" height="336" rx="28" fill="#202520"/><rect x="10" y="10" width="206" height="316" rx="21" fill="#fcfcf4"/><text x="113" y="51" text-anchor="middle" font-size="15" fill="#344b3e" font-family="monospace">WORKSHEET EXAMPLE</text><rect x="25" y="78" width="176" height="112" rx="10" fill="#e4ebdb"/><text x="113" y="119" text-anchor="middle" font-size="22" fill="#263c2f" font-family="monospace">3x + 5 = 20</text><text x="113" y="157" text-anchor="middle" font-size="20" fill="#263c2f" font-family="monospace">x = 5</text><rect x="25" y="211" width="176" height="77" rx="10" fill="#dcf77d"/><text x="113" y="256" text-anchor="middle" font-size="16" fill="#263c2f" font-family="monospace">Check the steps</text></g></svg></a>
-<div class="caption"><p class="micro">MathScan Checker · iOS app</p><h3>Turn a worksheet photo into step-by-step feedback.</h3><p>An iPhone app that reads handwritten math, checks the work, and explains what to fix.</p><div class="links"><a href="https://apps.apple.com/us/app/mathscan-checker/id6756082984">View in the App Store</a></div></div>
+<article class="study inflation">
+<svg aria-hidden="true" viewBox="0 0 440 135">
+<g class="receipt" transform="rotate(-9 220 68)"><path fill="#fffcf5" d="M106 -60H335V112L323 104 311 112 299 104 287 112 275 104 263 112 251 104 239 112 227 104 215 112 203 104 191 112 179 104 167 112 155 104 143 112 131 104 119 112 106 104Z"/>
+<path d="M126 10H224M126 28H198M126 46H215M278 10H313M278 28H313M278 46H313" stroke="#a79b87" stroke-width="5"/>
+<path d="M126 61H313" stroke="#75654f" stroke-dasharray="5 4"/>
+<text x="126" y="89" font-size="19" font-family="monospace">TOTAL</text><path d="M255 82H313" stroke="#b94820" stroke-width="6"/></g>
+</svg>
+<h4>Inflation and consumer spending</h4>
+<p>How does household spending change as prices rise? I presented my analysis to educators and community members in 2024.</p>
+<div class="sources"><button id="file-inflation" data-id="inflation" aria-haspopup="dialog">About the presentation</button></div>
+</article>
+<article class="study" id="cascadebench">
+<h4>CascadeBench</h4>
+<p>If an AI research agent corrects one piece of evidence, does it update every analysis, chart, and conclusion that depends on it? I’m building a benchmark to measure that without rewarding unnecessary changes.</p>
+</article>
+</div></section>
+<section id="builds" aria-labelledby="build-heading">
+<h3 id="build-heading">Projects</h3>
+<div class="grid">
+<article class="panel mathscan">
+<div class="panel-copy">
+<h4>MathScan AI</h4><p>Find the first wrong step in a handwritten equation, then try the correction.</p>
+<button aria-haspopup="dialog" id="file-mathscan" data-id="mathscan" aria-label="MathScan AI — Check the work">Check the work <i>↗</i></button></div>
+<div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="paper-demo">
+<defs><pattern id="squares" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#cddfff" fill="none"/></pattern></defs>
+<g class="page-back"><rect x="124" y="41" width="318" height="364" rx="10" fill="#e1ebff" stroke="#7393ce"/></g>
+<g class="homework">
+<rect x="120" y="31" width="320" height="370" rx="10" fill="#fff"/>
+<rect x="120" y="31" width="320" height="370" rx="10" fill="url(#squares)"/>
+<path d="M159 31V401" stroke="#ffb2a8"/>
+<g font-family="Georgia, serif" font-size="36" font-style="italic" fill="#26395f">
+<text x="186" y="148">3x + 5 = 20</text><text x="191" y="214">3x = 15</text>
+<text x="191" y="280">x = 3</text></g>
+<text x="187" y="84" fill="#516286" font-size="13" letter-spacing="2">04 / SOLVE FOR X</text>
+<path class="mark" pathLength="1" d="M192 290Q218 282 267 287Q296 288 276 254Q262 229 223 241Q181 249 187 279Q190 294 214 297" stroke="#e04c35" stroke-width="4" fill="none"/>
+<g class="answer"><rect x="285" y="297" width="185" height="68" rx="16" fill="#174ce5"/><text x="377" y="341" font-size="27" text-anchor="middle" fill="white">15 ÷ 3 = 5</text></g>
+</g>
+<g class="laser"><rect x="76" y="65" width="408" height="3" rx="2" fill="#004cff"/><circle cx="76" cy="66" r="6" fill="#004cff"/><circle cx="484" cy="66" r="6" fill="#004cff"/></g>
+</svg></div>
+</article>
+<article class="panel vex">
+<div class="panel-copy">
+<h4>VEX Robotics</h4><p>Follow a pin from the field through a pair of spinning rubber-band drums.</p>
+<button aria-haspopup="dialog" id="file-vex" data-id="vex" aria-label="VEX Robotics — Run the intake">Run the intake <i>↗</i></button><a href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD <i>↗</i></a></div>
+<div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="machine">
+<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#83320b" opacity=".36"/></pattern></defs>
+<rect width="560" height="440" fill="url(#dots)"/>
+<g transform="rotate(-18 280 220)">
+<path d="M48 220H490" stroke="#9a340d" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M76 126V92H480V126M76 316V350H480V316" fill="none" stroke="#612508" stroke-width="2"/>
+<g fill="#612508" font-size="14" letter-spacing="2"><text x="82" y="81">INTAKE</text><text x="410" y="374">DRIVE</text></g>
+<g class="pin"><rect x="26" y="201" width="77" height="38" rx="19" fill="#ffe352" stroke="#2b1c14" stroke-width="3"/><path d="M45 211H86" stroke="white" stroke-width="4" stroke-linecap="round"/></g>
+<g stroke="#202023" fill="#474749" stroke-width="9">
+<rect x="183" y="14" width="193" height="186" rx="93"/><rect x="183" y="240" width="193" height="186" rx="93"/></g>
+<g fill="none" stroke="#bab9ad" stroke-width="5" stroke-dasharray="5 9" class="treads">
+<rect x="183" y="14" width="193" height="186" rx="93"/><rect x="183" y="240" width="193" height="186" rx="93"/></g>
+<image class="wheel" href="assets/thumbs/vex.svg" x="197" y="24" width="166" height="166"/>
+<image class="wheel reverse" href="assets/thumbs/vex.svg" x="197" y="250" width="166" height="166"/>
+</g></svg></div>
+</article>
+<article class="panel quantifyai">
+<div class="panel-copy">
+<h4>QuantifyAI</h4><p>See how a portfolio can gain value and still fall from its peak.</p>
+<button aria-haspopup="dialog" id="file-quantifyai" data-id="quantifyai" aria-label="QuantifyAI — Explore risk">Explore risk <i>↗</i></button><a href="https://quantifyai-by-as.netlify.app" target="_blank" rel="noopener">Live site <i>↗</i></a></div>
+<div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="stock">
+<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#a7d7be" stop-opacity=".6"/><stop offset="1" stop-color="#a7d7be" stop-opacity="0"/></linearGradient>
+<clipPath id="window-chart"><rect class="chart-window" x="48" y="144" width="466" height="200"/></clipPath></defs>
+<rect x="21" y="39" width="518" height="362" rx="25" fill="#172c26"/>
+<g font-family="monospace" font-size="14" fill="#d4e8df" letter-spacing="1">
+<text x="53" y="87">SAMPLE PORTFOLIO</text><text x="53" y="371">DAY 01</text><text x="450" y="371">DAY 20</text></g>
+<clipPath id="quote-mask"><rect x="43" y="98" width="475" height="52"/></clipPath>
+<g clip-path="url(#quote-mask)"><g class="quotes">
+<g transform="translate(0 -1140)"><text x="50" y="141" font-size="46" fill="white">$100.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+0%</text></g>
+<g transform="translate(0 -1080)"><text x="50" y="141" font-size="46" fill="white">$104.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+4%</text></g>
+<g transform="translate(0 -1020)"><text x="50" y="141" font-size="46" fill="white">$103.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+3%</text></g>
+<g transform="translate(0 -960)"><text x="50" y="141" font-size="46" fill="white">$108.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+8%</text></g>
+<g transform="translate(0 -900)"><text x="50" y="141" font-size="46" fill="white">$107.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+7%</text></g>
+<g transform="translate(0 -840)"><text x="50" y="141" font-size="46" fill="white">$111.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+11%</text></g>
+<g transform="translate(0 -780)"><text x="50" y="141" font-size="46" fill="white">$106.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+6%</text></g>
+<g transform="translate(0 -720)"><text x="50" y="141" font-size="46" fill="white">$109.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+9%</text></g>
+<g transform="translate(0 -660)"><text x="50" y="141" font-size="46" fill="white">$107.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+7%</text></g>
+<g transform="translate(0 -600)"><text x="50" y="141" font-size="46" fill="white">$113.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+13%</text></g>
+<g transform="translate(0 -540)"><text x="50" y="141" font-size="46" fill="white">$112.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+12%</text></g>
+<g transform="translate(0 -480)"><text x="50" y="141" font-size="46" fill="white">$117.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+17%</text></g>
+<g transform="translate(0 -420)"><text x="50" y="141" font-size="46" fill="white">$109.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+9%</text></g>
+<g transform="translate(0 -360)"><text x="50" y="141" font-size="46" fill="white">$111.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+11%</text></g>
+<g transform="translate(0 -300)"><text x="50" y="141" font-size="46" fill="white">$116.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+16%</text></g>
+<g transform="translate(0 -240)"><text x="50" y="141" font-size="46" fill="white">$119.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+19%</text></g>
+<g transform="translate(0 -180)"><text x="50" y="141" font-size="46" fill="white">$117.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+17%</text></g>
+<g transform="translate(0 -120)"><text x="50" y="141" font-size="46" fill="white">$123.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+23%</text></g>
+<g transform="translate(0 -60)"><text x="50" y="141" font-size="46" fill="white">$121.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+21%</text></g>
+<g transform="translate(0 0)"><text x="50" y="141" font-size="46" fill="white">$126.00</text><text x="505" y="134" font-size="26" text-anchor="end" fill="#bdffcd">+26%</text></g>
+</g></g>
+<path d="M51 166H507M51 218H507M51 270H507M51 322H507" stroke="#ffffff26"/>
+<g clip-path="url(#window-chart)"><path fill="url(#shade)" d="M51 322 L75 298 L99 304 L123 274 L147 280 L171 256 L195 286 L219 268 L243 280 L267 244 L291 250 L315 220 L339 268 L363 256 L387 226 L411 208 L435 220 L459 184 L483 196 L507 166V340H51Z"/>
+<path id="price-path" d="M51 322 L75 298 L99 304 L123 274 L147 280 L171 256 L195 286 L219 268 L243 280 L267 244 L291 250 L315 220 L339 268 L363 256 L387 226 L411 208 L435 220 L459 184 L483 196 L507 166" fill="none" stroke="#a7d7be" stroke-width="5" stroke-linejoin="round"/></g>
+<g clip-path="url(#window-chart)"><circle id="price-head" cx="507" cy="166" r="8" fill="#fff" stroke="#558575" stroke-width="4"/></g></svg></div>
 </article>
 </div>
 </section>
-<section class="section" aria-labelledby="other-title">
-<div class="heading"><h2 id="other-title">More work</h2><p class="micro">Engineering &amp; experiments</p></div>
-<div class="rows">
-<div class="row"><h3><a href="https://moonshot.computer/">Moonshot Computer</a></h3><p>Worked on factual reliability for Her, Moonshot’s voice agent.</p></div>
-<div class="row"><h3><a href="https://github.com/generalaction/emdash/pull/3763">Emdash</a></h3><p>Open-source contributor. One merged fix restored larger images in previews and diffs.</p></div>
-<div class="row"><h3><a href="https://quantifyai-by-as.netlify.app/">QuantifyAI</a></h3><p>A solo hackathon project that placed first in its education category.</p></div>
-</div>
+<section class="collection"><h3>Background</h3><div class="background-links">
+<button id="file-experience" data-id="experience">Work experience</button>
+<button id="file-resume" data-id="resume">Résumé</button>
+</div></section>
 </section>
-<section class="section" id="notes" aria-labelledby="notes-title">
-<span id="research"></span>
-<div class="heading"><h2 id="notes-title">Research notes</h2><p class="micro">Ideas in development</p></div>
-<article id="cascade-note"><h3 style="font-size:1.7rem;margin-bottom:.35rem">A corrected answer isn’t always a corrected workflow.</h3><p class="detail">If a dataset changes but the chart or conclusion stays the same, an agent has only fixed part of the problem. CascadeBench follows those dependencies and checks two things separately: did the right artifacts change, and did everything else stay intact?</p></article>
-<details><summary>Earnings-call language and stock returns</summary><p>A separate study on whether changes in earnings-call language predict stock returns. The work is in revision, not an accepted publication.</p></details>
-</section>
-<section class="section" id="about" aria-labelledby="about-title">
-<div class="heading"><h2 id="about-title">About</h2></div><p class="detail">I’m a student, software engineer, and startup founder. I’m most interested in the space between making AI useful and knowing when it hasn’t done what we asked.</p><div class="links"><a href="mailto:atharv.eck@gmail.com">Get in touch</a><a href="resume.pdf">Résumé</a><a href="portfolio-archive.html">Previous portfolio</a></div>
-</section>
+<footer><a href="mailto:atharv.eck@gmail.com">atharv.eck@gmail.com</a><a href="https://github.com/Atharv-Sharma06">GitHub <i>↗</i></a><a href="https://www.linkedin.com/in/atharv-sharma-150232408">LinkedIn <i>↗</i></a><a class="replay" href="./?intro=play" aria-label="Replay opening animation">Replay intro</a>
+<a class="score-link" href="https://score.motion.dev/site/atharv-sharma06.github.io" target="_blank" rel="noopener"><img src="https://api.motion.dev/score/badge?url=atharv-sharma06.github.io" width="124" height="22" onerror="this.onerror=null;this.src='assets/motionscore.svg'" alt="View Atharv Sharma’s MotionScore report" style="display:block"></a>
+</footer>
 </main>
-<footer class="foot"><p><strong>Atharv Sharma</strong></p><div><a href="https://github.com/Atharv-Sharma06">GitHub</a><a href="https://meetyare.dev/">Yare</a></div></footer>
-</div>
-<script type="module" src="./assets/portfolio-motion.js"></script>
-</body>
-</html>
+  <div class="win-layer" id="win-layer" hidden>
+    <div class="win-scrim" id="win-scrim"></div>
+    <section class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <header class="win-bar">
+        <button type="button" class="win-close" id="win-close" aria-label="Close">
+          <span class="win-dot" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 7l10 10M17 7 7 17" /></svg></span>
+        </button>
+        <p class="win-file" id="win-file" aria-hidden="true"></p>
+      </header>
+      <div class="win-body" id="win-body">
+        <h2 class="win-title" id="win-title" tabindex="-1"></h2>
+        <div class="win-content" id="win-content"></div>
+      </div>
+    </section>
+  </div>
+
+<script type="module" src="assets/portfolio-motion-restored.js"></script>
+</body></html>
