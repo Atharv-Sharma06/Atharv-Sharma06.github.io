@@ -41,8 +41,7 @@ if (!reduce.matches) {
   const opening = document.querySelector('.film-opening');
   const coda = document.querySelector('.film-coda');
   const skip = opening.querySelector('.film-skip');
-  const replay = new URLSearchParams(location.search).get('intro') === 'play';
-  const nav = performance.getEntriesByType('navigation')[0];
+  const root = document.documentElement;
   const sceneCleanup = new Set();
 
   function frame(region, done = () => {}) {
@@ -58,8 +57,7 @@ if (!reduce.matches) {
     return cancel;
   }
 
-  if (replay || (!location.hash && scrollY < 24 && nav?.type !== 'back_forward')) {
-    if (replay && scrollY > 0) scrollTo({ top: 0, behavior: 'instant' });
+  if (root.dataset.prologue === 'pending' && !location.hash && scrollY < 24) {
     const input = new AbortController();
     const finish = () => {
       input.abort();
@@ -90,9 +88,9 @@ if (!reduce.matches) {
   }
 
   // The first shot is independent of the hero. The horizontal cut exposes the same warm motif below.
-  const root = document.documentElement;
   const stage = document.querySelector('.prologue');
-  if (root.dataset.prologue && stage && (replay || scrollY < 24)) {
+  if (root.dataset.prologue === 'pending' && stage) {
+    root.dataset.prologue = 'playing';
     const cue = new AbortController();
     const skipStage = stage.querySelector('.prologue-skip');
     const core = stage.querySelector('.prologue-core');
@@ -101,12 +99,14 @@ if (!reduce.matches) {
     function dismiss() {
       if (closed) return;
       closed = true;
+      clearTimeout(watchdog);
       const moveFocus = document.activeElement === skipStage;
       delete root.dataset.prologue;
       cue.abort();
       anims.forEach((item) => item.cancel());
       if (moveFocus) opening.querySelector('.actions .primary')?.focus({ preventScroll: true });
     }
+    const watchdog = window.setTimeout(dismiss, 2600);
     anims.push(animate(core, { scale: [.94, 1] }, { duration: .58, ease: [.2,.8,.2,1] }));
     anims.push(animate(core.querySelector('.monogram-letters'), { opacity: [.18, 1], y: [10, 0] }, { ...spring, delay: .02 }));
     anims.push(animate(core.querySelector('.monogram-dot'), { opacity: [0, 1], scale: [.22, 1] }, { ...spring, delay: .23 }));
@@ -116,10 +116,8 @@ if (!reduce.matches) {
     anims.push(down);
     down.then(dismiss);
     skipStage.addEventListener('click', () => { dismiss(); skip.click(); }, { signal: cue.signal });
-    window.addEventListener('wheel', dismiss, { signal: cue.signal, passive: true });
-    window.addEventListener('touchmove', dismiss, { signal: cue.signal, passive: true });
     document.addEventListener('keydown', (event) => {
-      if (['Escape', 'PageDown', 'ArrowDown'].includes(event.key) || (event.key === 'Tab' && document.activeElement !== skipStage)) dismiss();
+      if (event.key === 'Escape' || (event.key === 'Tab' && document.activeElement !== skipStage)) dismiss();
     }, { signal: cue.signal });
     teardown.push(dismiss);
   } else {
