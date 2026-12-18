@@ -57,72 +57,50 @@ if (!reduce.matches) {
     return cancel;
   }
 
-  if (root.dataset.prologue === 'pending' && !location.hash && scrollY < 24) {
-    const input = new AbortController();
-    const finish = () => {
-      input.abort();
-      if (document.activeElement === skip) opening.querySelector('.actions .primary')?.focus({ preventScroll: true });
-      skip.hidden = true;
-    };
-    const cancel = frame(opening, finish);
-    const delay = stagger(.065, { startDelay: document.documentElement.dataset.prologue ? 1.06 : .14 });
-    intro.forEach((el, i) => play(el, { opacity: [.65, 1], y: [14, 0] }, { delay: delay(i, intro.length), damping: 30 }));
-    const end = () => {
-      cancel();
-      for (const el of intro) {
-        active.get(el)?.cancel();
-        active.delete(el);
-        el.style.removeProperty('transform');
-        el.style.removeProperty('opacity');
-      }
-      finish();
-    };
-    skip.hidden = false;
-    skip.addEventListener('click', end, { signal: input.signal });
-    window.addEventListener('wheel', end, { passive: true, once: true, signal: input.signal });
-    window.addEventListener('touchmove', end, { passive: true, once: true, signal: input.signal });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' || event.key === 'PageDown') end();
-    }, { signal: input.signal });
-    teardown.push(end);
-  }
-
-  // The first shot is independent of the hero. The horizontal cut exposes the same warm motif below.
+  // One object, two stages: carry the opening assembly into its actual hero slot.
+  // A direct section link still gets the opening, but dissolves in place rather than flying offscreen.
   const stage = document.querySelector('.prologue');
   if (root.dataset.prologue === 'pending' && stage) {
     root.dataset.prologue = 'playing';
-    const cue = new AbortController();
+    const cue = new AbortController(), controls = [];
+    const target = opening.querySelector('.hero-object'), shell = stage.querySelector('.optic-opening-object');
+    const bg = stage.querySelector('.optic-backdrop'), credit = stage.querySelector('.optic-opening-credit');
     const skipStage = stage.querySelector('.prologue-skip');
-    const core = stage.querySelector('.prologue-core');
-    const anims = [];
-    let closed = false;
-    function dismiss() {
-      if (closed) return;
-      closed = true;
-      clearTimeout(watchdog);
-      const moveFocus = document.activeElement === skipStage;
-      delete root.dataset.prologue;
-      cue.abort();
-      anims.forEach((item) => item.cancel());
-      if (moveFocus) opening.querySelector('.actions .primary')?.focus({ preventScroll: true });
+    const targetRect = target.getBoundingClientRect(), bounds = shell.getBoundingClientRect();
+    const match = !location.hash && scrollY < 24 && targetRect.width > 0 && targetRect.top < innerHeight;
+    const easeOut = 'cubic-bezier(.18,.82,.16,1)', easeMatch = 'cubic-bezier(.65,0,.18,1)';
+    function shot(el, frames, duration, delay=0, easing=easeOut) {
+      const run=el.animate(frames,{duration,delay,easing,fill:'both'});controls.push(run);return run;
     }
-    const watchdog = window.setTimeout(dismiss, 2600);
-    anims.push(animate(core, { scale: [.955, .94, 1] }, { duration: .58, times: [0,.18,1], ease: [[.4,0,.6,1],[.18,.84,.24,1]] }));
-    anims.push(animate(core.querySelector('.monogram-letters'), { opacity: [.18, 1], y: [7, 0] }, { ...spring, damping: 29, delay: .02 }));
-    anims.push(animate(core.querySelector('.monogram-dot'), { opacity: [0, 1], scale: [.22, 1] }, { ...spring, delay: .23 }));
-    anims.push(animate(core, { opacity: 0, y: -8 }, { duration: .26, delay: .94, ease: [.3,.0,.6,1] }));
-    anims.push(animate(stage.querySelector('.prologue-shutter-top'), { y: '-102%' }, { delay: 1.03, duration: .56, ease: [.68,.06,.18,1] }));
-    const down = animate(stage.querySelector('.prologue-shutter-bottom'), { y: '102%' }, { delay: 1.06, duration: .56, ease: [.68,.06,.18,1] });
-    anims.push(down);
-    down.then(dismiss);
-    skipStage.addEventListener('click', () => { dismiss(); skip.click(); }, { signal: cue.signal });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' || (event.key === 'Tab' && document.activeElement !== skipStage)) dismiss();
-    }, { signal: cue.signal });
+    let closed=false;
+    function dismiss() {
+      if(closed) return;
+      closed=true;clearTimeout(watchdog);cue.abort();
+      const keepFocus=document.activeElement===skipStage;
+      delete root.dataset.prologue;controls.forEach(c=>c.cancel());
+      if(keepFocus) (location.hash && document.querySelector('#research[open]') ? document.querySelector('#research summary') : opening.querySelector('.actions .primary'))?.focus({preventScroll:true});
+    }
+    const watchdog=setTimeout(dismiss,3100);
+    const parts=stage.querySelectorAll('.wafer');
+    [11,-8,-32].forEach((from,i)=>shot(parts[i],[{opacity:0,transform:'translateY('+from+'px)'},{opacity:1,transform:'translateY(0)'}],650,50+i*62));
+    shot(credit,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],420,130);
+    shot(credit,[{opacity:1},{opacity:0}],180,735,'ease-in').effect.updateTiming({fill:'forwards'});
+    shot(bg,[{opacity:1},{opacity:0}],650,860,'ease-in-out');
+    let handoff;
+    if(match){
+      const dx=targetRect.left+targetRect.width/2-bounds.left-bounds.width/2;
+      const dy=targetRect.top+targetRect.height/2-bounds.top-bounds.height/2;
+      handoff=shot(shell,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+targetRect.width/bounds.width+')'}],830,790,easeMatch);
+      intro.forEach((el,i)=>shot(el,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],540,830+i*68));
+    } else {handoff=shot(shell,[{opacity:1},{opacity:0}],480,920,'ease-in-out');}
+    handoff.finished.then(dismiss,()=>{});
+    skipStage.addEventListener('click',dismiss,{signal:cue.signal});
+    window.addEventListener('resize',dismiss,{signal:cue.signal});
+    window.addEventListener('wheel',dismiss,{signal:cue.signal,passive:true});
+    window.addEventListener('touchmove',dismiss,{signal:cue.signal,passive:true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Tab'&&document.activeElement!==skipStage))dismiss();},{signal:cue.signal});
     teardown.push(dismiss);
-  } else {
-    delete root.dataset.prologue;
-  }
+  } else {delete root.dataset.prologue;}
 
   if ('IntersectionObserver' in window) {
     teardown.push(inView(coda, (region) => {
@@ -204,4 +182,43 @@ if (!reduce.matches) {
       el.style.removeProperty('opacity');
     }
   });
+}
+
+// A two-position exploded view, and three manually advanced examples.
+// No timers, tracking, pointer-only controls, or animation dependencies.
+{
+  const figure = document.querySelector('.optic-figure');
+  const toggle = figure?.querySelector('.inspect-assembly'), key = figure?.querySelector('.material-key');
+  if (toggle && key) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      figure.classList.toggle('is-exploded', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('span').textContent = open ? 'Reassemble' : 'Inspect layers';
+      key.hidden = !open;
+    });
+  }
+  const stories = {
+    mathscan: ['Read the worksheet', 'Locate the incorrect step', 'Check the correction'],
+    vex: ['Pin at the intake', 'Drums draw it inward', 'Pin at the exit'],
+    quantifyai: ['Day 1 · $100', 'Day 10 · $113', 'Day 20 · $126']
+  };
+  for (const [name, beats] of Object.entries(stories)) {
+    const card = document.querySelector('.panel.' + name);
+    const strip = card?.querySelector('.specimen-strip');
+    if (!strip) continue;
+    const button = strip.querySelector('button'), count = strip.querySelector('.specimen-number'), line = strip.querySelector('.specimen-line');
+    let idx = 0;
+    const show = () => {
+      card.dataset.cue=String(idx);
+      count.textContent = '0'+(idx+1)+' / 03';
+      line.textContent=beats[idx];
+      button.setAttribute('aria-label',card.querySelector('h4').textContent+': '+(idx===2?'return to first':'next')+' frame');
+      button.querySelector('span').textContent=idx===2?'Replay':'Next frame';
+      if(!reduce.matches)line.animate([{opacity:.38,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+    };
+    strip.hidden=false;show();
+    button.addEventListener('click',()=>{idx=(idx+1)%beats.length;show()});
+  }
 }
