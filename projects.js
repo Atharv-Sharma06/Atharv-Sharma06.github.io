@@ -7,6 +7,7 @@ export const projects = [
       'I built an iOS app that reads a photographed math worksheet with OCR, then uses an LLM to give step-by-step feedback on the work. It earned second place at a science fair.',
     facts: ['iOS app', 'OCR + LLM', '2nd place, science fair'],
     visual: { type: 'mathscan-demo' },
+    links: [{ label: 'View on the App Store', href: 'https://apps.apple.com/us/app/mathscan-checker/id6756082984' }],
   },
   {
     id: 'vex',

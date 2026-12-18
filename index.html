@@ -26,9 +26,10 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
 <link rel="icon" href="assets/as.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/unbounded-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="desktop.css?v=14">
-<link rel="stylesheet" href="portfolio.css?v=folio1">
+<link rel="stylesheet" href="portfolio.css?v=proof1">
 <link rel="stylesheet" href="assets/portfolio-cinema.css?v=as1">
 <link rel="stylesheet" href="assets/fullscreen-prologue.css?v=as1">
+<link rel="stylesheet" href="assets/studio.css?v=studio1">
 <script>
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
@@ -37,7 +38,7 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
   window.setTimeout(() => { if (root.dataset.prologue === 'pending') delete root.dataset.prologue; }, 4000);
 })();
 </script>
-<script type="module" src="portfolio.js?v=research3"></script>
+<script type="module" src="portfolio.js?v=studio1"></script>
 </head>
 <body>
 
@@ -62,7 +63,7 @@ document.documentElement.dataset.theme = themeChoice || (systemDark.matches ? 'd
 <main>
 <header class="top">
 <a class="logo" href="./" aria-label="Atharv Sharma home">AS<span>.</span></a>
-<nav><a href="#builds">Projects</a><a href="#research">Research</a><button id="file-about" data-id="about">About</button></nav>
+<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="#research">Research</a><a href="#contributions">Open source</a><button id="file-about" data-id="about">About</button></nav>
 <div class="tools">
 <button type="button" id="theme" aria-label="Dark mode" aria-pressed="false">
 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
@@ -90,30 +91,39 @@ applyTheme();
 </script>
 <section class="hero film-opening">
 <div class="intro">
-<div class="eyebrow">Student researcher and developer</div>
+<div class="eyebrow">Student researcher &amp; software engineer</div>
 <h1><strong><span>Atharv</span></strong> <strong><span>Sharma</span></strong></h1>
-<p>I study whether earnings calls predict stock returns and how AI follows instructions. I’m also a high school student building apps and competition robots.</p>
+<p>I build software that reads handwritten math, study how AI agents revise their work, and design competition robots.</p>
 <div class="actions"><a class="primary" href="#projects">View work <i>↓</i></a><a href="resume.pdf">Résumé <i>↗</i></a></div>
 </div>
 <figure class="film-frame film-frame-open" aria-hidden="true">
+  <div class="plate-legend"><span>Signature study</span><span>AS / 01</span></div>
+  <div class="plate-drawing"><svg class="plate-guides" viewBox="0 0 420 250" fill="none">
+  <g stroke="currentColor" stroke-width=".8"><path d="M25 60h370M25 185h370M62 30v190m293-190v190" stroke-dasharray="4 5"/><path d="M62 29v9m293-9v9M63 34h291M62 216v8m292-8v8M63 220h290"/><path d="M18 34h14m-7-7v14m364 165h14m-7-7v14M41 111v26m-13-13h26"/></g></svg>
   <svg class="portfolio-monogram" viewBox="0 0 260 140" aria-hidden="true" focusable="false">
     <g class="monogram-letters" fill="currentColor">
       <path fill-rule="evenodd" d="M14 114 56 26h17l42 88H95L85 92H43l-10 22Zm36-38h28L64 45Z"/>
       <path d="M204 39 192 51c-7-7-16-11-27-11-12 0-19 4-19 11 0 6 6 10 21 13 26 5 39 13 39 28 0 16-15 26-38 26-19 0-35-6-45-18l12-12c8 9 19 14 34 14 12 0 20-4 20-11 0-6-7-10-23-13-25-5-37-12-37-27 0-16 15-27 36-27 16 0 30 5 39 15Z"/>
     </g>
     <circle class="monogram-dot" cx="229" cy="105" r="8"/>
-  </svg>
+  </svg></div>
+  <figcaption class="plate-legend"><span>Personal monogram</span><span class="plate-datum">Fig. A</span></figcaption>
 </figure>
 <button class="film-skip" type="button" hidden>Skip intro</button>
 </section>
-<section id="projects">
-<h2>What I’ve built</h2>
+<div class="proof-rail" aria-label="Evidence links">
+ <a href="https://apps.apple.com/us/app/mathscan-checker/id6756082984"><small>Released app</small><span>MathScan on iOS <i aria-hidden="true">↗</i></span></a>
+ <a href="#contributions"><small>Open-source code</small><span>Two merged fixes <span aria-hidden="true">↓</span></span></a>
+ <a href="https://doi.org/10.5281/zenodo.21875292"><small>Research preprint</small><span>Earnings-call study <i aria-hidden="true">↗</i></span></a>
+</div>
+<section id="projects" aria-labelledby="work-title">
+<div class="section-intro"><p class="studio-kicker">Work index</p><h2 id="work-title">Selected work<span aria-hidden="true">.</span></h2></div>
 <section id="builds" aria-labelledby="build-heading">
-<h3 id="build-heading">Projects</h3>
+<h3 id="build-heading" class="studio-sr">Research and projects</h3>
 <div class="grid">
 <details class="research-card" id="research">
 <summary class="research-cover" aria-labelledby="research-title" aria-describedby="research-description">
-  <span class="research-card-copy">
+  <span class="research-card-copy"><span class="case-label">01 / Research</span>
     <svg class="research-stamp" viewBox="0 0 64 48" fill="none" aria-hidden="true" focusable="false">
       <path d="m5 24 27-15 27 15-27 15L5 24Zm0 8 27 15 27-15M16 22l16-9 16 9m-26 3 10 6 11-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
@@ -164,8 +174,8 @@ applyTheme();
 </details>
 <article class="panel mathscan">
 <div class="panel-copy">
-<h4>MathScan AI</h4><p>Find the first wrong step in a handwritten equation, then try the correction.</p>
-<button aria-haspopup="dialog" id="file-mathscan" data-id="mathscan" aria-label="MathScan AI — Check the work">Check the work <i>↗</i></button></div>
+<div class="case-label">02 / Computer vision</div><h4>MathScan AI</h4><p>An iOS app that reads handwritten math and explains where a solution went wrong. Try the sample worksheet.</p>
+<button aria-haspopup="dialog" id="file-mathscan" data-id="mathscan" aria-label="MathScan AI — Check the work">Check the work <i>↗</i></button><a href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener">App Store <i>↗</i></a></div>
 <div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="paper-demo">
 <defs><pattern id="squares" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#cddfff" fill="none"/></pattern></defs>
 <g class="page-back"><rect x="124" y="41" width="318" height="364" rx="10" fill="#e1ebff" stroke="#7393ce"/></g>
@@ -185,7 +195,7 @@ applyTheme();
 </article>
 <article class="panel vex">
 <div class="panel-copy">
-<h4>VEX Robotics</h4><p>Follow a pin from the field through a pair of spinning rubber-band drums.</p>
+<div class="case-label">03 / Mechanical design</div><h4>VEX Robotics</h4><p>Follow a pin from the field through a pair of spinning rubber-band drums.</p>
 <button aria-haspopup="dialog" id="file-vex" data-id="vex" aria-label="VEX Robotics — Run the intake">Run the intake <i>↗</i></button><a href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD <i>↗</i></a></div>
 <div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="machine">
 <defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#83320b" opacity=".36"/></pattern></defs>
@@ -205,7 +215,7 @@ applyTheme();
 </article>
 <article class="panel quantifyai">
 <div class="panel-copy">
-<h4>QuantifyAI</h4><p>See how a portfolio can gain value and still fall from its peak.</p>
+<div class="case-label">04 / Data tools</div><h4>QuantifyAI</h4><p>A stock-research tool I built for first-time investors. Explore how a portfolio can gain value and still fall from its peak.</p>
 <button aria-haspopup="dialog" id="file-quantifyai" data-id="quantifyai" aria-label="QuantifyAI — Explore risk">Explore risk <i>↗</i></button><a href="https://quantifyai-by-as.netlify.app" target="_blank" rel="noopener">Live site <i>↗</i></a></div>
 <div class="illustration" aria-hidden="true"><svg viewBox="0 0 560 440" class="stock">
 <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#a7d7be" stop-opacity=".6"/><stop offset="1" stop-color="#a7d7be" stop-opacity="0"/></linearGradient>
@@ -243,6 +253,14 @@ applyTheme();
 </article>
 </div>
 </section>
+<section class="collection contribution-section" id="contributions" aria-labelledby="contribution-heading">
+<h3 id="contribution-heading">Open source</h3>
+<div class="contribution-list">
+  <div class="contribution-intro"><strong>Emdash</strong><span>Selected merged contributions</span></div>
+  <a class="contribution-row" href="https://github.com/generalaction/emdash/pull/3763" target="_blank" rel="noopener"><span><strong>Reliable image previews</strong><small>Restores preview support for images up to 10 MiB.</small></span><span class="contribution-status">Merged · #3763 <i>↗</i></span></a>
+  <a class="contribution-row" href="https://github.com/generalaction/emdash/pull/3733" target="_blank" rel="noopener"><span><strong>Persistent pull request diff tabs</strong><small>Prevents tabs closing while updated PR files load.</small></span><span class="contribution-status">Merged · #3733 <i>↗</i></span></a>
+</div>
+</section>
 <section class="collection"><h3>Background</h3><div class="background-links">
 <button id="file-experience" data-id="experience">Work experience</button>
 <button id="file-resume" data-id="resume">Résumé</button>
@@ -250,7 +268,7 @@ applyTheme();
 </section>
 <footer class="film-footer">
 <section class="film-coda" aria-labelledby="film-coda-title">
-  <div class="film-coda-copy"><p class="film-kicker">End of the tour</p><h2 id="film-coda-title">Still building.</h2><p>Thanks for taking a look.</p></div>
+  <div class="film-coda-copy"><p class="film-kicker">End of the tour</p><h2 id="film-coda-title">Still building.</h2><p>Have a research question or a software project in mind? <a class="coda-contact" href="mailto:atharv.eck@gmail.com">Get in touch <span aria-hidden="true">↗</span></a></p></div>
   <svg class="portfolio-monogram film-frame film-frame-end" viewBox="0 0 260 140" aria-hidden="true" focusable="false">
     <g class="monogram-letters" fill="currentColor">
       <path fill-rule="evenodd" d="M14 114 56 26h17l42 88H95L85 92H43l-10 22Zm36-38h28L64 45Z"/>
@@ -279,19 +297,20 @@ applyTheme();
     </section>
   </div>
 
-<script type="module" src="assets/portfolio-prologue.js?v=replay1"></script>
+<script type="module" src="assets/portfolio-prologue.js?v=studio1"></script>
 <script>
   (() => {
     const card = document.getElementById('research');
     const revealResearchLink = () => {
       const id = location.hash.slice(1);
       const target = id && document.getElementById(id);
-      if (!target || target === card || !card.contains(target)) return;
+      if (!target || (target !== card && !card.contains(target))) return;
       card.open = true;
       requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
     };
     revealResearchLink();
     window.addEventListener('hashchange', revealResearchLink);
+    document.querySelectorAll('a[href="#research"]').forEach(a=>a.addEventListener('click',()=>{card.open=true}));
   })();
 </script>
 </body></html>

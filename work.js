@@ -4,13 +4,13 @@ export const files = [
     name: 'Work Experience',
     title: 'Work Experience',
     description:
-      'I’m a software engineer at Moonshot, a Y Combinator company, and a 9th grader at Cuthbertson High School. Alongside school I build my own software, lead project teams and present my research.',
-    facts: ['Software engineer, Moonshot (YC)', 'Since Aug 2026', '9th grade, Cuthbertson High School'],
+      'From August through November 2026, I worked part-time on AI-agent reliability at Moonshot Computer (YC). Alongside school I build my own software, lead project teams and present my research.',
+    facts: ['Former part-time software engineer', 'Aug–Nov 2026', 'AI-agent reliability'],
     visual: {
       type: 'timeline',
       label: 'Roles, newest first',
       items: [
-        { when: 'Aug 2026 – now', role: 'Software engineer', org: 'Moonshot (YC)', now: true },
+        { when: 'Aug–Nov 2026', role: 'Part-time software engineer', org: 'Moonshot Computer (YC)' },
         { when: 'Now', role: 'Independent software developer', now: true,
           text: 'I design, build and maintain my own software projects in AI, finance and data science, from research and planning through deployment and iteration.' },
         { when: 'Now', role: 'Contributor', org: 'FinanceMeta', now: true,

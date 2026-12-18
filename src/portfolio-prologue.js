@@ -65,8 +65,8 @@ if (!reduce.matches) {
       skip.hidden = true;
     };
     const cancel = frame(opening, finish);
-    const delay = stagger(.115, { startDelay: document.documentElement.dataset.prologue ? .76 : .17 });
-    intro.forEach((el, i) => play(el, { opacity: [.29, 1], y: [25, 0] }, { delay: delay(i, intro.length), damping: 24 }));
+    const delay = stagger(.065, { startDelay: document.documentElement.dataset.prologue ? 1.06 : .14 });
+    intro.forEach((el, i) => play(el, { opacity: [.65, 1], y: [14, 0] }, { delay: delay(i, intro.length), damping: 30 }));
     const end = () => {
       cancel();
       for (const el of intro) {
@@ -107,12 +107,12 @@ if (!reduce.matches) {
       if (moveFocus) opening.querySelector('.actions .primary')?.focus({ preventScroll: true });
     }
     const watchdog = window.setTimeout(dismiss, 2600);
-    anims.push(animate(core, { scale: [.94, 1] }, { duration: .58, ease: [.2,.8,.2,1] }));
-    anims.push(animate(core.querySelector('.monogram-letters'), { opacity: [.18, 1], y: [10, 0] }, { ...spring, delay: .02 }));
+    anims.push(animate(core, { scale: [.955, .94, 1] }, { duration: .58, times: [0,.18,1], ease: [[.4,0,.6,1],[.18,.84,.24,1]] }));
+    anims.push(animate(core.querySelector('.monogram-letters'), { opacity: [.18, 1], y: [7, 0] }, { ...spring, damping: 29, delay: .02 }));
     anims.push(animate(core.querySelector('.monogram-dot'), { opacity: [0, 1], scale: [.22, 1] }, { ...spring, delay: .23 }));
     anims.push(animate(core, { opacity: 0, y: -8 }, { duration: .26, delay: .94, ease: [.3,.0,.6,1] }));
     anims.push(animate(stage.querySelector('.prologue-shutter-top'), { y: '-102%' }, { delay: 1.03, duration: .56, ease: [.68,.06,.18,1] }));
-    const down = animate(stage.querySelector('.prologue-shutter-bottom'), { y: '102%' }, { delay: 1.03, duration: .56, ease: [.68,.06,.18,1] });
+    const down = animate(stage.querySelector('.prologue-shutter-bottom'), { y: '102%' }, { delay: 1.06, duration: .56, ease: [.68,.06,.18,1] });
     anims.push(down);
     down.then(dismiss);
     skipStage.addEventListener('click', () => { dismiss(); skip.click(); }, { signal: cue.signal });
@@ -132,7 +132,7 @@ if (!reduce.matches) {
     }, { amount: .36 }));
   }
 
-  const scrollItems = [...document.querySelectorAll('#projects > h2, .study, .collection')];
+  const scrollItems = [...document.querySelectorAll('.section-intro, .study, .collection')];
   const panels = [...document.querySelectorAll('.panel')];
   const triggers = [...document.querySelectorAll('.panel-copy > button, .sources > button')];
 
@@ -173,7 +173,7 @@ if (!reduce.matches) {
     if (below.length) teardown.push(inView(below, (el) => {
       if (reduce.matches) return;
       if (el.matches('.study')) el.classList.add('arrived'); // existing research-chart illustrations
-      if (!el.contains(document.activeElement)) play(el, { opacity: [.4, 1], y: [22, 0] });
+      if (!el.contains(document.activeElement)) play(el, { opacity: [.72, 1], y: [12, 0] });
     }, { margin: '0px 0px -24px 0px', amount: .15 }));
   }
 
