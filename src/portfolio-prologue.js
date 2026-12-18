@@ -40,7 +40,6 @@ if (!reduce.matches) {
   const intro = [...document.querySelectorAll('.intro > .eyebrow, .intro > h1 strong, .intro > p, .intro > .actions')];
   const opening = document.querySelector('.film-opening');
   const coda = document.querySelector('.film-coda');
-  const skip = opening.querySelector('.film-skip');
   const root = document.documentElement;
   const sceneCleanup = new Set();
 
@@ -78,21 +77,36 @@ if (!reduce.matches) {
       closed=true;clearTimeout(watchdog);cue.abort();
       const keepFocus=document.activeElement===skipStage;
       delete root.dataset.prologue;controls.forEach(c=>c.cancel());
-      if(keepFocus) (location.hash && document.querySelector('#research[open]') ? document.querySelector('#research summary') : opening.querySelector('.actions .primary'))?.focus({preventScroll:true});
+      if(keepFocus) (location.hash && document.querySelector('#research-dossier[open]') ? document.querySelector('#research summary') : opening.querySelector('.actions .primary'))?.focus({preventScroll:true});
     }
-    const watchdog=setTimeout(dismiss,3100);
-    const parts=stage.querySelectorAll('.wafer');
-    [11,-8,-32].forEach((from,i)=>shot(parts[i],[{opacity:0,transform:'translateY('+from+'px)'},{opacity:1,transform:'translateY(0)'}],650,50+i*62));
-    shot(credit,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],420,130);
-    shot(credit,[{opacity:1},{opacity:0}],180,735,'ease-in').effect.updateTiming({fill:'forwards'});
-    shot(bg,[{opacity:1},{opacity:0}],650,860,'ease-in-out');
+    const watchdog=setTimeout(dismiss,4900);
+    const parts=[...stage.querySelectorAll('.wafer')];
+    // Establish the base, register the glass, and seat the face. Then move this exact assembly home.
+    const beats=[
+      {start:30,  duration:1810, from:'translate(-8px,72px)', apart:'translate(-6px,39px)'},
+      {start:470, duration:1630, from:'translate(0,-17px)', apart:'translate(0,-8px)'},
+      {start:905, duration:1480, from:'translate(9px,-70px)', apart:'translate(6px,-45px)'}
+    ];
+    parts.forEach((part,i)=>{
+      const b=beats[i];
+      shot(part,[
+        {opacity:0,transform:b.from,offset:0,easing:easeOut},
+        {opacity:1,transform:b.apart,offset:.39,easing:'ease-in-out'},
+        {opacity:1,transform:b.apart,offset:.54,easing:'cubic-bezier(.42,0,.16,1)'},
+        {opacity:1,transform:'translate(0,0)',offset:1}
+      ],b.duration,b.start,'linear');
+    });
+    shot(credit,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],630,190);
+    stage.querySelectorAll('.assembly-reg i').forEach((tick,i)=>shot(tick,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],690,210+i*555));
+    shot(credit,[{opacity:1},{opacity:0}],285,2175,'ease-in').effect.updateTiming({fill:'forwards'});
+    shot(bg,[{opacity:1},{opacity:0}],910,2620,'ease-in-out');
     let handoff;
     if(match){
       const dx=targetRect.left+targetRect.width/2-bounds.left-bounds.width/2;
       const dy=targetRect.top+targetRect.height/2-bounds.top-bounds.height/2;
-      handoff=shot(shell,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+targetRect.width/bounds.width+')'}],830,790,easeMatch);
-      intro.forEach((el,i)=>shot(el,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],540,830+i*68));
-    } else {handoff=shot(shell,[{opacity:1},{opacity:0}],480,920,'ease-in-out');}
+      handoff=shot(shell,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+targetRect.width/bounds.width+')'}],1180,2520,easeMatch);
+      intro.forEach((el,i)=>shot(el,[{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],600,2690+i*76));
+    } else {handoff=shot(shell,[{opacity:1},{opacity:0}],970,2730,'ease-in-out');}
     handoff.finished.then(dismiss,()=>{});
     skipStage.addEventListener('click',dismiss,{signal:cue.signal});
     window.addEventListener('resize',dismiss,{signal:cue.signal});
@@ -110,49 +124,33 @@ if (!reduce.matches) {
     }, { amount: .36 }));
   }
 
-  const scrollItems = [...document.querySelectorAll('.section-intro, .study, .collection')];
-  const panels = [...document.querySelectorAll('.panel')];
-  const triggers = [...document.querySelectorAll('.panel-copy > button, .sources > button')];
+  const scrollItems=[...document.querySelectorAll('.hx-chapter .hx-copy,.study')];
+  const triggers=[...document.querySelectorAll('.panel-copy > button, .sources > button')];
 
+  // Content is visible by default. Animate it only after an observed entry, then retire its observer target.
+  // Small paired offsets keep the copy and the illustration related without making scrolling a playback control.
   if ('IntersectionObserver' in window) {
-    // Preserve the original illustrations' scroll-driven scenes on the restored layout.
-    const near = new Set();
-    let ticket = 0;
-    const updatePanels = () => {
-      ticket = 0;
-      const viewHeight = document.documentElement.clientHeight;
-      const entering = [...near].map((panel) => {
-        const rect = panel.getBoundingClientRect();
-        const stickyTop = parseFloat(getComputedStyle(panel).top) || 0;
-        return [panel, rect.top > stickyTop + 1 && rect.top < viewHeight && rect.bottom > viewHeight - 12];
-      });
-      entering.forEach(([panel, shouldPlay]) => panel.classList.toggle('in-flight', shouldPlay));
-    };
-    const schedulePanels = () => { if (near.size && !ticket) ticket = requestAnimationFrame(updatePanels); };
-    const proximity = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) near.add(target);
-        else { near.delete(target); target.classList.remove('in-flight'); }
+    const running=new Set();
+    const eligible=scrollItems.filter(el=>!el.getClientRects().length || el.getBoundingClientRect().top>=innerHeight-24);
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        const el=entry.target;observer.unobserve(el);
+        if(reduce.matches||el.contains(document.activeElement))continue;
+        const group=el.matches('.panel')?[el.querySelector('.panel-copy'),el.querySelector('.illustration')]:
+          el.matches('.research-cover')?[el.querySelector('.research-card-copy'),el.querySelector('.research-index')]:[el];
+        group.filter(Boolean).forEach((node,i)=>{
+          const a=node.animate([{opacity:.63,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{
+            duration:530,delay:i*62,easing:'cubic-bezier(.2,.73,.19,1)',fill:'backwards'});
+          a.id='field-entry'; running.add(a);a.finished.then(()=>running.delete(a),()=>running.delete(a));
+        });
       }
-      schedulePanels();
-    }, { rootMargin: '0px 0px 96px' });
-    panels.forEach((panel) => proximity.observe(panel));
-    window.addEventListener('scroll', schedulePanels, { passive: true });
-    window.addEventListener('resize', schedulePanels, { passive: true });
-    teardown.push(() => {
-      proximity.disconnect();
-      cancelAnimationFrame(ticket);
-      window.removeEventListener('scroll', schedulePanels);
-      window.removeEventListener('resize', schedulePanels);
-      panels.forEach((panel) => panel.classList.remove('in-flight'));
+    },{threshold:.05,rootMargin:'0px 0px -14px 0px'});
+    eligible.forEach(el=>observer.observe(el));
+    teardown.push(()=>{observer.disconnect();running.forEach(a=>a.cancel());running.clear()});
+    document.addEventListener('focusin',({target})=>{
+      for(const a of running)if(a.effect?.target?.contains(target))a.cancel();
     });
-
-    const below = scrollItems.filter((el) => el.getBoundingClientRect().top >= innerHeight - 40);
-    if (below.length) teardown.push(inView(below, (el) => {
-      if (reduce.matches) return;
-      if (el.matches('.study')) el.classList.add('arrived'); // existing research-chart illustrations
-      if (!el.contains(document.activeElement)) play(el, { opacity: [.72, 1], y: [12, 0] });
-    }, { margin: '0px 0px -24px 0px', amount: .15 }));
   }
 
   teardown.push(hover(triggers, (el) => {
@@ -187,7 +185,7 @@ if (!reduce.matches) {
 // A two-position exploded view, and three manually advanced examples.
 // No timers, tracking, pointer-only controls, or animation dependencies.
 {
-  const figure = document.querySelector('.optic-figure');
+  const figure = document.querySelector('.film-opening');
   const toggle = figure?.querySelector('.inspect-assembly'), key = figure?.querySelector('.material-key');
   if (toggle && key) {
     toggle.hidden = false;
@@ -197,6 +195,10 @@ if (!reduce.matches) {
       toggle.setAttribute('aria-expanded', String(open));
       toggle.querySelector('span').textContent = open ? 'Reassemble' : 'Inspect layers';
       key.hidden = !open;
+      if(!reduce.matches) {
+        const label=toggle.querySelector('span');label.getAnimations().forEach(a=>a.cancel());
+        label.animate([{opacity:.52,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:155,easing:'ease-out'});
+      }
     });
   }
   const stories = {
@@ -214,7 +216,7 @@ if (!reduce.matches) {
       card.dataset.cue=String(idx);
       count.textContent = '0'+(idx+1)+' / 03';
       line.textContent=beats[idx];
-      button.setAttribute('aria-label',card.querySelector('h4').textContent+': '+(idx===2?'return to first':'next')+' frame');
+      button.setAttribute('aria-label',card.querySelector('h2').textContent+': '+(idx===2?'return to first':'next')+' frame');
       button.querySelector('span').textContent=idx===2?'Replay':'Next frame';
       if(!reduce.matches)line.animate([{opacity:.38,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
     };
@@ -222,3 +224,46 @@ if (!reduce.matches) {
     button.addEventListener('click',()=>{idx=(idx+1)%beats.length;show()});
   }
 }
+
+// Lenis owns wheel interpolation only. Hash navigation, keyboard, touch and dialog scrollers remain native.
+{
+  const root=document.documentElement, fine=matchMedia('(any-pointer: fine)');
+  let driver=null;
+  function syncDriver(){
+    const enabled=window.Lenis && !reduce.matches && fine.matches && !root.dataset.prologue && !root.classList.contains('win-open');
+    if(enabled&&!driver) driver=new window.Lenis({smoothWheel:true,syncTouch:false,wheelMultiplier:1,lerp:.18,autoRaf:true,anchors:false,stopInertiaOnNavigate:true,respectReducedMotion:true});
+    else if(!enabled&&driver){driver.destroy();driver=null}
+  }
+  new MutationObserver(syncDriver).observe(root,{attributes:true,attributeFilter:['class','data-prologue']});
+  reduce.addEventListener('change',syncDriver);fine.addEventListener('change',syncDriver);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncDriver,{once:true});
+  window.addEventListener('load',syncDriver,{once:true});syncDriver();
+  // A keyboard, touch, or anchor interaction takes over immediately if the wheel was still coasting.
+  document.addEventListener('keydown',e=>{
+    if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key)&&driver?.isScrolling==='smooth')driver.reset();
+  },{capture:true});
+  window.addEventListener('touchstart',()=>{if(driver?.isScrolling==='smooth')driver.reset()},{passive:true});
+}
+
+{
+ const number=document.querySelector('.proof-number');
+ if(number && !reduce.matches && 'IntersectionObserver' in window){
+  // Always show the genuine value. No count-up and no substituted intermediate numbers.
+  const watch=new IntersectionObserver(es=>{
+   if(!es.some(e=>e.isIntersecting))return;
+   watch.disconnect();
+   if(!reduce.matches) {
+    const effect=number.animate([{transform:'translateY(2px) scale(.94)'},{transform:'translateY(-1px) scale(1.025)',offset:.68},{transform:'none'}],{duration:290,easing:'cubic-bezier(.22,.7,.23,1)'});
+    const stop=e=>{if(e.matches)effect.cancel()};reduce.addEventListener('change',stop);
+    effect.finished.catch(()=>{}).finally(()=>reduce.removeEventListener('change',stop));
+   }
+  },{threshold:.8});
+  if(document.documentElement.dataset.prologue){
+   const ready=new MutationObserver(()=>{if(!document.documentElement.dataset.prologue){ready.disconnect();watch.observe(number)}});
+   ready.observe(document.documentElement,{attributes:true,attributeFilter:['data-prologue']});
+  }else{watch.observe(number)}
+ }
+}
+
+
+import './helix.js';

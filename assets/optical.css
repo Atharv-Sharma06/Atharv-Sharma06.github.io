@@ -131,3 +131,44 @@ html[data-prologue] .hero-object{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.optic-figure .hero-object .wafer,.panel[data-cue] .specimen-art :is(.mark,.answer,.pin,.wheel,.quotes,.chart-window,#price-head),.inspect-assembly i{transition:none!important}}
 
 .panel .specimen-strip[hidden]{display:none}
+
+/* Opening registration marks illuminate as the three layers arrive. */
+.optic-opening-credit .assembly-reg{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.assembly-reg i{width:17px;height:2px;background:var(--studio-accent);transform-origin:left center}
+
+/* A short, responsive wheel settle without double-easing the browser's native scroll. */
+html.lenis, html.lenis body{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){html,html body{scroll-behavior:auto!important}}
+.proof-number{display:inline-block;transform-origin:50% 75%;font-variant-numeric:tabular-nums}
+.optic-figure .inspect-assembly{min-height:44px;min-width:128px}
+.optic-figure .inspect-assembly .layer-icon{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.layer-icon path{transition:transform .19s var(--optic-ease);transform-box:fill-box;transform-origin:center}
+.inspect-assembly[aria-expanded=true] .layer-a{transform:translateY(-3px)}.inspect-assembly[aria-expanded=true] .layer-b{transform:translateY(3px)}
+.specimen-strip .specimen-next{min-width:72px}
+.research-cta .research-chevron{transition:transform .17s var(--optic-ease),background-color .17s var(--optic-ease)}
+.research-cover:focus-visible .research-chevron{transform:translateY(2px);background-color:color-mix(in srgb,var(--dossier-ink) 9%,transparent)}
+@media(hover:hover) and (pointer:fine){.research-cover:hover .research-chevron{transform:translateY(2px);background-color:color-mix(in srgb,var(--dossier-ink) 9%,transparent)}}
+.correction-check{display:inline-block;vertical-align:-6px;margin-inline-end:6px;color:#2b7552}
+[data-theme=dark] .correction-check{color:#99d5af}
+.ms.solved .correction-check path{stroke-dasharray:1;stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){.ms.solved .correction-check path{animation:correct-stroke .27s var(--optic-ease) both}@keyframes correct-stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+@media(prefers-reduced-motion:reduce){.layer-icon path,.research-cta .research-chevron{transition:none!important}.research-cover .research-chevron{transform:none!important}}
+
+/* Project dial: four original printed tickets around one registration axis. */
+main nav.orbit-index{margin:0 0 clamp(17px,2vw,30px);padding:0 clamp(20px,4vw,53px);min-width:0;display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr);gap:0;align-items:center;border-block:1px solid var(--studio-rule);background:var(--studio-surface);border-radius:0}
+.orbit-index [hidden]{display:none!important}.orbit-ui{padding:17px 0;display:grid;justify-items:start;align-content:center;gap:5px}
+.orbit-kicker{font:600 11px/1.55 var(--studio-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--studio-muted)}
+.orbit-controls{display:flex;align-items:center;gap:11px}.orbit-index .orbit-controls button{border-radius:50%;height:44px;width:44px;display:grid;place-items:center;border:1px solid var(--studio-rule);color:var(--studio-ink);background:var(--studio-paper);font:400 19px/1 var(--optic-type)}
+.orbit-index .orbit-controls button:is(:hover,:focus-visible){color:var(--studio-accent);border-color:var(--studio-accent)}
+.orbit-count{font:500 11px/1.5 var(--studio-mono);font-variant-numeric:tabular-nums}
+.orbit-index .orbit-jump,.orbit-index .orbit-fallback a{min-height:44px;display:inline-flex;align-items:center;gap:9px;color:var(--studio-ink);font:600 14px/1.3 var(--optic-type);text-underline-offset:.23em}
+.orbit-index .orbit-jump:is(:hover,:focus-visible),.orbit-fallback a:is(:hover,:focus-visible){text-decoration:underline}
+.orbit-fallback{display:flex;gap:15px;flex-wrap:wrap}
+.orbit-stage{height:177px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--studio-rule) 33%,transparent),transparent 62%)}
+.orbit-axis{display:block;height:100%;width:100%;position:absolute;inset:0}
+.orbit-ticket{position:absolute;top:50%;left:50%;width:168px;height:87px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:10px 14px;border-radius:7px;color:#eff4ef;background:#263e36;border-top:1px solid #789387;box-shadow:0 2px 0 #141e1b21;transform-origin:center}
+.orbit-ticket small{font:500 9px/1.1 var(--studio-mono);letter-spacing:.08em;opacity:.8}.orbit-ticket b{font:620 21px/1 var(--optic-type);letter-spacing:-.065em;color:inherit;white-space:nowrap}.orbit-ticket>span{font:500 10px/1.2 var(--optic-type);opacity:.86}.tk-1{background:#2d4658;border-color:#8a9eab}.tk-2{background:#72452e;border-color:#b88970}.tk-3{background:#36534a;border-color:#8aa598}
+@media(max-width:760px){main nav.orbit-index{padding:0 14px;grid-template-columns:minmax(142px,.6fr) minmax(0,1.4fr)}.orbit-stage{height:154px}}
+@media(max-width:550px){main nav.orbit-index{display:flex;flex-direction:column-reverse;align-items:stretch;padding:0 10px}.orbit-ui{grid-template-columns:1fr auto;align-items:center;gap:0;padding:2px 1px 7px}.orbit-kicker{align-self:end;font-size:9px}.orbit-controls{grid-column:2;grid-row:1/3;gap:5px}.orbit-index .orbit-jump{grid-row:2;min-height:44px;font-size:13px}.orbit-stage{height:145px}.orbit-fallback{grid-column:1/-1}.orbit-ticket{width:142px;height:76px;padding:9px 11px}.orbit-ticket b{font-size:18px}}
+
+.orbit-index>.orbit-ui::after,.orbit-index>.orbit-stage::after{display:none}

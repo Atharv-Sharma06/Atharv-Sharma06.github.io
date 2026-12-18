@@ -1,4 +1,4 @@
-import { mathscanDemo, vexSchematic, marketDemo } from './widgets.js?v=14';
+import { mathscanDemo, vexSchematic, marketDemo } from './widgets.js?v=craft1';
 
 const $ = (s, r = document) => r.querySelector(s);
 const html = document.documentElement;

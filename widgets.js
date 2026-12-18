@@ -57,6 +57,9 @@ export function mathscanDemo() {
           : '3 × '+x+' + 5 = '+(3*x+5)+'. Try again to get 20.';
         if(correct){
           root.classList.add('solved');
+          // Draw a check only after the sample answer has actually been verified.
+          const proof=result.querySelector('.ms-proof');
+          proof.insertAdjacentHTML('afterbegin','<svg class="correction-check" viewBox="0 0 24 24" width="23" height="23" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".13"/><path d="m6.7 12.3 3.4 3.5 7.2-7.6" pathLength="1" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
           notes[2].textContent='✓ corrected';
           root.querySelector('.ms-final .hand').textContent='→ x = 5';
           result.querySelector('.ms-verdict').textContent='All three steps check out.';
