@@ -1,41 +1,15 @@
-import { animate, hover, inView, stagger } from 'motion';
-
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const spring = { type: 'spring', stiffness: 300, damping: 26, mass: 1 };
-const active = new Map();
-const teardown = [];
-
-function play(element, keyframes, options, { keepTransform = false, onDone } = {}) {
-  active.get(element)?.stop();
-  const properties = ['transform', 'opacity', 'will-change'];
-  const previous = properties.map((property) => [property, element.style.getPropertyValue(property), element.style.getPropertyPriority(property)]);
-  const control = animate(element, keyframes, { ...spring, ...options });
-  function restore(skipTransform = false) {
-    previous.forEach(([name, value, priority]) => {
-      if (skipTransform && name === 'transform') return;
-      if (value) element.style.setProperty(name, value, priority);
-      else element.style.removeProperty(name);
-    });
-  }
-  const run = {
-    stop() { control.stop(); restore(); },
-    cancel() { control.cancel(); restore(); },
-  };
-  active.set(element, run);
-  control.then(() => {
-    if (active.get(element) !== run) return;
-    // Motion writes its final styles during rendering. Release them afterward,
-    // but let a newer animation take ownership if one starts before cleanup.
-    requestAnimationFrame(() => {
-      if (active.get(element) !== run) return;
-      active.delete(element);
-      restore(keepTransform);
-      onDone?.();
-    });
-  });
-  return run;
+// Original cinematic choreography, rendered by the browser with WAAPI.
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const active=new Map(),teardown=[];
+const EASE='cubic-bezier(.18,.82,.16,1)';
+function play(el,k,opts={},hooks={}){
+ active.get(el)?.cancel();
+ const frames=[0,1].map(i=>Object.fromEntries(Object.entries(k).map(([name,v])=>name==='y'?['transform','translateY('+v[i]+'px)']:name==='scale'?['transform','scale('+v[i]+')']:[name,v[i]])));
+ const a=el.animate(frames,{duration:455,delay:(opts.delay||0)*1000,easing:EASE,fill:'backwards'});
+ const run={cancel:()=>a.cancel(),stop:()=>a.cancel()};active.set(el,run);
+ a.finished.then(()=>{if(active.get(el)===run){active.delete(el);hooks.onDone?.()}},()=>{if(active.get(el)===run)active.delete(el)});
+ return run;
 }
-
 if (!reduce.matches) {
   const intro = [...document.querySelectorAll('.intro > .eyebrow, .intro > h1 strong, .intro > p, .intro > .actions')];
   const opening = document.querySelector('.film-opening');
@@ -109,7 +83,9 @@ if (!reduce.matches) {
     } else {handoff=shot(shell,[{opacity:1},{opacity:0}],970,2730,'ease-in-out');}
     handoff.finished.then(dismiss,()=>{});
     skipStage.addEventListener('click',dismiss,{signal:cue.signal});
-    window.addEventListener('resize',dismiss,{signal:cue.signal});
+    const openingWidth=innerWidth;
+    // Mobile URL bars change the usable height while navigating; that is not a skip gesture.
+    window.addEventListener('resize',()=>{if(Math.abs(innerWidth-openingWidth)>8)dismiss()},{signal:cue.signal});
     window.addEventListener('wheel',dismiss,{signal:cue.signal,passive:true});
     window.addEventListener('touchmove',dismiss,{signal:cue.signal,passive:true});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Tab'&&document.activeElement!==skipStage))dismiss();},{signal:cue.signal});
@@ -117,11 +93,13 @@ if (!reduce.matches) {
   } else {delete root.dataset.prologue;}
 
   if ('IntersectionObserver' in window) {
-    teardown.push(inView(coda, (region) => {
+    const observeCoda=new IntersectionObserver(entries=>{
+      if(!entries[0]?.isIntersecting)return;observeCoda.disconnect();
+      const region=coda;
       if (reduce.matches) return;
       frame(region);
       [...region.querySelector('.film-coda-copy').children].forEach((el, i) => play(el, { opacity: [.27, 1], y: [18, 0] }, { delay: .21 + i * .12 }));
-    }, { amount: .36 }));
+    },{threshold:.36});observeCoda.observe(coda);teardown.push(()=>observeCoda.disconnect());
   }
 
   const scrollItems=[...document.querySelectorAll('.hx-chapter .hx-copy,.study')];
@@ -152,12 +130,6 @@ if (!reduce.matches) {
       for(const a of running)if(a.effect?.target?.contains(target))a.cancel();
     });
   }
-
-  teardown.push(hover(triggers, (el) => {
-    if (reduce.matches) return;
-    play(el, { scale: 1.02 }, {}, { keepTransform: true });
-    return () => { if (!reduce.matches) play(el, { scale: 1 }, {}, { onDone() { el.style.removeProperty('transform'); } }); };
-  }));
 
   document.addEventListener('focusin', ({ target }) => {
     if (!(target instanceof Element)) return;
@@ -212,32 +184,37 @@ if (!reduce.matches) {
     if (!strip) continue;
     const button = strip.querySelector('button'), count = strip.querySelector('.specimen-number'), line = strip.querySelector('.specimen-line');
     let idx = 0;
-    const show = () => {
+    const show = (userAction=false) => {
       card.dataset.cue=String(idx);
       count.textContent = '0'+(idx+1)+' / 03';
       line.textContent=beats[idx];
       button.setAttribute('aria-label',card.querySelector('h2').textContent+': '+(idx===2?'return to first':'next')+' frame');
       button.querySelector('span').textContent=idx===2?'Replay':'Next frame';
-      if(!reduce.matches)line.animate([{opacity:.38,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+      if(userAction&&!reduce.matches)line.animate([{opacity:.38,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
     };
     strip.hidden=false;show();
-    button.addEventListener('click',()=>{idx=(idx+1)%beats.length;show()});
+    button.addEventListener('click',()=>{idx=(idx+1)%beats.length;show(true)});
   }
 }
 
 // Lenis owns wheel interpolation only. Hash navigation, keyboard, touch and dialog scrollers remain native.
 {
   const root=document.documentElement, fine=matchMedia('(any-pointer: fine)');
-  let driver=null;
+  let driver=null,loading=null;
   function syncDriver(){
-    const enabled=window.Lenis && !reduce.matches && fine.matches && !root.dataset.prologue && !root.classList.contains('win-open');
-    if(enabled&&!driver) driver=new window.Lenis({smoothWheel:true,syncTouch:false,wheelMultiplier:1,lerp:.18,autoRaf:true,anchors:false,stopInertiaOnNavigate:true,respectReducedMotion:true});
+    const capable=!reduce.matches && fine.matches && !document.hidden;
+    if(capable&&!window.Lenis&&!loading){
+      loading=document.createElement('script');loading.src='assets/vendor/lenis-1.3.31/lenis.min.js';
+      loading.onload=syncDriver;document.head.append(loading);
+    }
+    const enabled=capable && window.Lenis && !root.dataset.prologue && !root.classList.contains('win-open');
+    // Pinned Lenis 1.3.31 already sleeps when its interpolation is settled.
+    if(enabled&&!driver)driver=new window.Lenis({smoothWheel:true,syncTouch:false,wheelMultiplier:1,lerp:.18,autoRaf:true,anchors:false,stopInertiaOnNavigate:true,respectReducedMotion:true});
     else if(!enabled&&driver){driver.destroy();driver=null}
   }
   new MutationObserver(syncDriver).observe(root,{attributes:true,attributeFilter:['class','data-prologue']});
   reduce.addEventListener('change',syncDriver);fine.addEventListener('change',syncDriver);
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncDriver,{once:true});
-  window.addEventListener('load',syncDriver,{once:true});syncDriver();
+  document.addEventListener('visibilitychange',syncDriver);syncDriver();
   // A keyboard, touch, or anchor interaction takes over immediately if the wheel was still coasting.
   document.addEventListener('keydown',e=>{
     if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key)&&driver?.isScrolling==='smooth')driver.reset();
@@ -267,3 +244,24 @@ if (!reduce.matches) {
 
 
 import './helix.js';
+
+// Dialog data and demonstrations are a separate chunk. Preload on intent; a first
+// click waits for readiness and is delivered once, including on keyboard/touch.
+{
+ const valid=new Set([...document.querySelectorAll('[data-id]')].map(el=>el.dataset.id));
+ let pending=null,ready=!!window.__portfolioDialogsReady,latest=0;
+ function ensureDialogs(){
+  if(ready)return Promise.resolve();
+  return pending||=(import('../assets/portfolio-dialogs.js?v=perf1').then(()=>{ready=true},e=>{pending=null;throw e}));
+ }
+ function onIntent(e){if(!ready&&e.target.closest?.('[data-id]'))ensureDialogs().catch(()=>{});}
+ document.addEventListener('pointerdown',onIntent,{capture:true,passive:true});
+ document.addEventListener('focusin',onIntent,true);
+ document.addEventListener('click',e=>{
+  const btn=e.target.closest?.('[data-id]');if(ready||!btn)return;
+  const ticket=++latest;e.preventDefault();
+  ensureDialogs().then(()=>{if(ticket===latest&&btn.isConnected)btn.click()},()=>{});
+ },true);
+ function deep(){if(valid.has(location.hash.slice(1)))ensureDialogs().catch(()=>{});}
+ window.addEventListener('hashchange',deep);deep();
+}
