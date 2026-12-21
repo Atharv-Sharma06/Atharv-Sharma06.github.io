@@ -329,10 +329,18 @@ const engraving = () => {
 
 export const STEEL = [.84, .87, .87], GUNMETAL = [.30, .345, .355], COPPER = [.93, .49, .30], SILVER = [.80, .90, .90];
 
+/* Without a graphics chip every frame would hold up the page, so those machines get still pictures.
+   Browsers have an option to refuse such a context, but not all of them honour it. */
+const isSoftware = gl => {
+  const name = gl.getParameter(gl.RENDERER), info = /^webkit/i.test(name) && gl.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : name);
+};
+
 export function createStage(canvas) {
-  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'default' });
-  if (!gl) return null;
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'default', failIfMajorPerformanceCaveat: true });
+  if (!gl || isSoftware(gl)) return null;
   gl.getExtension('OES_standard_derivatives');
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const pending = [
     program(gl, RIBBON_VERT, RIBBON_FRAG), program(gl, RAIL_VERT, RAIL_FRAG),
     program(gl, SLAB_VERT, SLAB_FRAG), program(gl, SHADOW_VERT, SHADOW_FRAG),
@@ -466,8 +474,16 @@ export function createStage(canvas) {
       }
     }
   };
-  const destroy = () => gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return { render, resize, destroy, gl };
+  /* Some drivers take a while to build shaders. Asking now and then keeps the page responsive meanwhile. */
+  const ready = () => new Promise(done => {
+    const began = performance.now();
+    const ask = () => {
+      if (!parallel || performance.now() - began > 2000 || pending.every(p => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) done();
+      else setTimeout(ask, 12);
+    };
+    ask();
+  });
+  return { render, resize, ready };
 }
 
 /* Bottom to top. `rest` is where a layer sits when the signature is closed. */

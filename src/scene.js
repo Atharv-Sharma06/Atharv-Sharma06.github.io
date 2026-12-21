@@ -22,9 +22,10 @@ const DROP = [ // start time, height it travels from, twist it arrives with
   [.06, -1.9, .42], [.24, 2.6, -.55], [.40, 2.9, .48], [.58, 3.2, -.40],
 ];
 
-export function createScene(canvas, { dark, still }) {
+export async function createScene(canvas, { dark, still }) {
   const stage = createStage(canvas);
   if (!stage) return null;
+  await stage.ready();
 
   const wide = matchMedia('(min-width: 1180px)');
   const slots = [...document.querySelectorAll('[data-stage]')];
@@ -60,12 +61,16 @@ export function createScene(canvas, { dark, still }) {
     }
   };
   // Below the wide layout the canvas belongs to whichever slot is on screen and scrolls with it.
+  // It is moved with a transform, which browsers don't count as the page jumping.
+  const seatAt = (top, height) => {
+    canvas.style.cssText = `position:absolute;inset:0 auto auto 0;width:${W}px;height:${height}px;transform:translateY(${top}px)`;
+    stage.resize(W, height, dpr);
+  };
   const seat = () => {
     if (intro) {
       if (active !== 'opening') {
         active = 'opening';
-        canvas.style.cssText = `position:absolute;left:0;top:${scroll}px;width:${W}px;height:${H}px`;
-        stage.resize(W, H, dpr);
+        seatAt(scroll, H);
       }
       return true;
     }
@@ -76,9 +81,7 @@ export function createScene(canvas, { dark, still }) {
     }
     if (best && best !== active) {
       active = best;
-      const p = places[best];
-      canvas.style.cssText = `position:absolute;left:0;top:${p.top}px;width:${W}px;height:${p.h}px`;
-      stage.resize(W, p.h, dpr);
+      seatAt(places[best].top, places[best].h);
     }
     return near < H * .3;
   };

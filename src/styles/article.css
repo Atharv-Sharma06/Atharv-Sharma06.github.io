@@ -194,7 +194,7 @@
 .onward a{display:inline-block;text-decoration:none}
 .onward span{display:block;color:var(--ink-2)}
 .onward b{display:inline-block;margin-top:4px;font-size:clamp(2.25rem,6cqw,4.75rem);line-height:1;letter-spacing:-.048em;font-weight:600;font-stretch:112%;text-wrap:balance;transition:color .2s}
-.onward a:hover b{color:var(--copper)}
+.onward a:is(:hover,:active,[aria-busy=true]) b{color:var(--copper)}
 
 @container (max-width:759px){
   .rules :is(tr>*:first-child){width:6.6rem}

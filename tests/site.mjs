@@ -12,11 +12,21 @@ export const STUDIES = {
 };
 export const PAGES = ['/', ...Object.values(STUDIES).map(([path]) => path), '/404.html'];
 
+/* The site leaves the live scene out on machines that would draw it in software. Test machines do
+   exactly that, so this lets them draw it anyway. */
+export const drawInSoftware = () => {
+  const canvas = HTMLCanvasElement.prototype, gl = WebGLRenderingContext.prototype, { getContext } = canvas, { getExtension } = gl;
+  canvas.getContext = function (type, options) { return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false }); };
+  gl.getExtension = function (name) { return name === 'WEBGL_debug_renderer_info' ? null : getExtension.call(this, name); };
+};
+
 /* Every test fails on a script error or a missing file. Nothing outside the site is contacted.
    The opening is marked as already seen unless a test asks for a fresh visit. */
 export const test = base.extend({
   fresh: [false, { option: true }],
-  page: async ({ page, fresh, baseURL }, use) => {
+  graphics: [true, { option: true }],
+  page: async ({ page, fresh, graphics, baseURL }, use) => {
+    if (graphics) await page.addInitScript(drawInSoftware);
     const problems = [];
     page.on('pageerror', e => problems.push(`error: ${e.message}`));
     page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(baseURL) && r.request().resourceType() !== 'document') problems.push(`${r.status()}: ${r.url()}`); });

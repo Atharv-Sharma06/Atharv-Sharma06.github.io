@@ -56,12 +56,16 @@ h1 i{font-style:normal;color:var(--copper-line)}
 [data-intro=wait] :is(.bar,.hero-head>*,.hero-body>*,.proof li,.inspect),[data-intro=play] :is(.bar,.hero-head>*,.hero-body>*,.proof li,.inspect){opacity:0;animation:failsafe .01s 6s forwards}
 @keyframes failsafe{to{opacity:1}}
 [data-intro=wait] .hero~*,[data-intro=play] .hero~*{visibility:hidden}
-[data-intro=reveal] :is(.role,h1 span,.hero-body>*,.proof li){animation:arrive .9s var(--out) calc(var(--i,0)*70ms) backwards}
-[data-intro=reveal] .bar{animation:arrive-bar .6s .25s backwards}
-[data-intro=reveal] .inspect{animation:arrive-bar .5s .75s backwards}
+/* The words rise from behind an edge rather than fading, so they have full contrast from the first moment they show. */
+[data-intro=reveal] h1 span{animation:rise .95s var(--out) calc(var(--i,0)*70ms) backwards}
+[data-intro=reveal] :is(.role,.hero-body>*,.proof li){animation:arrive .9s var(--out) calc(var(--i,0)*70ms) backwards}
+[data-intro=reveal] .bar{animation:arrive-bar .7s var(--out) .2s backwards}
+[data-intro=reveal] .inspect{animation:open .6s var(--out) .55s backwards}
 h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--i:5}.proof li:nth-child(2){--i:6}.proof li:nth-child(3){--i:6}.proof li:nth-child(4){--i:7}
-@keyframes arrive{from{opacity:0;transform:translateY(26px)}}
-@keyframes arrive-bar{from{opacity:0}}
+@keyframes rise{from{transform:translateY(100%);clip-path:inset(0 -10% 100%)}to{clip-path:inset(-20% -10%)}}
+@keyframes arrive{from{transform:translateY(24px);clip-path:inset(0 -40px 100%)}to{clip-path:inset(-40px)}}
+@keyframes arrive-bar{from{transform:translateY(-110%)}}
+@keyframes open{from{clip-path:inset(0 50% round 12px)}to{clip-path:inset(-24px round 12px)}}
 
 /* ── projects ── */
 .projects{--lead:clamp(80px,14vh,170px);padding-top:var(--lead);scroll-margin-top:calc(var(--lead)*-1 + 12px)}

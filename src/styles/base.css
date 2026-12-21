@@ -22,6 +22,7 @@
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   --bar:60px;
   --out:cubic-bezier(.2,.75,.2,1);
+  --spring:.45s linear(0,.26,.685,.981,1.097,1.097,1.054,1.014,.993,.989,.992,.997,1);
 }
 :root[data-theme=dark]{
   color-scheme:dark;
@@ -34,6 +35,7 @@
   --rubber-1:#5c6d70;--rubber-2:#0b1213;
   --shadow:0 1px 1px rgb(0 0 0/.3),0 24px 50px -20px rgb(0 0 0/.7);
 }
+[hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--bar) + 28px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -55,10 +57,14 @@ main:focus{outline:0}
 .skip{position:fixed;z-index:60;left:16px;top:10px;padding:10px 16px;border-radius:10px;background:var(--button);color:var(--on-ink);transform:translateY(-80px);text-decoration:none}
 .skip:focus{transform:none}
 
-.button{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:13px;background:var(--button);color:var(--on-ink);font-weight:600;font-size:1rem;letter-spacing:-.005em;text-decoration:none;transition:background-color .2s}
+.button{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:13px;background:var(--button);color:var(--on-ink);font-weight:600;font-size:1rem;letter-spacing:-.005em;text-decoration:none}
 .button:hover{background:var(--button-hover)}
 .link{display:inline-flex;align-items:center;min-height:44px;font-weight:550;text-decoration:underline;text-decoration-color:var(--copper-line);text-decoration-thickness:1.5px;text-underline-offset:.34em;transition:text-decoration-color .2s,color .2s}
 .link:hover{color:var(--copper)}
+/* A press shows at once and springs back. It stays down while what it opened is still being prepared. */
+:is(button,.button,.mail){-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,box-shadow .2s,scale var(--spring)}
+:is(button,.button,.mail):is(:active,[aria-busy=true]){scale:.965;transition-duration:.2s,.2s,.2s,.08s}
+.link:is(:active,[aria-busy=true]){color:var(--copper)}
 .ext::after{content:"";width:.62em;height:.62em;margin-left:.38em;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.500 8.500 8.500 1.500M3 1.500h5.500V7' fill='none' stroke='%23000' stroke-width='1.500'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .3s var(--out)}
 .ext:hover::after{transform:translate(2px,-2px)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px}

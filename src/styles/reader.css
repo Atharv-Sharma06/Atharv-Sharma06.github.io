@@ -20,7 +20,7 @@ html.reading[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
 .reader-bar.past::before{opacity:1}
 .reader-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;letter-spacing:-.012em;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .35s var(--out)}
 .past .reader-name{opacity:1;transform:none}
-.reader-close{flex:none;min-height:44px;margin-left:auto;padding:0 18px;border-radius:16px;font-weight:600;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);transition:color .2s}
+.reader-close{flex:none;min-height:44px;margin-left:auto;padding:0 18px;border-radius:16px;font-weight:600;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
 .reader-close:hover{color:var(--copper)}
 .reader-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--copper-line);transform-origin:0 50%}
 .grab{display:none}

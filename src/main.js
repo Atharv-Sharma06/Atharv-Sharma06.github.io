@@ -9,7 +9,8 @@ const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const store = (area, key, value) => { try { if (value === undefined) return area.getItem(key); area.setItem(key, value); } catch { return null; } };
+// Named, not passed in: with storage blocked, just mentioning `localStorage` throws.
+const store = (area, key, value) => { try { if (value === undefined) return window[area].getItem(key); window[area].setItem(key, value); } catch { return null; } };
 const SPRING = { type: spring, bounce: .18, duration: .55 };
 
 /* ── theme ── */
@@ -24,34 +25,38 @@ const showTheme = dark => {
   scene?.theme(dark);
 };
 // Still pictures of the scene. They are added only when WebGL is missing or gives up.
-const showPosters = () => { for (const p of $$('[data-poster]')) p.src = `/assets/stage/${p.dataset.poster}-${root.dataset.theme}.webp`; };
+const showPosters = () => { for (const p of $$('[data-poster]')) p.src = `/assets/stage/${p.dataset.poster}-${root.dataset.theme}${p.dataset.size}.webp`; };
 themeButton.addEventListener('click', () => {
   const dark = root.dataset.theme !== 'dark';
-  store(localStorage, 'portfolio-theme', dark ? 'dark' : 'light');
+  store('localStorage', 'portfolio-theme', dark ? 'dark' : 'light');
   showTheme(dark);
 });
-systemDark.addEventListener('change', e => { if (!store(localStorage, 'portfolio-theme')) showTheme(e.matches); });
+systemDark.addEventListener('change', e => { if (!store('localStorage', 'portfolio-theme')) showTheme(e.matches); });
 
 /* ── the stage ── */
 const canvas = $('#stage');
 const usePosters = () => {
   if (root.classList.contains('no-stage')) return;
   root.classList.add('no-stage');
+  $('#replay').hidden = true;
   for (const name of ['hero', 'contact']) {
-    const picture = Object.assign(new Image(900, 900), { className: 'stage-poster', alt: '' });
+    const slot = $(`[data-stage=${name}]`), first = name === 'hero';
+    const picture = Object.assign(new Image(900, 900), { className: 'stage-poster', alt: '', loading: first ? 'eager' : 'lazy', fetchPriority: first ? 'high' : 'auto' });
     picture.dataset.poster = name;
-    $(`[data-stage=${name}]`).prepend(picture);
+    picture.dataset.size = Math.min(slot.clientWidth, slot.clientHeight) * devicePixelRatio > 620 ? '' : '-small';
+    slot.prepend(picture);
   }
   showPosters();
 };
 const endIntro = () => { delete root.dataset.intro; };
 const revealHero = () => { if (root.dataset.intro) { root.dataset.intro = 'reveal'; setTimeout(endIntro, 1500); } };
 
-const setStage = () => {
-  try { scene = createScene(canvas, { dark: root.dataset.theme === 'dark', still: calm }); }
+const setStage = async () => {
+  try { scene = await createScene(canvas, { dark: root.dataset.theme === 'dark', still: calm }); }
   catch (e) { console.warn(e.message); scene = null; }
   if (!scene) { usePosters(); endIntro(); return; }
   canvas.scene = scene;
+  scene.theme(root.dataset.theme === 'dark'); // it may have been switched in the meantime
   canvas.addEventListener('stagelost', () => { scene = null; usePosters(); endIntro(); });
   if (root.dataset.intro === 'wait') playIntro(); else if (!calm) animate(canvas, { opacity: [0, 1] }, { duration: .5, ease: 'ease-out' });
   setInspect();
@@ -68,8 +73,8 @@ const skipIntro = e => {
 };
 const stopWaiting = () => { for (const t of SKIPS) removeEventListener(t, skipIntro); };
 function playIntro() {
-  store(sessionStorage, 'portfolio-intro', '1');
-  store(localStorage, 'portfolio-intro', String(Date.now()));
+  store('sessionStorage', 'portfolio-intro', '1');
+  store('localStorage', 'portfolio-intro', String(Date.now()));
   root.dataset.intro = 'play';
   for (const t of SKIPS) addEventListener(t, skipIntro, { passive: true });
   scene.play(revealHero, stopWaiting);
@@ -77,8 +82,9 @@ function playIntro() {
   setTimeout(() => { if (root.dataset.intro === 'play') revealHero(); }, (INTRO.length + .8) * 1000);
 }
 skip.addEventListener('click', skipIntro);
+$('#replay').hidden = calm; // there is no opening to replay
 $('#replay').addEventListener('click', e => {
-  if (!scene || calm || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (!scene || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   root.dataset.intro = 'wait';
   scrollTo({ top: 0, behavior: 'instant' });
@@ -183,10 +189,12 @@ const loadStyle = href => new Promise((ok, no) => {
   document.head.append(link);
 });
 const loadReader = () => reader ??= Promise.all([import(READER_JS), loadStyle(READER_CSS)]).then(([module]) => module).catch(e => { reader = null; throw e; });
+const painted = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
 const openStudy = async (id, from, push = true) => {
   const [name, part] = id.split('#');
   const slow = new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000));
-  const { open } = await Promise.race([loadReader(), slow]);
+  // A click gets one frame to show as pressed before the heavier work starts.
+  const [{ open }] = await Promise.race([Promise.all([loadReader(), from && painted()]), slow]);
   open({ id: name, part, from, push });
 };
 for (const a of $$('[data-open]')) {

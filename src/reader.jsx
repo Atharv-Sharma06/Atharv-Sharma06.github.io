@@ -88,7 +88,11 @@ const flyIn = (el, from, scale) => {
 };
 
 const arrive = (box, { id, part, plateFrom, nameFrom }) => {
-  const title = box.querySelector('.title'), target = part && box.querySelector(`#${CSS.escape(part)}`);
+  const title = box.querySelector('.title'), target = part && box.querySelector(`#${CSS.escape(part)}`), next = box.querySelector('a[data-next]');
+  // Pressing Back right after Next brings back the same page before it has finished leaving.
+  box.scrollTop = 0;
+  next.removeAttribute('aria-busy');
+  next.querySelector('b').style.visibility = '';
   if (target) {
     box.scrollTop += rect(target).top - rect(box).top - 72;
     const focus = target.querySelector('.intake-run button') || target.querySelector('.part-title') || target;
@@ -134,10 +138,7 @@ function Page({ view }) {
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.dataset.next) {
       e.preventDefault();
-      const name = a.querySelector('b'), { left, top } = rect(name);
-      name.style.visibility = 'hidden'; // it carries on as the next title
-      history.pushState({ reader: a.dataset.next, depth: (history.state?.depth || 0) + 1 }, '', a.href);
-      show({ id: a.dataset.next, nameFrom: { left, top, size: parseFloat(getComputedStyle(name).fontSize) } });
+      moveOn(a);
     } else if (a.getAttribute('href').startsWith('#')) {
       e.preventDefault();
       const part = scroller.current.querySelector(a.hash);
@@ -148,7 +149,7 @@ function Page({ view }) {
     }
   };
   return (
-    <motion.div className="scroller" data-study={view.id} ref={scroller} exit={{ opacity: 0, transition: { duration: .14 } }} onClick={press}>
+    <motion.div className="scroller" data-study={view.id} ref={scroller} initial={false} animate={{ opacity: 1, transition: { duration: .14 } }} exit={{ opacity: 0, transition: { duration: .14 } }} onClick={press}>
       <Kit.Provider value={kit}><Article id={view.id} plate={plate} /></Kit.Provider>
     </motion.div>
   );
@@ -210,6 +211,19 @@ export function open({ id, part, from, push }) {
   // The intake picks up where the pin was on the homepage, unless it was asked to run from the start.
   const pin = !part && id === 'vex' ? parseFloat(getComputedStyle(plateOf(id).querySelector('.vd-pin')).offsetDistance) / 92 : 0;
   show({ id, part, fly: true, pinAt: Math.min(1, Math.max(0, pin || 0)) });
+}
+
+/* On to the next study. The press gets one frame to show before the heavier work starts. */
+async function moveOn(link) {
+  if (leaving || link.hasAttribute('aria-busy')) return;
+  const from = view;
+  link.setAttribute('aria-busy', 'true');
+  await new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+  if (leaving || view !== from) return; // closed, or gone back, in the meantime
+  const name = link.querySelector('b'), { left, top } = rect(name);
+  name.style.visibility = 'hidden'; // it carries on as the next title
+  history.pushState({ reader: link.dataset.next, depth: (history.state?.depth || 0) + 1 }, '', link.href);
+  show({ id: link.dataset.next, nameFrom: { left, top, size: parseFloat(getComputedStyle(name).fontSize) } });
 }
 
 function close() {

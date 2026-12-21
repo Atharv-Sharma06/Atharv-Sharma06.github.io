@@ -71,7 +71,7 @@ test.describe('a fresh visit', () => {
     await page.goto('/');
     await readable(page);
     await expect(page.locator('.hero .stage-poster')).toBeVisible();
-    expect(await page.locator('.hero .stage-poster').evaluate(img => img.decode().then(() => img.naturalWidth))).toBe(900);
+    expect(await page.locator('.hero .stage-poster').evaluate(img => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(500);
   });
 
   test('never blocks the page when the script fails to load', async ({ page }) => {
@@ -88,6 +88,37 @@ test.describe('a fresh visit', () => {
     await readable(page);
     await expect(page.locator('.hero .stage-poster')).toBeVisible();
   });
+});
+
+test.describe('a machine without a graphics chip', () => {
+  test.use({ fresh: true, graphics: false });
+
+  test('gets the still artwork and no opening', async ({ page }) => {
+    await page.goto('/');
+    await readable(page);
+    for (const theme of ['light', 'dark']) {
+      await expect(page.locator('.hero .stage-poster')).toHaveAttribute('src', new RegExp(`^/assets/stage/hero-${theme}(-small)?\\.webp$`));
+      if (theme === 'light') await page.getByRole('button', { name: 'Dark mode' }).click();
+    }
+    await expect(page.locator('#inspect')).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Replay intro' })).toBeHidden();
+    await expect(page.locator('.contact .stage-poster')).toBeVisible();
+  });
+});
+
+test('a browser that blocks storage still gets the opening, the page and both themes', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const area of ['localStorage', 'sessionStorage']) Object.defineProperty(window, area, { get() { throw new DOMException('blocked', 'SecurityError'); } });
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(html(page)).toHaveAttribute('data-intro', 'play');
+  await readable(page);
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await page.goto('/projects/yare/');
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 });
 
 test('Replay intro plays it again and hands the page back', async ({ page }) => {

@@ -103,7 +103,8 @@ test.describe('a case study over the homepage', () => {
       await expect(page).toHaveURL('/');
       await studyLink(page, 'vex').press('Enter');
       await expect(title(page)).toHaveText('VEX Robotics');
-      await tap('.reader a[data-next]');
+      await page.evaluate(() => { const next = document.querySelector('.reader a[data-next]'); next.click(); next.click(); });
+      await expect(title(page)).toHaveText('QuantifyAI'); // two presses at once move on once
       await page.waitForTimeout(gap);
       await tap('.reader a[data-next]');
       await expect(title(page)).toHaveText('Yare');
@@ -111,6 +112,9 @@ test.describe('a case study over the homepage', () => {
       await page.goBack();
       await expect(title(page)).toHaveText('QuantifyAI');
       await expect(scroller(page)).toHaveCSS('opacity', '1');
+      expect(await scroller(page).evaluate(el => el.scrollTop)).toBe(0);
+      await expect(scroller(page).locator('a[data-next] b')).toHaveCSS('visibility', 'visible');
+      await expect(scroller(page).locator('a[data-next]')).not.toHaveAttribute('aria-busy');
       await tap('.reader-close');
       await page.goForward(); // pressed while it is still closing
       await expect(title(page)).toHaveText('VEX Robotics');

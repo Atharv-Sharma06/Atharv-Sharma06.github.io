@@ -1,7 +1,7 @@
 /* The working demos: the MathScan worksheet and the QuantifyAI slider from
    widgets.js, and the controls under the VEX intake drawing. */
 .vis,.intake{min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:13px;background:var(--button);color:var(--on-ink);font-weight:600;transition:background-color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:13px;background:var(--button);color:var(--on-ink);font-weight:600}
 .btn:hover{background:var(--button-hover)}
 
 /* A thin rail with a copper handle. */
@@ -46,7 +46,7 @@
 .ms-verdict{font-size:clamp(1.125rem,1.7cqw,1.375rem);line-height:1.4;letter-spacing:-.01em}
 .answers{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .answers[hidden]{display:none}
-.answers button{min-height:48px;padding:0 18px;border-radius:13px;background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--ink-2);font-weight:600;transition:box-shadow .2s,color .2s}
+.answers button{min-height:48px;padding:0 18px;border-radius:13px;background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--ink-2);font-weight:600}
 .answers button:hover{color:var(--copper);box-shadow:inset 0 0 0 1.5px var(--copper-line)}
 .ms-proof{display:flex;align-items:center;gap:9px;min-height:1.6em;margin-top:14px;font-weight:550}
 .correction-check{flex:none;color:var(--copper)}
