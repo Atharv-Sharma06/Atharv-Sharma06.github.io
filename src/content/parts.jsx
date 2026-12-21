@@ -1,0 +1,186 @@
+/* Pieces the case studies and research pages are written with.
+   The same components are rendered to static HTML at build time and shown in
+   the homepage's reader, which swaps in animated ones through `Kit`. */
+
+import { createContext, useContext, useEffect, useRef } from 'react';
+
+const Part = ({ as: Tag = 'div', order, ...rest }) => <Tag {...rest} />;
+const Rail = ({ items }) => (
+  <nav className="rail" aria-label="On this page"><ol>{items.map(([id, title]) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}</ol></nav>
+);
+/* level: heading level of the title. mount(box, name): starts a demo, returns its cleanup. */
+export const Kit = createContext({ level: 1, Part, Rail, mount: null });
+
+export function Heading({ up = 0, ...rest }) {
+  const Tag = `h${useContext(Kit).level + up}`;
+  return <Tag {...rest} />;
+}
+
+/* Keeps names with a hyphen in them on one line. */
+const NAMES = /(GPT-4o mini|yare-doctor|TF-IDF)/;
+export const keep = text => typeof text !== 'string' ? text : text.split(NAMES).map((s, i) => i % 2 ? <span key={i} className="nb">{s}</span> : s);
+
+export const Ext = ({ href, children }) => <a className="link ext" href={href} target="_blank" rel="noopener">{keep(children)}</a>;
+
+/* Short titled paragraphs, for decisions and problems. */
+export const Points = ({ items }) => (
+  <div className="points">
+    {items.map(([title, body]) => <div key={title}><Heading up={2} className="point-title">{title}</Heading><p>{keep(body)}</p></div>)}
+  </div>
+);
+
+export const Steps = ({ items }) => (
+  <ol className="steps">{items.map(([title, body]) => <li key={title}><b>{title}</b><p>{keep(body)}</p></li>)}</ol>
+);
+
+/* A working demo from widgets.js. It is mounted in the browser; without
+   JavaScript the paragraph around it still explains what it would show. */
+export function Demo({ name }) {
+  const { mount } = useContext(Kit), box = useRef(null);
+  useEffect(() => mount?.(box.current, name), [mount, name]);
+  return <div className="demo" data-demo={name} ref={box} />;
+}
+
+/* ── MathScan: one photo in, one record out ── */
+export const Record = () => (
+  <figure className="record">
+    <div className="record-photo" role="img" aria-label="A photo of handwritten work: 3x + 5 = 20, then 3x = 15, then x = 3.">
+      <i /><i /><i /><i />
+      <span className="hand">3x + 5 = 20</span><span className="hand">3x = 15</span><span className="hand">x = 3</span>
+    </div>
+    <p className="record-ask">One request to GPT-4o mini</p>
+    <dl className="record-fields">
+      <div><dt>Problem</dt><dd>3x + 5 = 20</dd></div>
+      <div><dt>Student’s answer</dt><dd>x = 3</dd></div>
+      <div className="right"><dt>Correct answer</dt><dd>x = 5</dd></div>
+      <div><dt>Explanation</dt><dd>15 divided by 3 is 5.</dd></div>
+      <div><dt>Steps</dt><dd>Subtract 5 from both sides. Divide both sides by 3.</dd></div>
+      <div><dt>Type</dt><dd>Algebra</dd></div>
+      <div><dt>Confidence</dt><dd>0 to 100, the model’s own estimate</dd></div>
+    </dl>
+    <figcaption>The fields the app asks for. I filled them in by hand for this sample; they aren’t output from the app.</figcaption>
+  </figure>
+);
+
+/* ── VEX: where the pin is pulled in ── */
+const Drum = ({ cx, cy, r, n, turn }) => {
+  const inner = r * .62;
+  const at = (a, d) => `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
+  let strands = '', spokes = '';
+  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; strands += `M${at(a, inner)}L${at(a + Math.PI / n * 1.35, r - 3)}`; }
+  for (let i = 0; i < 6; i++) spokes += `M${cx} ${cy}L${at(i * Math.PI / 3 + .3, inner * .86)}`;
+  return (
+    <g className="nip-drum" style={{ transformOrigin: `${cx}px ${cy}px`, '--turn': turn }}>
+      <circle cx={cx} cy={cy} r={r} className="vd-band" /><path d={strands} className="vd-strands" />
+      <circle cx={cx} cy={cy} r={inner} className="vd-core" /><path d={spokes} className="vd-spokes" />
+      <circle cx={cx} cy={cy} r={r * .15} className="vd-axle" />
+    </g>
+  );
+};
+export const Nip = () => (
+  <figure className="nip">
+    <svg viewBox="60 -26 560 552" role="img" aria-label="Close-up of the two drums. The upper one turns counter-clockwise and the lower one clockwise. At the gap between them both surfaces move the same way, into the robot, and the pin is drawn through.">
+      <defs>
+        <radialGradient id="nip-rubber" cx=".38" cy=".3" r=".8"><stop offset="0" className="vd-r1" /><stop offset="1" className="vd-r2" /></radialGradient>
+        <linearGradient id="nip-copper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2b894" /><stop offset=".4" stopColor="#c06a43" /><stop offset="1" stopColor="#7b3a21" /></linearGradient>
+        <marker id="nip-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" className="vd-copperfill" /></marker>
+      </defs>
+      <g className="nip-pin"><rect x="92" y="262" width="250" height="78" rx="39" fill="url(#nip-copper)" /><path d="M150 262V340M284 262V340" stroke="#5e2a16" strokeWidth="4" opacity=".6" /><path d="M128 279H306" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".45" /></g>
+      <Drum cx={340} cy={140} r={134} n={40} turn="-60deg" />
+      <Drum cx={340} cy={424} r={92} n={30} turn="87deg" />
+      <path d="M470 60A154 154 0 0 0 214 52" className="nip-turn" markerEnd="url(#nip-head)" />
+      <path d="M236 470A112 112 0 0 1 238 376" className="nip-turn" markerEnd="url(#nip-head)" />
+      <path d="M380 301H560" className="nip-in" markerEnd="url(#nip-head)" />
+      <text x="572" y="307" className="nip-text">In</text>
+    </svg>
+    <figcaption>Drawn to explain the motion. It isn’t to scale.</figcaption>
+  </figure>
+);
+
+/* ── QuantifyAI: where a number comes from ── */
+export const Pipeline = () => (
+  <figure className="pipeline">
+    <ol>
+      <li><b>Price history</b><p>Four sources, asked at the same time. Each has four seconds.</p>
+        <ul><li>Yahoo Finance library</li><li>Yahoo Finance, direct</li><li>Stooq</li><li>Twelve Data</li></ul></li>
+      <li><b>Measurements</b><p>Volatility, Sharpe ratio, largest drop, RSI and moving averages, calculated in code.</p></li>
+      <li><b>Score</b><p>Rules add to or take from 50. The result stays between 5 and 95.</p></li>
+      <li><b>Explanation</b><p>{keep('GPT-4o mini puts the numbers into plain English. Without it, the rules write a shorter version.')}</p></li>
+    </ol>
+  </figure>
+);
+
+const RULES = [['Total return', 15, 15], ['Sharpe ratio', 15, 15], ['Volatility', 10, 10], ['Trend', 10, 10], ['RSI', 5, 0]];
+export const ScoreRules = () => (
+  <figure className="rules">
+    <table>
+      <caption>Points each rule can take from or add to a starting score of 50</caption>
+      <thead><tr><th scope="col">Rule</th><th scope="col">Takes up to</th><th scope="col">Adds up to</th></tr></thead>
+      <tbody>
+        {RULES.map(([name, take, give]) => (
+          <tr key={name}><th scope="row">{name}</th>
+            <td className="take"><span style={{ '--n': take }}>−{take}</span></td>
+            <td className="give"><span style={{ '--n': give }}>{give ? `+${give}` : 0}</span></td></tr>
+        ))}
+      </tbody>
+    </table>
+    <figcaption>For example, yearly volatility under 15% adds 10 points and over 50% takes 10 away.</figcaption>
+  </figure>
+);
+
+/* ── Yare: following a process up to the agent that started it ── */
+export const Ancestry = () => (
+  <figure className="ancestry">
+    <div className="kin">
+      <ul>
+        <li><b>claude #1</b>
+          <ul><li>zsh
+            <ul><li>npm run build
+              <ul><li>node, compiling</li></ul></li>
+              <li>node, a helper server</li></ul></li></ul></li>
+      </ul>
+      <p>All five count toward <b>claude #1</b>.</p>
+    </div>
+    <div className="kin loose">
+      <ul><li>node, a dev server</li></ul>
+      <p>Its parent is gone, so it’s listed as <b>detached</b>.</p>
+    </div>
+    <figcaption>The rule, with made-up processes.</figcaption>
+  </figure>
+);
+
+/* ── Earnings calls: what is compared with what ── */
+const Q = [0, 1, 2, 3, 4, 5, 6, 7], qx = i => 44 + i * 78;
+export const YearOnYear = () => (
+  <figure className="years">
+    <svg viewBox="0 0 634 250" role="img" aria-label="Eight quarterly calls across two years. An arc joins each call in the second year to the same quarter a year earlier.">
+      {[0, 1, 2, 3].map(i => <path key={i} className={i ? 'arc' : 'arc on'} d={`M${qx(i)} 138C${qx(i) + 40} ${i ? 34 : 8} ${qx(i + 4) - 40} ${i ? 34 : 8} ${qx(i + 4)} 138`} />)}
+      {Q.map(i => <circle key={i} cx={qx(i)} cy="150" r="11" className={i % 4 ? 'call' : 'call on'} />)}
+      {Q.map(i => <text key={i} x={qx(i)} y="194" textAnchor="middle">Q{i % 4 + 1}</text>)}
+      <text x={(qx(0) + qx(3)) / 2} y="238" textAnchor="middle" className="year">One year</text>
+      <text x={(qx(4) + qx(7)) / 2} y="238" textAnchor="middle" className="year">The next</text>
+    </svg>
+    <figcaption>Each call is measured against the same company’s call one year earlier.</figcaption>
+  </figure>
+);
+
+/* ── CascadeBench: how often the fault could be found without reading the note ── */
+const FOUND = [['First version', 91], ['Redesign, easier tier', 36.1], ['Redesign, harder tier', 35]];
+export const Shortcut = () => (
+  <figure className="shortcut">
+    <table role="table">
+      <caption>Tasks where a detector that sees only the data finds the faulty readings</caption>
+      <thead className="sr"><tr><th scope="col">Version</th><th scope="col">Share of tasks</th></tr></thead>
+      <tbody>{FOUND.map(([name, n]) => <tr key={name} role="row"><th scope="row" role="rowheader">{name}</th><td role="cell" style={{ '--n': n }}><i /><b>{n}%</b></td></tr>)}</tbody>
+    </table>
+    <p className="gate">The dashed line marks the benchmark’s own limit, 50%.</p>
+    <figcaption>In the redesign the fault sits in one of three windows, so guessing alone finds about 33%. This measures the benchmark. It says nothing about any AI model.</figcaption>
+  </figure>
+);
+
+export const Terms = ({ title, items }) => (
+  <div className="terms">
+    <Heading up={2} className="point-title">{title}</Heading>
+    <dl>{items.map(([name, body, sample]) => <div key={name}><dt>{name}</dt><dd>{body}{sample && <q>{sample}</q>}</dd></div>)}</dl>
+  </div>
+);
