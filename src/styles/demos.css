@@ -1,0 +1,123 @@
+/* The working demos: the MathScan worksheet and the QuantifyAI slider from
+   widgets.js, and the controls under the VEX intake drawing. */
+.vis,.intake{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:13px;background:var(--button);color:var(--on-ink);font-weight:600}
+.btn:hover{background:var(--button-hover)}
+
+/* A thin rail with a copper handle. */
+.article input[type=range]{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:44px;margin:0;background:none;cursor:pointer;--rail:var(--ink-2)}
+.article input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--rail)}
+.article input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--rail)}
+.article input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12.5px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#f6c9ac,#c06a43 46%,#7b3a21);box-shadow:0 0 0 1px #5e2a16,0 4px 10px -3px rgb(20 10 5/.55)}
+.article input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,#f6c9ac,#c06a43 46%,#7b3a21);box-shadow:0 0 0 1px #5e2a16,0 4px 10px -3px rgb(20 10 5/.55)}
+.article input[type=range]:focus-visible{outline-offset:0;border-radius:10px}
+
+/* ── worksheet ── */
+/* Room for each demo before its script arrives, so nothing below it moves. */
+.js .demo{min-height:clamp(376px,31cqw,452px)}
+.js .demo[data-demo=market]{min-height:clamp(406px,36cqw,610px)}
+.js .demo-off{display:none}
+.vis.ms{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:start}
+.ms-photo{--edge-x:clamp(18px,3.4cqw,48px);--margin:clamp(24px,4.6cqw,56px);position:relative;overflow:hidden;padding:clamp(22px,3cqw,40px) var(--edge-x) clamp(26px,3.4cqw,46px);border-radius:22px;color:#142022;background:
+  linear-gradient(#e2a597,#e2a597) calc(var(--edge-x) + var(--margin) - 12px) 0/1.5px 100% no-repeat,
+  linear-gradient(90deg,#dbe5e4 1px,transparent 0) 13px 0/26px 26px,
+  linear-gradient(#dbe5e4 1px,transparent 0) 0 13px/26px 26px,#f8f8f2;box-shadow:var(--shadow)}
+:root[data-theme=dark] .ms-photo,:root[data-theme=dark] .record-photo{filter:brightness(.88)}
+.ms-photo>:not(.ms-corners,.ms-sweep){padding-left:var(--margin)}
+.ms-corners i,.record-photo i{position:absolute;width:30px;height:30px;border:solid #964728;border-width:3px 0 0 3px;border-radius:9px 0 0}
+.ms-corners i{left:14px;top:14px}
+.ms-corners i:nth-child(2){left:auto;right:14px;transform:rotate(90deg)}
+.ms-corners i:nth-child(3){top:auto;bottom:14px;transform:rotate(-90deg)}
+.ms-corners i:nth-child(4){left:auto;top:auto;right:14px;bottom:14px;transform:rotate(180deg)}
+.ms-sweep{position:absolute;inset:0 0 auto;height:42%;opacity:0;background:linear-gradient(rgb(255 255 255/0),rgb(160 205 208/.5) 86%,#fff 98%,#7fa1a4);transform:translateY(-100%)}
+.scanning .ms-sweep{opacity:1;animation:sweep .46s cubic-bezier(.45,0,.4,1) forwards}
+.scanning .ms-note{animation:mark .16s calc(var(--n,0)*60ms + 170ms) backwards}
+.ms-work li:nth-child(2){--n:1}.ms-work li:nth-child(3){--n:2}
+@keyframes mark{from{opacity:0;transform:translateX(-8px)}}
+@keyframes sweep{to{transform:translateY(240%)}}
+.ms-tag{font-size:.9375rem;color:#46595c}
+.ms-q{margin-top:2px;font-size:1.125rem}
+.ms-work{display:grid;gap:clamp(2px,.8cqw,10px);margin-top:12px}
+.ms-work li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 18px;min-height:56px}
+.ms-work .hand{position:relative;font:400 clamp(2.75rem,5cqw,3.75rem)/1 var(--hand);letter-spacing:.02em;color:#1c3346;white-space:nowrap}
+.ms-work .arrow{font:400 .5em/1 var(--text);color:#46595c;vertical-align:.18em}
+.ms-underline{position:absolute;left:.9em;right:-.1em;bottom:-.12em;width:calc(100% - .8em);height:.24em;overflow:visible;opacity:0}
+.ms-underline path{fill:none;stroke:#b8623f;stroke-width:4;stroke-linecap:round}
+.checked .ms-underline{opacity:1}
+.ms-note{font-size:1rem;font-weight:550;color:#142022}
+.ms-note .ok{color:#00667d}.ms-note .bad{color:#964728}
+.ms-result{scroll-margin-block:24px}
+.ms-panel{display:grid;gap:18px;justify-items:start;padding-top:clamp(0px,3cqw,40px)}
+.ms-verdict{font-size:clamp(1.125rem,1.7cqw,1.375rem);line-height:1.4;letter-spacing:-.01em}
+.answers{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.answers[hidden]{display:none}
+.answers button{min-height:48px;padding:0 18px;border-radius:13px;background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--ink-2);font-weight:600}
+.answers button:hover{color:var(--copper);box-shadow:inset 0 0 0 1.5px var(--copper-line)}
+.ms-proof{display:flex;align-items:center;gap:9px;min-height:1.6em;margin-top:14px;font-weight:550}
+.correction-check{flex:none;color:var(--copper)}
+.correction-check path{stroke-dasharray:1;animation:tick .5s .1s var(--out) backwards}
+@keyframes tick{from{stroke-dashoffset:1}}
+.ms .vis-caption{grid-column:1/-1}
+
+/* ── slider ── */
+.vis.market{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:center}
+.terminal{--copper:#f0b599;padding:clamp(18px,2.6cqw,34px);border-radius:24px;color:#e6edeb;background:linear-gradient(165deg,#24373a,#152225 45%,#101a1c);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255/.16)}
+.market-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:.9375rem;color:#a9baba}
+.market-head strong{min-width:6em;text-align:right;color:#e6edeb}
+.quote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:10px 0 14px}
+.quote output{min-width:3.7em;font-size:clamp(2.25rem,4.4cqw,3.5rem);font-weight:600;font-stretch:110%;letter-spacing:-.045em;line-height:1}
+.quote span{flex:0 1 8.2em;color:#f0b599}
+/* The first and the last day stand over the middle of the slider's handle, which is 28 pixels wide, at either end. */
+.terminal svg{width:calc((100% - 28px)*500/484);max-width:none;height:auto;margin-left:calc(14px - (100% - 28px)*8/484);overflow:visible}
+.terminal .area{fill:#7fb0b2;fill-opacity:.16}
+.terminal .trend{stroke:#a9cfd0;stroke-linejoin:round}
+.terminal .cursor{stroke:#a9baba}
+.terminal circle{fill:#f6c9ac;stroke:#101a1c}
+.article .terminal input[type=range]{--rail:#8fa3a4}
+.insight{font-size:clamp(1.1875rem,1.9cqw,1.5rem);line-height:1.42;letter-spacing:-.014em}
+/* A hidden reading that is wider than any real one holds the room, so nothing moves away from under the finger while the slider is dragged. */
+.quote span,.insight{display:flow-root}
+.quote span::before,.insight::before{content:"+44% since day 1";visibility:hidden;float:left;width:100%;margin-right:-100%}
+.insight::before{content:"You’re up 44% overall, but 4.4% below the $444 peak. That drop is called drawdown."}
+.market .vis-caption{grid-column:1/-1}
+
+/* ── intake ── */
+.intake-run{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,2.4cqw,36px);margin-top:clamp(12px,1.6cqw,24px)}
+.intake-run .button{min-width:9.5rem;justify-content:center}
+.intake-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4cqw,36px);margin-top:18px;font-size:.9375rem;line-height:1.5}
+.intake-stages li{padding-top:12px;color:var(--ink-2);box-shadow:0 -2px 0 var(--line);transition:box-shadow .25s}
+.intake-stages b{display:block;color:var(--ink);font-weight:600;font-size:1.0625rem}
+.intake-stages .now{box-shadow:0 -2px 0 var(--copper-line)}
+.intake-stages .now b{color:var(--copper)}
+html:not(.js) .intake-run{display:none}
+.intake .landing>:first-child .vex-key{display:none}
+
+@container (max-width:47.5rem){
+  .js .demo,.js .demo[data-demo=market]{min-height:452px}
+  .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr)}
+  .ms-panel{padding-top:0}
+  /* The marks on the lines reach the edge here, so the corners make room for them. */
+  .ms-corners i{width:18px;height:18px;margin:-6px}
+  .intake-run{grid-template-columns:minmax(0,1fr);gap:4px}
+  .intake-run .button{width:100%}
+  .intake-stages{grid-template-columns:minmax(0,1fr);gap:0;counter-reset:s}
+  .intake-stages li{display:grid;grid-template-columns:2.1rem minmax(0,1fr);padding:9px 0;box-shadow:none;counter-increment:s}
+  .intake-stages li::before{content:counter(s);grid-row:1/3;justify-self:start;min-width:1.5rem;height:1.5rem;line-height:1.5rem;border-radius:50%;font-weight:600}
+  .intake-stages b{font-size:1rem}
+  .intake-stages .now{box-shadow:none}
+  .intake-stages .now::before{background:var(--copper);color:var(--bg);text-align:center}
+}
+/* A phone on its side: the controls stand beside the robot, so it can be watched while it runs. */
+@media (max-height:500px) and (min-width:501px) and (max-width:1179px){
+  .intake{display:grid;grid-template-columns:minmax(0,1fr) 10.5rem;gap:0 20px;align-items:center}
+  .intake .intake-run{grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+  .intake .intake-run .button{width:100%}
+  .intake .intake-stages{grid-column:1/-1}
+  .intake .vd-text{font-size:26px}
+  /* Too small for words: its parts are numbered, like the list below it. */
+  @container (max-width:760px){.intake .vd-text{display:none}.intake .vd-num{display:block}}
+  .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+  /* The handwriting can't wrap, so with large text the sheet takes the full width. */
+  .vis.ms{grid-template-columns:repeat(auto-fit,minmax(max(50% - 10px,min(100%,14rem)),1fr))}
+  .vis.market .insight{font-size:1.0625rem}
+}

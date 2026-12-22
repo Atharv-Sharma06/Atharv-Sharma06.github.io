@@ -49,7 +49,7 @@ export const files = [
       ],
       caption: 'Revised after peer review to narrow the claim, add a sentiment benchmark and expand to 30 verified references.',
     },
-    links: [{ label: 'Read the preprint', href: 'https://doi.org/10.5281/zenodo.21875292' }],
+    links: [{ label: 'Read the preprint', href: 'https://doi.org/10.5281/zenodo.21875291' }],
   },
   {
     id: 'injection-sok',

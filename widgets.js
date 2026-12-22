@@ -39,11 +39,14 @@ export function mathscanDemo() {
   let timer = 0;
   root.stop=()=>clearTimeout(timer);
 
-  const showFeedback = () => {
-    root.classList.add('checked');
+  // The marks are written first and shown one by one as the scan line passes them (see demos.css).
+  const mark = () => {
     notes[0].innerHTML = '<span class="ok">✓</span> copied';
     notes[1].innerHTML = '<span class="ok">✓</span> −5 both sides';
     notes[2].innerHTML = '<span class="bad">✗</span> check';
+  };
+  const showFeedback = () => {
+    root.classList.add('checked');
     result.innerHTML = `
       <p class="ms-verdict"><b>Can you fix step 3?</b> Divide both sides by 3.</p>
       <div class="answers"><button> x = 4 </button><button> x = 5 </button><button> x = 6 </button></div>
@@ -61,7 +64,8 @@ export function mathscanDemo() {
           const proof=result.querySelector('.ms-proof');
           proof.insertAdjacentHTML('afterbegin','<svg class="correction-check" viewBox="0 0 24 24" width="23" height="23" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".13"/><path d="m6.7 12.3 3.4 3.5 7.2-7.6" pathLength="1" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
           notes[2].textContent='✓ corrected';
-          root.querySelector('.ms-final .hand').textContent='→ x = 5';
+          final.innerHTML=original.replace('x = 3','x = 5'); // the arrow keeps its size
+          final.querySelector('.ms-underline').remove();
           result.querySelector('.ms-verdict').textContent='All three steps check out.';
           result.querySelector('.answers').hidden=true;
           btn.focus({preventScroll:true});
@@ -69,6 +73,7 @@ export function mathscanDemo() {
       };
     });
     btn.textContent = 'Reset the sample';
+    result.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'instant' : 'smooth' });
   };
 
   btn.addEventListener('click', () => {
@@ -81,10 +86,11 @@ export function mathscanDemo() {
       btn.textContent = 'Check the work';
       return;
     }
+    mark();
     if (reduced()) { showFeedback(); return; }
-    // a quick scan sweep over the page, then the marks appear
+    // a quick scan sweep over the page
     root.classList.add('scanning');
-    timer = setTimeout(() => { root.classList.remove('scanning'); showFeedback(); }, 520);
+    timer = setTimeout(() => { root.classList.remove('scanning'); showFeedback(); }, 460);
   });
   return root;
 }
@@ -243,7 +249,7 @@ export function marketDemo(){
   const root=el('figure',{class:'vis market'});
   root.innerHTML=`
     <div class="terminal">
-      <div class="market-head">Sample portfolio <span>20 trading days</span></div>
+      <div class="market-head">Sample portfolio <strong></strong></div>
       <div class="quote"><output></output><span></span></div>
       <svg viewBox="0 0 500 170" role="img" aria-label="Sample portfolio value over twenty days">
         <defs><linearGradient id="wash" x2="0" y2="1">
@@ -256,7 +262,7 @@ export function marketDemo(){
         <circle r="6" fill="white" stroke="#8152ee" stroke-width="3"/>
       </svg>
       <input type="range" min="1" max="20" value="13" aria-label="Trading day">
-      <div class="market-head"><span>Day 1</span><strong></strong><span>Day 20</span></div>
+      <div class="market-head"><span>Day 1</span><span>Day 20</span></div>
     </div>
     <p class="insight" aria-live="polite"></p>
     <figcaption class="vis-caption">Illustrative data. Move the slider to compare your return with the drop from the highest value so far.</figcaption>`;
@@ -275,8 +281,8 @@ export function marketDemo(){
     find('circle').setAttribute('cx',x);
     find('circle').setAttribute('cy',y);
     find('.cursor').setAttribute('d','M'+x+' 0 V170');
-    find('strong').textContent='Day '+day;
     find('output').textContent='$'+price+'.00';
+    find('strong').textContent='Day '+day+' of 20';
     find('.quote span').textContent='+'+(price-100)+'% since day 1';
     find('.insight').textContent=price===peak
       ? day===1?'You started with $100.':'New high. The portfolio has no drawdown today.'

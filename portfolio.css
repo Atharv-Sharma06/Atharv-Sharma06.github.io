@@ -85,6 +85,7 @@ h1 strong>span{display:block;transform-origin:left bottom}
 @media(prefers-reduced-motion:no-preference){
 .trend{stroke-dasharray:1;animation:trace .95s ease both}
 .area{animation:fade .6s .45s both}
+.scanning .ms-note{opacity:0}
 .checked .ms-note,.checked .answers{animation:enter .36s both}
 .checked li:nth-child(2) .ms-note{animation-delay:.1s}
 .checked li:nth-child(3) .ms-note{animation-delay:.2s}
