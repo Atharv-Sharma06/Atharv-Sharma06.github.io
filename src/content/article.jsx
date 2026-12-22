@@ -24,6 +24,7 @@ function Intake({ html }) {
       <div className="intake-run">
         <button type="button" className="button">Play intake</button>
         <input type="range" min="0" max="100" defaultValue="0" aria-label="Pin position" />
+        <p className="sr" role="status" />
       </div>
       <ol className="intake-stages">{STAGES.map(([name, text]) => <li key={name}><b>{name}</b> {text}</li>)}</ol>
     </div>
@@ -64,10 +65,16 @@ export function Article({ id, plate }) {
           ))}
         </div>
       </div>
-      <Part as="nav" className="onward" aria-label="Next">
-        <a href={pathOf(nextOf(id))} data-next={nextOf(id)}>
-          <span>Next</span> <b>{next.name}</b>
-        </a>
+      <Part className="onward">
+        <div className="ribbon" aria-hidden="true">
+          {['light', 'dark'].map(theme => <img key={theme} className={`for-${theme}`} src={`/assets/stage/ribbon-${theme}.webp`} width="2000" height="388" alt="" loading="lazy" decoding="async" />)}
+        </div>
+        <div className="onward-in">
+          <nav aria-label="Next">
+            <a href={pathOf(nextOf(id))} data-next={nextOf(id)}><span>Next</span> <b>{next.name}</b></a>
+          </nav>
+          <p className="write"><a className="button" href="/#contact">Get in touch</a><a className="link" href={`/#${s.kind}`}>All {s.kind}</a></p>
+        </div>
       </Part>
     </article>
   );

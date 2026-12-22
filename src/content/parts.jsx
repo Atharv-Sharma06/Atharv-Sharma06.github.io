@@ -20,7 +20,7 @@ export function Heading({ up = 0, ...rest }) {
 const NAMES = /(GPT-4o mini|yare-doctor|TF-IDF)/;
 export const keep = text => typeof text !== 'string' ? text : text.split(NAMES).map((s, i) => i % 2 ? <span key={i} className="nb">{s}</span> : s);
 
-export const Ext = ({ href, children }) => <a className="link ext" href={href} target="_blank" rel="noopener">{keep(children)}</a>;
+export const Ext = ({ href, children }) => <a className="link ext" href={href} target="_blank" rel="noopener"><span>{keep(children)}</span><span className="sr"> (new tab)</span></a>;
 
 /* Short titled paragraphs, for decisions and problems. */
 export const Points = ({ items }) => (
@@ -33,12 +33,11 @@ export const Steps = ({ items }) => (
   <ol className="steps">{items.map(([title, body]) => <li key={title}><b>{title}</b><p>{keep(body)}</p></li>)}</ol>
 );
 
-/* A working demo from widgets.js. It is mounted in the browser; without
-   JavaScript the paragraph around it still explains what it would show. */
+/* A working demo from widgets.js, mounted in the browser. */
 export function Demo({ name }) {
   const { mount } = useContext(Kit), box = useRef(null);
   useEffect(() => mount?.(box.current, name), [mount, name]);
-  return <div className="demo" data-demo={name} ref={box} />;
+  return <div className="demo" data-demo={name} ref={box} dangerouslySetInnerHTML={{ __html: '<p class="demo-off">This part needs JavaScript to run.</p>' }} />;
 }
 
 /* ── MathScan: one photo in, one record out ── */
@@ -53,27 +52,25 @@ export const Record = () => (
       <div><dt>Problem</dt><dd>3x + 5 = 20</dd></div>
       <div><dt>Student’s answer</dt><dd>x = 3</dd></div>
       <div className="right"><dt>Correct answer</dt><dd>x = 5</dd></div>
+      <div><dt>Verdict</dt><dd>Wrong</dd></div>
       <div><dt>Explanation</dt><dd>15 divided by 3 is 5.</dd></div>
       <div><dt>Steps</dt><dd>Subtract 5 from both sides. Divide both sides by 3.</dd></div>
       <div><dt>Type</dt><dd>Algebra</dd></div>
       <div><dt>Confidence</dt><dd>0 to 100, the model’s own estimate</dd></div>
     </dl>
-    <figcaption>The fields the app asks for. I filled them in by hand for this sample; they aren’t output from the app.</figcaption>
+    <figcaption>The fields the app asks for, with values written for this page. They aren’t output from the app.</figcaption>
   </figure>
 );
 
 /* ── VEX: where the pin is pulled in ── */
 const Drum = ({ cx, cy, r, n, turn }) => {
-  const inner = r * .62;
   const at = (a, d) => `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
-  let strands = '', spokes = '';
-  for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; strands += `M${at(a, inner)}L${at(a + Math.PI / n * 1.35, r - 3)}`; }
-  for (let i = 0; i < 6; i++) spokes += `M${cx} ${cy}L${at(i * Math.PI / 3 + .3, inner * .86)}`;
+  const ring = (count, from, to, shift = 0) => Array.from({ length: count }, (_, i) => i / count * 2 * Math.PI + shift).map(a => `M${at(a, from)}L${at(a, to)}`).join('');
   return (
     <g className="nip-drum" style={{ transformOrigin: `${cx}px ${cy}px`, '--turn': turn }}>
-      <circle cx={cx} cy={cy} r={r} className="vd-band" /><path d={strands} className="vd-strands" />
-      <circle cx={cx} cy={cy} r={inner} className="vd-core" /><path d={spokes} className="vd-spokes" />
-      <circle cx={cx} cy={cy} r={r * .15} className="vd-axle" />
+      <path d={ring(n, r * .72, r - 7)} className="vd-fingers" />
+      <circle cx={cx} cy={cy} r={r * .8} className="vd-disc" /><path d={ring(6, r * .5, r * .5, .3)} className="vd-disc-holes" strokeWidth={r * .17} />
+      <circle cx={cx} cy={cy} r={r * .24} className="vd-hub" /><rect x={cx - r * .12} y={cy - r * .12} width={r * .24} height={r * .24} rx="3" className="vd-axle" />
     </g>
   );
 };
@@ -81,13 +78,12 @@ export const Nip = () => (
   <figure className="nip">
     <svg viewBox="60 -26 560 552" role="img" aria-label="Close-up of the two drums. The upper one turns counter-clockwise and the lower one clockwise. At the gap between them both surfaces move the same way, into the robot, and the pin is drawn through.">
       <defs>
-        <radialGradient id="nip-rubber" cx=".38" cy=".3" r=".8"><stop offset="0" className="vd-r1" /><stop offset="1" className="vd-r2" /></radialGradient>
         <linearGradient id="nip-copper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f2b894" /><stop offset=".4" stopColor="#c06a43" /><stop offset="1" stopColor="#7b3a21" /></linearGradient>
         <marker id="nip-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" className="vd-copperfill" /></marker>
       </defs>
       <g className="nip-pin"><rect x="92" y="262" width="250" height="78" rx="39" fill="url(#nip-copper)" /><path d="M150 262V340M284 262V340" stroke="#5e2a16" strokeWidth="4" opacity=".6" /><path d="M128 279H306" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".45" /></g>
-      <Drum cx={340} cy={140} r={134} n={40} turn="-60deg" />
-      <Drum cx={340} cy={424} r={92} n={30} turn="87deg" />
+      <Drum cx={340} cy={140} r={134} n={16} turn="-60deg" />
+      <Drum cx={340} cy={424} r={92} n={12} turn="87deg" />
       <path d="M470 60A154 154 0 0 0 214 52" className="nip-turn" markerEnd="url(#nip-head)" />
       <path d="M236 470A112 112 0 0 1 238 376" className="nip-turn" markerEnd="url(#nip-head)" />
       <path d="M380 301H560" className="nip-in" markerEnd="url(#nip-head)" />
@@ -134,12 +130,13 @@ export const Ancestry = () => (
     <div className="kin">
       <ul>
         <li><b>claude #1</b>
-          <ul><li>zsh
-            <ul><li>npm run build
+          <ul>
+            <li>npm run build
               <ul><li>node, compiling</li></ul></li>
-              <li>node, a helper server</li></ul></li></ul></li>
+            <li>node, a helper server</li>
+          </ul></li>
       </ul>
-      <p>All five count toward <b>claude #1</b>.</p>
+      <p>All four count toward <b>claude #1</b>.</p>
     </div>
     <div className="kin loose">
       <ul><li>node, a dev server</li></ul>
@@ -165,7 +162,7 @@ export const YearOnYear = () => (
 );
 
 /* ── CascadeBench: how often the fault could be found without reading the note ── */
-const FOUND = [['First version', 91], ['Redesign, easier tier', 36.1], ['Redesign, harder tier', 35]];
+const FOUND = [['Before the redesign', '91'], ['After it, easier level', '36.1'], ['After it, harder level', '35.0']];
 export const Shortcut = () => (
   <figure className="shortcut">
     <table role="table">
@@ -174,7 +171,7 @@ export const Shortcut = () => (
       <tbody>{FOUND.map(([name, n]) => <tr key={name} role="row"><th scope="row" role="rowheader">{name}</th><td role="cell" style={{ '--n': n }}><i /><b>{n}%</b></td></tr>)}</tbody>
     </table>
     <p className="gate">The dashed line marks the benchmark’s own limit, 50%.</p>
-    <figcaption>In the redesign the fault sits in one of three windows, so guessing alone finds about 33%. This measures the benchmark. It says nothing about any AI model.</figcaption>
+    <figcaption>600 tasks before the redesign and 1,800 at each level after it. The fault now sits in one of three windows, so guessing alone finds about 33%. This measures the benchmark. It says nothing about any AI model.</figcaption>
   </figure>
 );
 

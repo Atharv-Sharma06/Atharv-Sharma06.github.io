@@ -25,19 +25,34 @@
   try{choice=localStorage.getItem('portfolio-theme');last=+localStorage.getItem('portfolio-intro')||0;seen=sessionStorage.getItem('portfolio-intro')}catch(e){}
   r.dataset.theme=choice||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
   r.classList.add('js');
+  /* Forward, after a reload, can lead to a study with no reader here yet to open it. The server has that page too. */
+  var here=location.pathname;
+  addEventListener('popstate',function(){if(!r.reader&&location.pathname!==here)location.reload()});
+  /* If the main script never arrives, the page falls back to what works without it. */
+  addEventListener('error',function(e){if(e.target.type==='module'){r.classList.remove('js');delete r.dataset.intro}},true);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var nav=(performance.getEntriesByType('navigation')[0]||{}).type,inside=document.referrer.indexOf(location.origin+'/')===0;
   var asked=/[?&]intro=play/.test(location.search);
   if(asked||(!location.hash&&nav==='navigate'&&!inside&&!seen&&!document.hidden&&Date.now()-last>18e5)){
     r.dataset.intro='wait';
     setTimeout(function(){if(r.dataset.intro==='wait')delete r.dataset.intro},2500);
+    /* Skipping works from the first moment, before the rest of the script has arrived. */
+    var skips=['click','keydown','wheel','touchmove'];
+    var end=function(e){
+      if(e.key==='Tab'||e.key==='Shift')return;
+      skips.forEach(function(t){removeEventListener(t,end,true)});
+      if(r.dataset.intro!=='wait')return;
+      delete r.dataset.intro;
+      try{sessionStorage.setItem('portfolio-intro','1');localStorage.setItem('portfolio-intro',Date.now())}catch(e){}
+    };
+    skips.forEach(function(t){addEventListener(t,end,{capture:true,passive:true})});
   }
 })();
 </script>
 <link rel="preload" href="/assets/fonts/as-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=eec66d73">
-<link rel="modulepreload" href="/assets/site.js?v=6ac6bb17">
-<script type="module" src="/assets/site.js?v=6ac6bb17"></script>
+<link rel="stylesheet" href="/assets/site.css?v=4fd44f92">
+<link rel="modulepreload" href="/assets/site.js?v=9de90bd5">
+<script type="module" src="/assets/site.js?v=9de90bd5"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfilePage","url":"https://atharv-sharma06.github.io/","mainEntity":{"@type":"Person","name":"Atharv Sharma","url":"https://atharv-sharma06.github.io/","description":"Student researcher and software engineer","sameAs":["https://github.com/Atharv-Sharma06","https://www.linkedin.com/in/atharv-sharma-150232408"]}}
 </script>
@@ -80,7 +95,9 @@
       <li><a href="#projects">Projects</a>
         <ul><li><a href="#case-mathscan">MathScan AI</a></li><li><a href="#case-vex">VEX Robotics</a></li><li><a href="#case-quantifyai">QuantifyAI</a></li><li><a href="#case-yare">Yare</a></li></ul>
       </li>
-      <li><a href="#research">Research</a></li>
+      <li><a href="#research">Research</a>
+        <ul><li><a href="#study-earnings">Earnings calls</a></li><li><a href="#study-injection">Prompt injection</a></li><li><a href="#cascadebench">CascadeBench</a></li></ul>
+      </li>
       <li><a href="#contributions">Open source</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -102,7 +119,6 @@
     <h1 id="name"><span>Atharv</span> <span>Sharma<i aria-hidden="true">.</i></span></h1>
   </div>
   <div class="stage-slot" data-stage="hero">
-    <noscript><img class="stage-poster" src="/assets/stage/hero-light.webp" alt="" width="900" height="900"></noscript>
     <ol class="layer-key" id="layer-key" hidden>
       <li>Engraved face</li><li>Glass insert</li><li>Copper plate</li><li>Dark base</li>
     </ol>
@@ -110,13 +126,13 @@
   </div>
   <div class="hero-body">
     <p class="lead">I build software that reads handwritten math, study how AI agents revise their work, and design competition robots.</p>
-    <p class="actions"><a class="button" href="#projects">See projects</a><a class="link" href="#research">Research</a><a class="link ext" href="/resume.pdf">Résumé</a></p>
+    <p class="actions"><a class="button" href="#projects">See projects</a><a class="link" href="#research">Research</a><a class="link" href="/resume.pdf">Résumé</a></p>
   </div>
   <ul class="proof" aria-label="Evidence">
-    <li><a href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener"><b>2nd place, science fair</b><span>MathScan AI, released on the App Store</span></a></li>
-    <li><a href="https://github.com/generalaction/emdash/pulls?q=is%3Apr+is%3Amerged+author%3AAtharv-Sharma06" target="_blank" rel="noopener"><b>27 merged pull requests</b><span>Emdash, an open-source developer tool</span></a></li>
+    <li><a href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener"><b>MathScan AI on the App Store</b><span>2nd place at a science fair</span><span class="sr"> (new tab)</span></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pulls?q=is%3Apr+is%3Amerged+author%3AAtharv-Sharma06" target="_blank" rel="noopener"><b>27 merged pull requests</b><span>Emdash, an open-source developer tool</span><span class="sr"> (new tab)</span></a></li>
     <li><a href="/projects/quantifyai/" data-open="quantifyai"><b>1st place, Education</b><span>QuantifyAI, Minorities in STEM hackathon</span></a></li>
-    <li><a href="https://doi.org/10.5281/zenodo.21875292" target="_blank" rel="noopener"><b>Sole-author preprint</b><span>358 firm-quarters of earnings calls</span></a></li>
+    <li><a href="https://doi.org/10.5281/zenodo.21875292" target="_blank" rel="noopener"><b>Sole-author preprint</b><span>358 firm-quarters of earnings calls</span><span class="sr"> (new tab)</span></a></li>
   </ul>
 </section>
 
@@ -127,12 +143,13 @@
   </header>
 
   <article class="work work-mathscan" id="case-mathscan" aria-labelledby="t-mathscan">
+    <div class="frame">
     <!-- plate:mathscan -->
     <div class="plate plate-mathscan" data-plate="mathscan">
       <svg viewBox="0 0 840 640" role="img" aria-label="Handwritten algebra on graph paper. A glass slab sits over the last line, x = 3, and the corrected answer, x = 5, is set beside it.">
         <defs>
           <pattern id="ms-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#a9c3c6" stroke-width="1" opacity=".55"/></pattern>
-          <linearGradient id="ms-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".42" stop-color="#d9ecec" stop-opacity=".16"/><stop offset=".7" stop-color="#bcd8d9" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+          <linearGradient id="ms-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".3" stop-color="#d9ecec" stop-opacity=".1"/><stop offset=".7" stop-color="#bcd8d9" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
           <linearGradient id="ms-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7fa1a4"/><stop offset=".6" stop-color="#f4fbfa"/><stop offset="1" stop-color="#5d8286"/></linearGradient>
           <linearGradient id="ms-copper" gradientUnits="userSpaceOnUse" x1="126" y1="0" x2="586" y2="0"><stop offset="0" stop-color="#7d3a20"/><stop offset=".28" stop-color="#e9a079"/><stop offset=".55" stop-color="#b45c38"/><stop offset=".8" stop-color="#f3bd9c"/><stop offset="1" stop-color="#8a4326"/></linearGradient>
           <radialGradient id="ms-cast"><stop offset="0" stop-color="#0e2225" stop-opacity=".34"/><stop offset="1" stop-color="#0e2225" stop-opacity="0"/></radialGradient>
@@ -156,7 +173,7 @@
                 <rect x="96" y="-86" width="520" height="172" fill="#f8f8f2"/>
                 <rect x="96" y="-86" width="520" height="172" fill="#dfecea" opacity=".55"/>
                 <g class="ms-under"><g transform="translate(168 0) scale(1.2) translate(-168 -462)"><use href="#ms-hand"/></g></g>
-                <path d="M96-86H616V-52C440-30 250-34 96 14Z" fill="#fff" opacity=".38"/>
+                <path d="M96-86H616V-66C440-58 250-58 96-46Z" fill="#fff" opacity=".5"/>
               </g>
               <rect x="96" y="-86" width="520" height="172" rx="30" fill="url(#ms-glass)"/>
               <rect x="97.5" y="-84.5" width="517" height="169" rx="28.5" fill="none" stroke="url(#ms-rim)" stroke-width="3"/>
@@ -168,84 +185,106 @@
       </svg>
     </div>
     <!-- /plate -->
+      <a class="cover" href="/projects/mathscan/" data-open="mathscan" tabindex="-1" aria-hidden="true"></a>
+      <a class="try" href="/projects/mathscan/#demo" data-open="mathscan#demo">Try the worksheet</a>
+    </div>
     <div class="work-text">
-      <h3 id="t-mathscan">MathScan AI</h3>
+      <h3 id="t-mathscan"><a href="/projects/mathscan/" data-open="mathscan" tabindex="-1">MathScan AI</a></h3>
       <p class="work-lead">An iOS app that reads a photo of handwritten math and explains where the solution went wrong.</p>
       <p class="work-fact">On the App Store. 2nd place at a science fair.</p>
-      <p class="actions"><a class="button" href="/projects/mathscan/" data-open="mathscan">Read the case study<span class="sr">: MathScan AI</span></a><a class="link" href="/projects/mathscan/#demo" data-open="mathscan#demo">Try the worksheet</a><a class="link ext" href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener">App Store</a></p>
+      <p class="actions"><a class="button" href="/projects/mathscan/" data-open="mathscan">Read the case study<span class="sr">: MathScan AI</span></a><a class="link ext" href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener">App Store<span class="sr"> (new tab)</span></a></p>
     </div>
   </article>
 
   <article class="work work-vex" id="case-vex" aria-labelledby="t-vex">
     <div class="work-text">
-      <h3 id="t-vex">VEX Robotics</h3>
+      <h3 id="t-vex"><a href="/projects/vex/" data-open="vex" tabindex="-1">VEX Robotics</a></h3>
       <p class="work-lead">Competition robots, designed in CAD. This intake grabs a pin off the field between two rubber-band drums, then a curved plate steers it up to the scoring mechanism.</p>
-      <p class="actions"><a class="button" href="/projects/vex/" data-open="vex">Read the case study<span class="sr">: VEX Robotics</span></a><a class="link" href="/projects/vex/#demo" data-open="vex#demo">Run the intake</a><a class="link ext" href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD</a></p>
+      <p class="actions"><a class="button" href="/projects/vex/" data-open="vex">Read the case study<span class="sr">: VEX Robotics</span></a><a class="link ext" href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD<span class="sr"> (new tab)</span></a></p>
     </div>
+    <div class="frame">
     <!-- plate:vex -->
     <div class="plate plate-vex" data-plate="vex">
-      <svg viewBox="0 0 1080 570" role="img" aria-labelledby="vex-t vex-d">
-        <title id="vex-t">Side view of the intake</title>
-        <desc id="vex-d">A pin lies on the field in front of the robot. Two drums wrapped in rubber bands sit one above the other at the front. A curved guide plate rises from behind the drums to the scoring mechanism at the top of the robot. A dashed line shows the route the pin takes.</desc>
+      <svg viewBox="0 0 1080 570" role="img" aria-labelledby="vex-t" aria-describedby="vex-d">
+        <title id="vex-t">Side view of the intake, with the near side cut away</title>
+        <desc id="vex-d">A pin lies on the field in front of the robot. At the front, two drums sit one above the other on axles. Each drum is a pair of discs with rubber bands stretched between them. A curved guide plate rises from behind the drums to a claw at the top of the robot. A dashed line shows the route the pin takes.</desc>
         <defs>
           <linearGradient id="vd-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="vd-s1"/><stop offset=".5" class="vd-s2"/><stop offset="1" class="vd-s3"/></linearGradient>
           <linearGradient id="vd-steelx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="vd-s1"/><stop offset=".5" class="vd-s2"/><stop offset="1" class="vd-s3"/></linearGradient>
           <radialGradient id="vd-rubber" cx=".38" cy=".3" r=".8"><stop offset="0" class="vd-r1"/><stop offset="1" class="vd-r2"/></radialGradient>
           <linearGradient id="vd-copper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b894"/><stop offset=".4" stop-color="#c06a43"/><stop offset="1" stop-color="#7b3a21"/></linearGradient>
           <linearGradient id="vd-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2023" stop-opacity=".22"/><stop offset="1" stop-color="#0d2023" stop-opacity="0"/></linearGradient>
-          <marker id="vd-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="vd-copperfill"/></marker>
+          <marker id="vd-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="vd-copperfill"/></marker>
         </defs>
         <rect x="24" y="519" width="1032" height="34" fill="url(#vd-shade)"/>
-        <path d="M24 519H1056" class="vd-field"/>
-        <g class="vd-frame">
-          <path d="M786 398L914 398L818 214L800 226Z" fill="none" class="vd-brace"/>
-          <rect x="784" y="96" width="34" height="304" rx="3" fill="url(#vd-steelx)"/><g class="vd-holes"><rect x="797.5" y="112.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="136.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="160.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="184.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="208.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="232.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="256.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="280.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="304.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="328.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="352.5" width="7" height="7" rx="1.5"/><rect x="797.5" y="376.5" width="7" height="7" rx="1.5"/></g>
-          <rect x="430" y="392" width="530" height="38" rx="3" fill="url(#vd-steel)"/><g class="vd-holes"><rect x="446.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="470.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="494.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="518.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="542.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="566.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="590.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="614.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="638.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="662.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="686.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="710.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="734.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="758.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="782.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="806.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="830.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="854.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="878.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="902.5" y="407.5" width="7" height="7" rx="1.5"/><rect x="926.5" y="407.5" width="7" height="7" rx="1.5"/></g>
+        <path d="M24 519H1056L1096 492H64Z" class="vd-floor"/><path d="M24 519H1056" class="vd-field"/>
+        <g class="vd-far" transform="translate(46 -27)">
+          <rect x="283" y="318" width="34" height="140" rx="3"/><path d="M300 334L300 446" class="vd-holes"/>
+          <rect x="800" y="96" width="34" height="362" rx="3"/><path d="M817 112L817 446" class="vd-holes"/>
+          <rect x="262" y="455" width="698" height="38" rx="3"/><path d="M278 474L950 474" class="vd-holes"/>
+          <circle cx="520" cy="474" r="45" class="vd-tyre"/><circle cx="520" cy="474" r="40" class="vd-grip"/><circle cx="520" cy="474" r="25.2" class="vd-disc"/><rect x="515" y="469" width="10" height="10" rx="1.5" class="vd-axle"/><circle cx="890" cy="474" r="45" class="vd-tyre"/><circle cx="890" cy="474" r="40" class="vd-grip"/><circle cx="890" cy="474" r="25.2" class="vd-disc"/><rect x="885" y="469" width="10" height="10" rx="1.5" class="vd-axle"/>
         </g>
-        <g class="vd-wheel"><circle cx="520" cy="474" r="45"/><g class="vd-tread"><path d="M556.0 474.0L565.0 474.0"/><path d="M554.2 485.1L562.8 487.9"/><path d="M549.1 495.2L556.4 500.5"/><path d="M541.2 503.1L546.5 510.4"/><path d="M531.1 508.2L533.9 516.8"/><path d="M520.0 510.0L520.0 519.0"/><path d="M508.9 508.2L506.1 516.8"/><path d="M498.8 503.1L493.5 510.4"/><path d="M490.9 495.2L483.6 500.5"/><path d="M485.8 485.1L477.2 487.9"/><path d="M484.0 474.0L475.0 474.0"/><path d="M485.8 462.9L477.2 460.1"/><path d="M490.9 452.8L483.6 447.5"/><path d="M498.8 444.9L493.5 437.6"/><path d="M508.9 439.8L506.1 431.2"/><path d="M520.0 438.0L520.0 429.0"/><path d="M531.1 439.8L533.9 431.2"/><path d="M541.2 444.9L546.5 437.6"/><path d="M549.1 452.8L556.4 447.5"/><path d="M554.2 462.9L562.8 460.1"/></g><circle cx="520" cy="474" r="24.8" class="vd-hubring"/><circle cx="520" cy="474" r="7" class="vd-axle"/></g><g class="vd-wheel"><circle cx="890" cy="474" r="45"/><g class="vd-tread"><path d="M926.0 474.0L935.0 474.0"/><path d="M924.2 485.1L932.8 487.9"/><path d="M919.1 495.2L926.4 500.5"/><path d="M911.2 503.1L916.5 510.4"/><path d="M901.1 508.2L903.9 516.8"/><path d="M890.0 510.0L890.0 519.0"/><path d="M878.9 508.2L876.1 516.8"/><path d="M868.8 503.1L863.5 510.4"/><path d="M860.9 495.2L853.6 500.5"/><path d="M855.8 485.1L847.2 487.9"/><path d="M854.0 474.0L845.0 474.0"/><path d="M855.8 462.9L847.2 460.1"/><path d="M860.9 452.8L853.6 447.5"/><path d="M868.8 444.9L863.5 437.6"/><path d="M878.9 439.8L876.1 431.2"/><path d="M890.0 438.0L890.0 429.0"/><path d="M901.1 439.8L903.9 431.2"/><path d="M911.2 444.9L916.5 437.6"/><path d="M919.1 452.8L926.4 447.5"/><path d="M924.2 462.9L932.8 460.1"/></g><circle cx="890" cy="474" r="24.8" class="vd-hubring"/><circle cx="890" cy="474" r="7" class="vd-axle"/></g>
-        <path d="M430 392L330 322Q306 306 284 322L246 356Q232 368 232 388L232 474Q232 492 250 492L470 492Q486 492 486 474L486 430L430 430Z" class="vd-plate"/>
-        <path d="M344 500C470 500 556 414 622 312S700 214 756 200" class="vd-guide-edge"/><path d="M344 500C470 500 556 414 622 312S700 214 756 200" class="vd-guide"/>
+        <g class="vd-roll low" data-drum="300 478 38 12"><path d="M280.9 445.2l36 -21A38 38 0 0 1 355.1 489.8l-36 21z" class="vd-hull"/><path d="M334.5 478l36 -21M329.9 495.2l36 -21M317.2 507.9l36 -21M282.8 448.1l36 -21M300 443.5l36 -21M317.2 448.1l36 -21M329.9 460.8l36 -21" class="vd-bands"/></g><g class="vd-roll up" data-drum="300 360 58 16"><path d="M270.8 309.9l36 -21A58 58 0 0 1 365.2 389.1l-36 21z" class="vd-hull"/><path d="M354.5 360l36 -21M350.4 380.9l36 -21M338.5 398.5l36 -21M279.1 309.6l36 -21M300 305.5l36 -21M320.9 309.6l36 -21M338.5 321.5l36 -21M350.4 339.1l36 -21" class="vd-bands"/></g>
+        <path d="M346 500C470 500 556 414 622 312C652 266 668 232 696 218L732 197C704 211 688 245 658 291C592 393 506 479 382 479Z" class="vd-sheet"/><path d="M441.6 481.3l36 -21M511.1 440.1l36 -21M570.8 381.7l36 -21M623.8 309.3l36 -21M663.1 248.3l36 -21" class="vd-folds"/>
+        <path d="M346 500C470 500 556 414 622 312C652 266 668 232 696 218" class="vd-guide-edge"/><path d="M346 500C470 500 556 414 622 312C652 266 668 232 696 218" class="vd-guide"/>
         <path d="M96 497C170 497 214 431 300 431C352 431 380 462 421 456.7C500 446 552 362 596.8 295.7C650 214 690 186 734 174" class="vd-route" marker-end="url(#vd-head)"/>
         <g class="vd-pin"><rect x="-56" y="-21" width="112" height="42" rx="21" fill="url(#vd-copper)"/><path d="M-26-21V21M26-21V21" stroke="#5e2a16" stroke-width="2.5" opacity=".6"/><path d="M-40-12H40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/></g>
-        <g class="vd-frame"><rect x="744" y="104" width="196" height="100" rx="12" fill="url(#vd-steel)"/><path d="M940 132L1010 112L1026 134M940 176L1010 196L1026 174" class="vd-jaw"/><circle cx="770" cy="130" r="5" class="vd-bolt"/><circle cx="770" cy="178" r="5" class="vd-bolt"/><circle cx="914" cy="130" r="5" class="vd-bolt"/><circle cx="914" cy="178" r="5" class="vd-bolt"/></g>
-        <g class="vd-drum up" style="transform-origin:300px 360px"><circle cx="300" cy="360" r="58" class="vd-band"/><path d="M336.0 360.0L355.6 367.0M335.3 366.6L353.3 377.1M333.5 373.0L349.3 386.6M330.6 378.9L343.6 395.2M326.6 384.2L336.4 402.6M321.7 388.7L327.9 408.5M316.0 392.2L318.5 412.8M309.8 394.6L308.5 415.4M303.3 395.8L298.2 416.0M296.7 395.8L287.9 414.7M290.2 394.6L278.1 411.5M284.0 392.2L269.0 406.6M278.3 388.7L261.0 400.1M273.4 384.2L254.2 392.3M269.4 378.9L249.1 383.3M266.5 373.0L245.7 373.6M264.7 366.6L244.1 363.4M264.0 360.0L244.4 353.0M264.7 353.4L246.7 342.9M266.5 347.0L250.7 333.4M269.4 341.1L256.4 324.8M273.4 335.8L263.6 317.4M278.3 331.3L272.1 311.5M284.0 327.8L281.5 307.2M290.2 325.4L291.5 304.6M296.7 324.2L301.8 304.0M303.3 324.2L312.1 305.3M309.8 325.4L321.9 308.5M316.0 327.8L331.0 313.4M321.7 331.3L339.0 319.9M326.6 335.8L345.8 327.7M330.6 341.1L350.9 336.7M333.5 347.0L354.3 346.4M335.3 353.4L355.9 356.6" class="vd-strands"/><circle cx="300" cy="360" r="36.0" class="vd-core"/><path d="M300 360L329.5 369.1M300 360L306.9 390.2M300 360L277.3 381.0M300 360L270.5 350.9M300 360L293.1 329.8M300 360L322.7 339.0" class="vd-spokes"/><circle cx="300" cy="360" r="8.7" class="vd-axle"/></g><g class="vd-drum low" style="transform-origin:300px 480px"><circle cx="300" cy="480" r="37" class="vd-band"/><path d="M322.9 480.0L334.5 485.7M322.3 485.5L332.2 493.8M320.3 490.7L327.9 501.1M317.2 495.2L322.1 507.2M313.0 498.9L314.9 511.7M308.1 501.4L306.9 514.3M302.8 502.8L298.5 515.0M297.2 502.8L290.2 513.6M291.9 501.4L282.4 510.3M287.0 498.9L275.7 505.2M282.8 495.2L270.4 498.6M279.7 490.7L266.8 491.0M277.7 485.5L265.1 482.7M277.1 480.0L265.5 474.3M277.7 474.5L267.8 466.2M279.7 469.3L272.1 458.9M282.8 464.8L277.9 452.8M287.0 461.1L285.1 448.3M291.9 458.6L293.1 445.7M297.2 457.2L301.5 445.0M302.8 457.2L309.8 446.4M308.1 458.6L317.6 449.7M313.0 461.1L324.3 454.8M317.2 464.8L329.6 461.4M320.3 469.3L333.2 469.0M322.3 474.5L334.9 477.3" class="vd-strands"/><circle cx="300" cy="480" r="22.9" class="vd-core"/><path d="M300 480L318.8 485.8M300 480L304.4 499.2M300 480L285.5 493.4M300 480L281.2 474.2M300 480L295.6 460.8M300 480L314.5 466.6" class="vd-spokes"/><circle cx="300" cy="480" r="5.5" class="vd-axle"/></g>
-        <g class="vd-text">
-          <path d="M96 462V428M300 292V262M606 346L640 346M842 92V70"/>
-          <text x="96" y="416" text-anchor="middle">Pin on the field</text><text x="300" y="250" text-anchor="middle">Rubber-band drums</text><text x="650" y="352">Guide plate</text><text x="842" y="58" text-anchor="middle">Scoring mechanism</text>
+        <g class="vd-drum up" style="transform-origin:300px 360px"><path d="M341.8 360L354.5 360M338.6 376L350.4 380.9M329.5 389.5L338.5 398.5M316 398.6L320.9 410.4M300 401.8L300 414.5M284 398.6L279.1 410.4M270.5 389.5L261.5 398.5M261.4 376L249.6 380.9M258.2 360L245.5 360M261.4 344L249.6 339.1M270.5 330.5L261.5 321.5M284 321.4L279.1 309.6M300 318.2L300 305.5M316 321.4L320.9 309.6M329.5 330.5L338.5 321.5M338.6 344L350.4 339.1" class="vd-fingers"/><circle cx="300" cy="360" r="46.4" class="vd-disc"/><path d="M327.7 368.6h0M306.4 388.3h0M278.7 379.7h0M272.3 351.4h0M293.6 331.7h0M321.3 340.3h0" class="vd-disc-holes" stroke-width="9.9"/><circle cx="300" cy="360" r="13.9" class="vd-hub"/><rect x="293" y="353" width="13.9" height="13.9" rx="1.5" class="vd-axle"/></g><g class="vd-drum low" style="transform-origin:300px 478px"><path d="M327.4 478L334.5 478M323.7 491.7L329.9 495.2M313.7 501.7L317.2 507.9M300 505.4L300 512.5M286.3 501.7L282.8 507.9M276.3 491.7L270.1 495.2M272.6 478L265.5 478M276.3 464.3L270.1 460.8M286.3 454.3L282.8 448.1M300 450.6L300 443.5M313.7 454.3L317.2 448.1M323.7 464.3L329.9 460.8" class="vd-fingers"/><circle cx="300" cy="478" r="30.4" class="vd-disc"/><path d="M318.2 483.6h0M304.2 496.5h0M286.1 490.9h0M281.8 472.4h0M295.8 459.5h0M313.9 465.1h0" class="vd-disc-holes" stroke-width="6.5"/><circle cx="300" cy="478" r="9.1" class="vd-hub"/><rect x="295.4" y="473.4" width="9.1" height="9.1" rx="1.5" class="vd-axle"/></g>
+        <path d="M592 455H262V493H592M283 455V318H317V455M565 474A45 45 0 1 0 475 474A45 45 0 1 0 565 474" class="vd-cut"/>
+        <g class="vd-frame">
+          <path d="M640 300H806" class="vd-bar-edge"/><path d="M640 300H806" class="vd-bar"/><circle cx="640" cy="300" r="4.5" class="vd-bolt"/>
+          <path d="M604 455L612 450H968L960 455M960 493L968 488V450" class="vd-lip"/>
+          <path d="M604 455L596 464.5L609 474L597 483.5L604 493H960V455Z" fill="url(#vd-steel)"/><path d="M630 474L950 474" class="vd-holes"/>
+          <path d="M826 236L934 470" class="vd-bar-edge"/><path d="M826 236L934 470" class="vd-bar"/><circle cx="934" cy="470" r="5" class="vd-bolt"/>
+          <path d="M834 96L842 91V450H834" class="vd-lip"/><rect x="800" y="96" width="34" height="359" rx="3" fill="url(#vd-steelx)"/><path d="M817 244L817 446" class="vd-holes"/><circle cx="817" cy="300" r="5" class="vd-bolt"/>
+          <circle cx="890" cy="474" r="45" class="vd-tyre"/><circle cx="890" cy="474" r="40" class="vd-grip"/><circle cx="890" cy="474" r="25.2" class="vd-disc"/><rect x="885" y="469" width="10" height="10" rx="1.5" class="vd-axle"/>
         </g>
-        <g class="vd-num"><g transform="translate(96 410)"><circle r="40"/><text y="17">1</text></g><g transform="translate(300 250)"><circle r="40"/><text y="17">2</text></g><g transform="translate(676 366)"><circle r="40"/><text y="17">3</text></g><g transform="translate(842 50)"><circle r="40"/><text y="17">4</text></g></g>
+        <g class="vd-frame"><g class="vd-claw top" style="transform-origin:789.5px 126.7px"><path d="M789.5 126.7L679.5 156.7L654.9 150" class="vd-bar-edge"/><path d="M789.5 126.7L679.5 156.7L654.9 150" class="vd-bar"/><path d="M685.2 162.4L756.6 143" class="vd-pad"/><circle cx="789.5" cy="126.7" r="5" class="vd-bolt"/></g><g class="vd-claw bottom" style="transform-origin:805.8px 186.5px"><path d="M805.8 186.5L695.8 216.5L678 234.9" class="vd-bar-edge"/><path d="M805.8 186.5L695.8 216.5L678 234.9" class="vd-bar"/><path d="M697.9 208.7L769.3 189.3" class="vd-pad"/><circle cx="805.8" cy="186.5" r="5" class="vd-bolt"/></g><rect x="786" y="104" width="62" height="104" rx="9" fill="url(#vd-steel)"/><circle cx="803" cy="121" r="5" class="vd-bolt"/><circle cx="831" cy="121" r="5" class="vd-bolt"/><circle cx="803" cy="191" r="5" class="vd-bolt"/><circle cx="831" cy="191" r="5" class="vd-bolt"/></g>
+        <g class="vd-text">
+          <path d="M96 462V428M306 278V252M603.9 372H650M817 92V68"/>
+          <text x="96" y="416" text-anchor="middle">Pin on the field</text><text x="306" y="240" text-anchor="middle">Rubber-band drums</text><text x="660" y="378">Guide plate</text><text x="817" y="56" text-anchor="middle">Scoring mechanism</text>
+        </g>
+        <g class="vd-num"><g transform="translate(96 410)"><circle r="40"/><text y="17">1</text></g><g transform="translate(300 236)"><circle r="40"/><text y="17">2</text></g><g transform="translate(690 390)"><circle r="40"/><text y="17">3</text></g><g transform="translate(890 60)"><circle r="40"/><text y="17">4</text></g></g>
       </svg>
       <ol class="vex-key"><li>Pin on the field</li><li>Rubber-band drums</li><li>Guide plate</li><li>Scoring mechanism</li></ol>
     </div>
     <!-- /plate -->
+      <a class="cover" href="/projects/vex/" data-open="vex" tabindex="-1" aria-hidden="true"></a>
+      <a class="try" href="/projects/vex/#demo" data-open="vex#demo">Run the intake</a>
+    </div>
   </article>
 
   <article class="work work-quantifyai" id="case-quantifyai" aria-labelledby="t-quantifyai">
+    <div class="frame">
     <!-- plate:quantifyai -->
     <div class="plate plate-quantifyai" data-plate="quantifyai">
       <picture>
-        <source media="(max-width: 700px)" srcset="/assets/quantifyai/risk-phone.webp" width="736" height="668">
-        <img src="/assets/quantifyai/analysis-wide.webp" srcset="/assets/quantifyai/analysis-wide-960.webp 960w, /assets/quantifyai/analysis-wide.webp 1664w" sizes="(max-width: 1180px) 92vw, 82vw" width="1664" height="893" loading="lazy" decoding="async" alt="QuantifyAI’s analysis of SPY. The risk meter reads moderate, with 15.8% volatility and a maximum drawdown of 11.6%.">
+        <source media="(max-width: 700px)" srcset="/assets/quantifyai/spy-phone.webp" width="736" height="1176">
+        <img src="/assets/quantifyai/spy-wide.webp" srcset="/assets/quantifyai/spy-wide-960.webp 960w, /assets/quantifyai/spy-wide.webp 1664w" sizes="(max-width: 1180px) 92vw, 82vw" width="1664" height="758" loading="lazy" decoding="async" alt="Parts of QuantifyAI’s page for SPY: an attractiveness score of 60 out of 100, called a moderate signal, and a risk meter that reads moderate, with 15.8% volatility and a largest fall of 11.6%.">
       </picture>
     </div>
     <!-- /plate -->
+      <a class="cover" href="/projects/quantifyai/" data-open="quantifyai" tabindex="-1" aria-hidden="true"></a>
+      <a class="try" href="/projects/quantifyai/#demo" data-open="quantifyai#demo">Explore risk</a>
+    </div>
     <div class="work-text">
-      <h3 id="t-quantifyai">QuantifyAI</h3>
+      <h3 id="t-quantifyai"><a href="/projects/quantifyai/" data-open="quantifyai" tabindex="-1">QuantifyAI</a></h3>
       <div>
-        <p class="work-lead">A free stock-research site for first-time investors. It scores risk from price history, then has <span class="nb">GPT-4o mini</span> explain the numbers in plain English.</p>
-        <p class="work-fact">Built solo. 1st place in Education at a Minorities in STEM hackathon.</p>
+        <p class="work-lead">A free stock-research site for first-time investors. It scores how a stock’s past year looks, shows its risk on a separate meter, then has <span class="nb">GPT-4o mini</span> explain the numbers in plain English.</p>
+        <p class="work-fact">Built solo for a Minorities in STEM hackathon, where it won 1st place in Education. The picture shows SPY, an S&amp;P 500 fund, on December 21, 2026.</p>
       </div>
-      <p class="actions"><a class="button" href="/projects/quantifyai/" data-open="quantifyai">Read the case study<span class="sr">: QuantifyAI</span></a><a class="link" href="/projects/quantifyai/#demo" data-open="quantifyai#demo">Explore risk</a><a class="link ext" href="https://quantifyai-by-as.netlify.app" target="_blank" rel="noopener">Live site</a></p>
+      <p class="actions"><a class="button" href="/projects/quantifyai/" data-open="quantifyai">Read the case study<span class="sr">: QuantifyAI</span></a><a class="link ext" href="https://quantifyai-by-as.netlify.app" target="_blank" rel="noopener">Live site<span class="sr"> (new tab)</span></a></p>
     </div>
   </article>
 
   <article class="work work-yare" id="case-yare" aria-labelledby="t-yare">
     <div class="work-text">
-      <h3 id="t-yare">Yare</h3>
+      <h3 id="t-yare"><a href="/projects/yare/" data-open="yare" tabindex="-1">Yare</a></h3>
       <p class="work-lead">An early, unreleased Mac tool for people who run several coding agents at once. I’m a co-founder.</p>
       <p class="work-fact">The part you can use today is <span class="nb">yare-doctor</span>, an open-source script that shows which agent started each process. The table is its published sample output.</p>
-      <p class="actions"><a class="button" href="/projects/yare/" data-open="yare">Read the case study<span class="sr">: Yare</span></a><a class="link ext" href="https://github.com/yare-org/yare-doctor" target="_blank" rel="noopener">yare-doctor</a></p>
+      <p class="actions"><a class="button" href="/projects/yare/" data-open="yare">Read the case study<span class="sr">: Yare</span></a><a class="link ext" href="https://github.com/yare-org/yare-doctor" target="_blank" rel="noopener">yare-doctor<span class="sr"> (new tab)</span></a></p>
     </div>
+    <div class="frame">
     <!-- plate:yare -->
     <div class="plate plate-yare" data-plate="yare">
       <table role="table">
@@ -260,6 +299,8 @@
       </table>
     </div>
     <!-- /plate -->
+      <a class="cover" href="/projects/yare/" data-open="yare" tabindex="-1" aria-hidden="true"></a>
+    </div>
   </article>
 </section>
 
@@ -268,57 +309,53 @@
     <div class="stage-slot" data-stage="research"></div>
     <h2 id="research-title">Research</h2>
     <p class="lead">I study how AI handles changing evidence and how markets respond to new information.</p>
-    <ol class="study-index">
-      <li><a href="#study-earnings"><span>Earnings calls and stock returns</span><small>Preprint</small></a></li>
-      <li><a href="#study-injection"><span>Prompt injection in language models</span><small>Review in progress</small></a></li>
-      <li><a href="#cascadebench"><span>CascadeBench</span><small>In development</small></a></li>
-    </ol>
   </div>
 
   <article class="study study-earnings" id="study-earnings" aria-labelledby="q-earnings">
     <header>
       <p class="study-name">Earnings calls and stock returns <span>Preprint, August 2026</span></p>
-      <h3 id="q-earnings">When a company changes how it talks about its business, does its stock behave differently?</h3>
+      <h3 id="q-earnings"><a href="/research/earnings-calls/" data-open="earnings-calls" tabindex="-1">When a company changes how it talks about its business, does its stock behave differently?</a></h3>
     </header>
     <!-- plate:earnings-calls -->
     <figure class="scale" data-plate="earnings-calls">
-      <div class="scale-plot" role="img" aria-label="Scale from 0 to 7 percent a month. The estimate is 1.27 percent. Effects below 6 percent are too small for this test to detect.">
+      <div class="scale-plot" role="img" aria-label="Scale from 0 to 7 percent a month. The estimate is 1.27 percent. A sample this size can’t reliably detect a real effect below 6 percent.">
         <span class="scale-blind"></span>
         <span class="scale-axis"></span>
         <span class="scale-mark" style="--v:1.27"><b>1.27%</b> estimated</span>
         <span class="scale-limit" style="--v:6"><b>6%</b> smallest effect this test could detect</span>
-        <span class="scale-ticks"><i style="--v:0">0</i><i style="--v:2">2</i><i style="--v:4">4</i><i style="--v:6">6</i><i style="--v:7">7</i></span>
+        <span class="scale-ticks"><i style="--v:0">0</i><i style="--v:2">2</i><i style="--v:4">4</i><i style="--v:6">6</i></span>
       </div>
-      <figcaption>Long-short return per month after the five Fama-French factors and momentum, t&nbsp;=&nbsp;0.88. Anything in the shaded range is too small for a sample this size to tell apart from zero.</figcaption>
+      <figcaption>Long-short return per month after the five Fama-French factors and momentum, t&nbsp;=&nbsp;0.88. A sample this size can’t reliably detect a real effect inside the shaded range.</figcaption>
     </figure>
     <!-- /plate -->
     <div class="study-text">
       <p><strong>Inconclusive.</strong> I compared each company’s call with its own call a year earlier, across 24 firms and 358 firm-quarters from 2018 to 2024. The estimate is far below what the sample could detect, so it neither shows a link nor rules one out.</p>
-      <p>I’m the sole author. The paper is a preprint with a major revision requested at NHSJS. It has not been accepted.</p>
-      <p class="actions"><a class="button" href="/research/earnings-calls/" data-open="earnings-calls">Method and results<span class="sr">: earnings-call study</span></a><a class="link ext" href="https://doi.org/10.5281/zenodo.21875292" target="_blank" rel="noopener">Preprint on Zenodo</a></p>
+      <p>I’m the sole author. The paper is a preprint with a major revision requested at the National High School Journal of Science. It has not been accepted.</p>
+      <p class="actions"><a class="button" href="/research/earnings-calls/" data-open="earnings-calls">Method and results<span class="sr">: earnings-call study</span></a><a class="link ext" href="https://doi.org/10.5281/zenodo.21875292" target="_blank" rel="noopener">Preprint<span class="sr"> (new tab)</span></a></p>
     </div>
   </article>
 
   <article class="study study-injection" id="study-injection" aria-labelledby="q-injection">
     <header>
       <p class="study-name">Prompt injection in language models <span>Review in progress</span></p>
-      <h3 id="q-injection">What happens when a model treats text in a document as an instruction?</h3>
+      <h3 id="q-injection"><a href="/research/prompt-injection/" data-open="prompt-injection" tabindex="-1">What happens when a model treats text in a document as an instruction?</a></h3>
     </header>
     <div class="study-text">
       <p>I’m the lead author of a systematization of knowledge: a review of these attacks and of the defenses researchers have tested.</p>
-      <p>Alongside it is an experiment of 900 planned trials. The design is public. <strong>There are no results to report yet,</strong> so every cell in the grid is empty.</p>
-      <p class="actions"><a class="button" href="/research/prompt-injection/" data-open="prompt-injection">Scope and design<span class="sr">: prompt injection review</span></a><a class="link ext" href="https://github.com/Atharv-Sharma06/v5" target="_blank" rel="noopener">Experiment code</a></p>
+      <p>Alongside it is an experiment of 900 planned trials. The design is public. <strong>There are no results to report yet.</strong></p>
+      <p class="actions"><a class="button" href="/research/prompt-injection/" data-open="prompt-injection">Scope and design<span class="sr">: prompt injection review</span></a><a class="link ext" href="https://github.com/Atharv-Sharma06/v5" target="_blank" rel="noopener">Experiment code<span class="sr"> (new tab)</span></a></p>
     </div>
     <!-- plate:prompt-injection -->
     <figure class="trials" data-plate="prompt-injection">
-      <div class="trials-grid" role="img" aria-label="Three grids, one per model: GPT-4o mini, Mistral 7B Instruct and Phi-3.5 mini. Each has five attack types as columns and four defense conditions as rows. All cells are empty.">
+      <div class="trials-grid" role="img" aria-label="Three grids, one per model: GPT-4o mini, Mistral 7B Instruct and Phi-3.5 mini. The columns are five attacks: instruction override, role override, indirect through a web page, indirect through a document, and jailbreak. The rows are four defenses: none, preprocessing, isolation and a hardened prompt. All cells are empty.">
+        <div class="trials-letters" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></div>
         <div class="trials-rows" aria-hidden="true"><b></b><span>No defense</span><span>Preprocessing</span><span>Isolation</span><span>Hardened prompt</span></div>
         <div class="trials-model" aria-hidden="true"><b>GPT-4o mini</b><span class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cols"><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em></span></div>
         <div class="trials-model" aria-hidden="true"><b>Mistral 7B</b><span class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cols"><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em></span></div>
         <div class="trials-model" aria-hidden="true"><b>Phi-3.5 mini</b><span class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cols"><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em></span></div>
         <ol class="trials-attacks"><li>Instruction override</li><li>Role override</li><li>Indirect, web page</li><li>Indirect, document</li><li>Jailbreak</li></ol>
       </div>
-      <figcaption>3 models × 4 defense conditions × 5 attack types × 15 prompts = 900 trials. One cell is 15 prompts.</figcaption>
+      <figcaption>3 models × 4 defense conditions × 5 attack types × 15 prompts = 900 trials. One cell is 15 prompts. They’re all empty because there are no results yet.</figcaption>
     </figure>
     <!-- /plate -->
   </article>
@@ -326,56 +363,58 @@
   <article class="study study-cascade" id="cascadebench" aria-labelledby="q-cascade">
     <!-- plate:cascadebench -->
     <figure class="cascade" data-plate="cascadebench">
-      <svg class="cg-wide" viewBox="16 8 476 396" role="img" aria-label="A dependency graph. Source data is corrected. The cleaned table, analysis code, statistics, figure and conclusions depend on it and should change. A second dataset and the methods note do not depend on it and should stay the same.">
+      <svg class="cg-wide" viewBox="14 8 480 396" role="img" aria-label="A dependency graph. Source data is corrected. The cleaned table, statistics, figure, conclusions and methods note depend on it and should change. The analysis code feeds the statistics but has no error in it, so it should stay the same. So should a second dataset and its report.">
         <g class="cg-lines">
-          <path d="M180 67C180 101 110 93 110 127" class="on"/>
-          <path d="M180 67C180 101 270 93 270 127" class="on"/>
-          <path d="M110 173C110 207 190 199 190 233" class="on"/>
-          <path d="M270 173C270 207 190 199 190 233" class="on"/>
-          <path d="M190 279C190 313 100 305 100 339" class="on"/>
-          <path d="M190 279C190 313 270 305 270 339" class="on"/>
-          <path d="M404 67C404 101 404 199 404 233"/>
+          <path d="M85 67V127" class="on"/>
+          <path d="M85 173C85 207 166 199 166 233" class="on"/>
+          <path d="M247 173C247 207 166 199 166 233"/>
+          <path d="M166 279C166 313 85 305 85 339" class="on"/>
+          <path d="M166 279C166 313 247 305 247 339" class="on"/>
+          <path d="M166 279C166 325 409 293 409 339" class="on"/>
+          <path d="M409 67V127"/>
         </g>
-        <g class="cg-node corrected" style="--d:0"><rect x="111" y="21" width="138" height="46" rx="11"/><text x="180" y="49" text-anchor="middle">Source data</text></g>
-        <g class="cg-node dep" style="--d:1"><rect x="41" y="127" width="138" height="46" rx="11"/><text x="110" y="155" text-anchor="middle">Cleaned table</text></g>
-        <g class="cg-node dep" style="--d:1"><rect x="201" y="127" width="138" height="46" rx="11"/><text x="270" y="155" text-anchor="middle">Analysis code</text></g>
-        <g class="cg-node dep" style="--d:2"><rect x="121" y="233" width="138" height="46" rx="11"/><text x="190" y="261" text-anchor="middle">Statistics</text></g>
-        <g class="cg-node same" style="--d:2"><rect x="335" y="233" width="138" height="46" rx="11"/><text x="404" y="261" text-anchor="middle">Methods note</text></g>
-        <g class="cg-node dep" style="--d:3"><rect x="31" y="339" width="138" height="46" rx="11"/><text x="100" y="367" text-anchor="middle">Figure</text></g>
-        <g class="cg-node dep" style="--d:3"><rect x="201" y="339" width="138" height="46" rx="11"/><text x="270" y="367" text-anchor="middle">Conclusions</text></g>
-        <g class="cg-node same" style="--d:0"><rect x="335" y="21" width="138" height="46" rx="11"/><text x="404" y="49" text-anchor="middle">Second dataset</text></g>
+        <g class="cg-node corrected" style="--d:0"><rect x="16" y="21" width="138" height="46" rx="11"/><text x="85" y="49" text-anchor="middle">Source data</text></g>
+        <g class="cg-node dep" style="--d:1"><rect x="16" y="127" width="138" height="46" rx="11"/><text x="85" y="155" text-anchor="middle">Cleaned table</text></g>
+        <g class="cg-node same" style="--d:1"><rect x="178" y="127" width="138" height="46" rx="11"/><text x="247" y="155" text-anchor="middle">Analysis code</text></g>
+        <g class="cg-node dep" style="--d:2"><rect x="97" y="233" width="138" height="46" rx="11"/><text x="166" y="261" text-anchor="middle">Statistics</text></g>
+        <g class="cg-node dep" style="--d:3"><rect x="16" y="339" width="138" height="46" rx="11"/><text x="85" y="367" text-anchor="middle">Figure</text></g>
+        <g class="cg-node dep" style="--d:3"><rect x="178" y="339" width="138" height="46" rx="11"/><text x="247" y="367" text-anchor="middle">Conclusions</text></g>
+        <g class="cg-node dep" style="--d:3"><rect x="340" y="339" width="138" height="46" rx="11"/><text x="409" y="367" text-anchor="middle">Methods note</text></g>
+        <g class="cg-node same" style="--d:0"><rect x="340" y="21" width="138" height="46" rx="11"/><text x="409" y="49" text-anchor="middle">Second dataset</text></g>
+        <g class="cg-node same" style="--d:1"><rect x="340" y="127" width="138" height="46" rx="11"/><text x="409" y="155" text-anchor="middle">Its own report</text></g>
       </svg>
-      <svg class="cg-tall" viewBox="0 0 312 446" role="img" aria-label="A dependency graph. Source data is corrected. The cleaned table, analysis code, statistics, figure and conclusions depend on it and should change. A second dataset and the methods note do not depend on it and should stay the same.">
+      <svg class="cg-tall" viewBox="0 0 312 534" role="img" aria-label="A dependency graph. Source data is corrected. The cleaned table, statistics, figure, conclusions and methods note depend on it and should change. The analysis code feeds the statistics but has no error in it, so it should stay the same. So should a second dataset and its report.">
         <g class="cg-lines">
-          <path d="M156 47C156 81 70 61 70 95" class="on"/>
-          <path d="M156 47C156 81 242 61 242 95" class="on"/>
-          <path d="M70 141C70 175 156 155 156 189" class="on"/>
-          <path d="M242 141C242 175 156 155 156 189" class="on"/>
-          <path d="M156 235C156 269 70 249 70 283" class="on"/>
-          <path d="M156 235C156 269 242 249 242 283" class="on"/>
-          <path d="M139 420H173"/>
+          <path d="M70 47V89" class="on"/>
+          <path d="M70 135C70 165 156 147 156 177" class="on"/>
+          <path d="M242 47C242 122 156 102 156 177"/>
+          <path d="M156 223C156 253 70 235 70 265" class="on"/>
+          <path d="M156 223C156 253 242 235 242 265" class="on"/>
+          <path d="M156 223V353" class="on"/>
+          <path d="M139 510H173"/>
         </g>
-        <g class="cg-node corrected" style="--d:0"><rect x="87" y="1" width="138" height="46" rx="11"/><text x="156" y="29" text-anchor="middle">Source data</text></g>
-        <g class="cg-node dep" style="--d:1"><rect x="1" y="95" width="138" height="46" rx="11"/><text x="70" y="123" text-anchor="middle">Cleaned table</text></g>
-        <g class="cg-node dep" style="--d:1"><rect x="173" y="95" width="138" height="46" rx="11"/><text x="242" y="123" text-anchor="middle">Analysis code</text></g>
-        <g class="cg-node dep" style="--d:2"><rect x="87" y="189" width="138" height="46" rx="11"/><text x="156" y="217" text-anchor="middle">Statistics</text></g>
-        <g class="cg-node dep" style="--d:3"><rect x="1" y="283" width="138" height="46" rx="11"/><text x="70" y="311" text-anchor="middle">Figure</text></g>
-        <g class="cg-node dep" style="--d:3"><rect x="173" y="283" width="138" height="46" rx="11"/><text x="242" y="311" text-anchor="middle">Conclusions</text></g>
-        <g class="cg-node same" style="--d:4"><rect x="1" y="397" width="138" height="46" rx="11"/><text x="70" y="425" text-anchor="middle">Second dataset</text></g>
-        <g class="cg-node same" style="--d:4"><rect x="173" y="397" width="138" height="46" rx="11"/><text x="242" y="425" text-anchor="middle">Methods note</text></g>
+        <g class="cg-node corrected" style="--d:0"><rect x="1" y="1" width="138" height="46" rx="11"/><text x="70" y="29" text-anchor="middle">Source data</text></g>
+        <g class="cg-node same" style="--d:0"><rect x="173" y="1" width="138" height="46" rx="11"/><text x="242" y="29" text-anchor="middle">Analysis code</text></g>
+        <g class="cg-node dep" style="--d:1"><rect x="1" y="89" width="138" height="46" rx="11"/><text x="70" y="117" text-anchor="middle">Cleaned table</text></g>
+        <g class="cg-node dep" style="--d:2"><rect x="87" y="177" width="138" height="46" rx="11"/><text x="156" y="205" text-anchor="middle">Statistics</text></g>
+        <g class="cg-node dep" style="--d:3"><rect x="1" y="265" width="138" height="46" rx="11"/><text x="70" y="293" text-anchor="middle">Figure</text></g>
+        <g class="cg-node dep" style="--d:3"><rect x="173" y="265" width="138" height="46" rx="11"/><text x="242" y="293" text-anchor="middle">Conclusions</text></g>
+        <g class="cg-node dep" style="--d:3"><rect x="87" y="353" width="138" height="46" rx="11"/><text x="156" y="381" text-anchor="middle">Methods note</text></g>
+        <g class="cg-node same" style="--d:4"><rect x="1" y="487" width="138" height="46" rx="11"/><text x="70" y="515" text-anchor="middle">Second dataset</text></g>
+        <g class="cg-node same" style="--d:4"><rect x="173" y="487" width="138" height="46" rx="11"/><text x="242" y="515" text-anchor="middle">Its own report</text></g>
       </svg>
       <ul class="cascade-key"><li class="corrected">Corrected input</li><li class="dep">Should be updated</li><li class="same">Should stay the same</li></ul>
-      <figcaption>A small synthetic workflow. One input is corrected. Everything downstream of it should change, and nothing else should.</figcaption>
+      <figcaption>A small synthetic workflow. One input is corrected. Everything worked out from it should change, down to the numbers quoted in the methods note, and nothing else should.</figcaption>
     </figure>
     <!-- /plate -->
     <div>
       <header>
         <p class="study-name">CascadeBench <span>In development</span></p>
-        <h3 id="q-cascade">If an AI research agent corrects one piece of evidence, does it update every analysis, chart and conclusion that depends on it?</h3>
+        <h3 id="q-cascade"><a href="/research/cascadebench/" data-open="cascadebench" tabindex="-1">If an AI research agent corrects one piece of evidence, does it update every analysis, chart and conclusion that depends on it?</a></h3>
       </header>
       <div class="study-text">
-        <p>I’m building a benchmark that measures this without rewarding unnecessary changes. One of 24 planned environments is built. <strong>No model has been scored yet.</strong></p>
-        <p class="actions"><a class="button" href="/research/cascadebench/" data-open="cascadebench">How it works<span class="sr">: CascadeBench</span></a><a class="link ext" href="https://github.com/Atharv-Sharma06/idler-fellowship" target="_blank" rel="noopener">Code</a></p>
+        <p>I’m building a benchmark that measures this without rewarding unnecessary changes. One of 24 planned environments is built. <strong>No paid or frontier model has been scored yet.</strong></p>
+        <p class="actions"><a class="button" href="/research/cascadebench/" data-open="cascadebench">How it works<span class="sr">: CascadeBench</span></a><a class="link ext" href="https://github.com/Atharv-Sharma06/idler-fellowship" target="_blank" rel="noopener">Code<span class="sr"> (new tab)</span></a></p>
       </div>
     </div>
   </article>
@@ -387,14 +426,14 @@
     <p>27 of my pull requests have been merged into Emdash, an open-source developer tool. Most are fixes for things that broke, stalled or lost work.</p>
   </header>
   <ul class="pulls">
-    <li><a href="https://github.com/generalaction/emdash/pull/3373" target="_blank" rel="noopener"><span>Verify SSH host keys against known_hosts</span><small>#3373</small></a></li>
-    <li><a href="https://github.com/generalaction/emdash/pull/3740" target="_blank" rel="noopener"><span>Keep settings edits made while a save is still running</span><small>#3740</small></a></li>
-    <li><a href="https://github.com/generalaction/emdash/pull/3760" target="_blank" rel="noopener"><span>Don’t crash when a deleted terminal tab is reopened</span><small>#3760</small></a></li>
-    <li><a href="https://github.com/generalaction/emdash/pull/3736" target="_blank" rel="noopener"><span>Stop a list from requesting a failed page in a loop</span><small>#3736</small></a></li>
-    <li><a href="https://github.com/generalaction/emdash/pull/3764" target="_blank" rel="noopener"><span>Re-attach remote projects after a retry or resume</span><small>#3764</small></a></li>
-    <li><a href="https://github.com/generalaction/emdash/pull/3743" target="_blank" rel="noopener"><span>Count batched system notifications once per event</span><small>#3743</small></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pull/3373" target="_blank" rel="noopener"><span>Verify SSH host keys against known_hosts</span><small>#3373</small><span class="sr"> (new tab)</span></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pull/3740" target="_blank" rel="noopener"><span>Keep settings edits made while a save is still running</span><small>#3740</small><span class="sr"> (new tab)</span></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pull/3760" target="_blank" rel="noopener"><span>Don’t crash when a deleted terminal tab is reopened</span><small>#3760</small><span class="sr"> (new tab)</span></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pull/3736" target="_blank" rel="noopener"><span>Stop a list from requesting a failed page in a loop</span><small>#3736</small><span class="sr"> (new tab)</span></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pull/3764" target="_blank" rel="noopener"><span>Re-attach remote projects after a retry or resume</span><small>#3764</small><span class="sr"> (new tab)</span></a></li>
+    <li><a href="https://github.com/generalaction/emdash/pull/3743" target="_blank" rel="noopener"><span>Count batched system notifications once per event</span><small>#3743</small><span class="sr"> (new tab)</span></a></li>
   </ul>
-  <p class="actions"><a class="link ext" href="https://github.com/generalaction/emdash/pulls?q=is%3Apr+is%3Amerged+author%3AAtharv-Sharma06" target="_blank" rel="noopener">All merged pull requests</a></p>
+  <p class="actions"><a class="link ext" href="https://github.com/generalaction/emdash/pulls?q=is%3Apr+is%3Amerged+author%3AAtharv-Sharma06" target="_blank" rel="noopener">All merged pull requests<span class="sr"> (new tab)</span></a></p>
 </section>
 
 <section class="experience" id="experience" aria-labelledby="experience-title">
@@ -420,13 +459,13 @@
 </section>
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
-  <div class="stage-slot" data-stage="contact"><noscript><img class="stage-poster" src="/assets/stage/contact-light.webp" alt="" width="900" height="900"></noscript></div>
+  <div class="stage-slot" data-stage="contact"></div>
   <div class="contact-text">
     <h2 id="contact-title">Have a research question or a software project in mind?</h2>
     <p class="actions"><a class="button big" href="mailto:atharv.eck@gmail.com">atharv.eck@gmail.com</a></p>
     <ul class="elsewhere">
-      <li><a class="link ext" href="https://github.com/Atharv-Sharma06" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a class="link ext" href="https://www.linkedin.com/in/atharv-sharma-150232408" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a class="link ext" href="https://github.com/Atharv-Sharma06" target="_blank" rel="noopener">GitHub<span class="sr"> (new tab)</span></a></li>
+      <li><a class="link ext" href="https://www.linkedin.com/in/atharv-sharma-150232408" target="_blank" rel="noopener">LinkedIn<span class="sr"> (new tab)</span></a></li>
       <li><a class="link" href="/resume.pdf">Résumé</a></li>
     </ul>
   </div>
@@ -436,7 +475,7 @@
 <footer class="foot">
   <a class="link" id="replay" href="/?intro=play">Replay intro</a>
   <a class="link" href="/portfolio-archive.html">Portfolio archive</a>
-  <a class="motionscore" href="https://score.motion.dev/site/atharv-sharma06.github.io" target="_blank" rel="noopener"><img src="https://api.motion.dev/score/badge?url=atharv-sharma06.github.io" onerror="this.replaceWith('MotionScore')" width="154" height="30" loading="lazy" decoding="async" alt="MotionScore for this site"></a>
+  <a class="motionscore" href="https://score.motion.dev/site/atharv-sharma06.github.io" target="_blank" rel="noopener"><img src="https://api.motion.dev/score/badge?url=atharv-sharma06.github.io" onerror="this.replaceWith('MotionScore')" width="154" height="30" loading="lazy" decoding="async" alt="MotionScore for this site (new tab)"></a>
 </footer>
 </body>
 </html>

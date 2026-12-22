@@ -1,8 +1,7 @@
 /* Case studies and research pages. The article sizes itself to its own width,
    so it looks the same as a page and inside the homepage's reader. */
-.article{container-type:inline-size;--pad:clamp(20px,5vw,88px)}
-.article a{color:inherit}
-.opener,.columns,.onward{padding-inline:var(--pad)}
+.article{container-type:inline-size;overflow-wrap:break-word;--pad:clamp(20px,5vw,88px)}
+.opener,.columns,.onward-in{padding-inline:var(--pad)}
 
 /* ── opener ── */
 .opener{display:grid;gap:clamp(22px,3.4cqw,52px);padding-top:clamp(18px,3.4cqw,56px)}
@@ -16,6 +15,7 @@
 .facts>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:16px;padding:9px 0}
 .facts dt{color:var(--ink-2);font-size:.9375rem;line-height:1.7rem}
 .facts dd{font-weight:550;line-height:1.7rem}
+.facts code{font:500 .9375rem/1.7rem var(--mono)}
 
 .is-ask .title{font-size:clamp(1.25rem,1.9cqw,1.5rem);line-height:1.3;letter-spacing:-.018em;font-stretch:104%}
 .ask{margin-top:clamp(12px,1.6cqw,24px);font:italic 400 clamp(2.1rem,5.3cqw,4.75rem)/1.06 var(--ask);letter-spacing:-.024em;max-width:19em;text-wrap:balance}
@@ -36,7 +36,6 @@
 /* ── parts ── */
 .columns{display:grid;margin-top:clamp(56px,8cqw,124px)}
 .rail{display:none}
-.part{scroll-margin-top:calc(var(--bar) + 28px)}
 .part+.part{margin-top:clamp(60px,7.4cqw,112px)}
 .part-title{font-size:clamp(1.5rem,2.5cqw,2.25rem);line-height:1.1;letter-spacing:-.034em;font-weight:600;font-stretch:109%}
 .part p{max-width:38em}
@@ -44,18 +43,22 @@
 .part p+p{margin-top:1em}
 .part .big{font-size:clamp(1.3125rem,2.2cqw,1.875rem);line-height:1.36;letter-spacing:-.02em;max-width:29em}
 .part figure,.demo{margin-top:clamp(26px,3.2cqw,52px)}
+.part figure+p{margin-top:clamp(24px,2.8cqw,44px)}
 .part .demo figure{margin-top:0}
 .part figcaption{margin-top:18px;font-size:.9375rem;line-height:1.5;color:var(--ink-2);max-width:44em}
+/* The question a project answers is said once, large, with nothing beside it. */
+.statement .part-title{font-size:1.0625rem;letter-spacing:-.012em;font-stretch:104%;color:var(--ink-2)}
+.statement .big{margin-top:12px;font-size:clamp(1.4375rem,2.9cqw,2.625rem);line-height:1.24;letter-spacing:-.03em;font-weight:500;max-width:25em;text-wrap:balance}
 @container (min-width:1000px){
   .columns{grid-template-columns:12.5rem minmax(0,1fr);column-gap:clamp(40px,6cqw,112px)}
   .rail{display:block}
   /* Text sits beside its heading; drawings and demos take the full column. */
-  .part:not(.wide)>.part-in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:clamp(24px,3.4cqw,56px);align-items:baseline}
-  .part:not(.wide) .part-body>:first-child{margin-top:0}
-  .part.beside>.part-in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;align-items:start}
+  .part:not(.wide,.statement)>.part-in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:clamp(24px,3.4cqw,56px);align-items:baseline}
+  .part:not(.wide,.statement) .part-body>:first-child{margin-top:0}
+  .part.beside>.part-in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto 1fr;align-items:start}
   .part.beside .part-body{display:contents}
   .part.beside .part-body>:first-child{margin-top:18px}
-  .part.beside figure{grid-area:1/2/3/3;margin-top:0}
+  .part.beside figure{grid-area:1/2/5/3;margin-top:0}
 }
 .rail ol{position:sticky;top:calc(var(--bar) + 32px)}
 .rail li{position:relative}
@@ -64,6 +67,7 @@
 .rail-mark,.page .rail a[aria-current]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--copper-line)}
 
 .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:clamp(26px,3.4cqw,56px);margin-top:clamp(20px,2.4cqw,38px)}
+.points:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
 .point-title{font-size:1.25rem;line-height:1.28;letter-spacing:-.02em;font-weight:600;font-stretch:104%}
 .points p{margin-top:8px;color:var(--ink-2);max-width:32em}
 .steps{display:grid;gap:clamp(22px,2.8cqw,44px);margin-top:clamp(24px,3cqw,48px);counter-reset:s}
@@ -90,7 +94,7 @@
 .record-fields>div+div{box-shadow:0 -1px 0 var(--line-soft)}
 .record-fields dt{color:var(--ink-2)}
 .record-fields .right dd{color:var(--copper);font-weight:600}
-@container (min-width:860px){
+@container (min-width:53.75rem){
   .record{grid-template-columns:minmax(0,4fr) 8rem minmax(0,6fr);align-items:center;gap:clamp(18px,2.4cqw,36px)}
   .record figcaption{grid-column:1/-1;margin-top:6px}
   .record-ask::after{width:64px;height:14px;clip-path:polygon(0 43%,78% 43%,78% 0,100% 50%,78% 100%,78% 57%,0 57%)}
@@ -98,7 +102,7 @@
 
 /* ── two drums, one gap ── */
 .nip svg{width:min(100%,620px);height:auto}
-.nip .vd-band{fill:url(#nip-rubber)}
+.nip-drum{stroke:var(--art-line);stroke-width:2.5}.nip-drum .vd-fingers{stroke-width:14}
 .nip-turn,.nip-in{fill:none;stroke:var(--copper-line);stroke-width:4;stroke-linecap:round}
 .nip-text{font:600 26px var(--text);fill:var(--ink)}
 @media (prefers-reduced-motion:no-preference){
@@ -136,10 +140,10 @@
 .rules :is(tr>*:first-child){width:8.4rem}
 .rules thead th:nth-child(2){text-align:right;padding-right:12px}
 .rules thead th:nth-child(3){padding-left:12px}
-.rules td{padding:7px 0;--bar:#00809e}
-:root[data-theme=dark] .rules td{--bar:#0097a5}
-.rules .give{--bar:#b8623f;border-left:2px solid var(--ink)}
-:root[data-theme=dark] .rules .give{--bar:#d07a52}
+.rules td{padding:7px 0}
+.rules .take{--bar:#b8623f}.rules .give{--bar:#2b7f86;border-left:2px solid var(--ink)}
+:root[data-theme=dark] .rules .take{--bar:#d07a52}
+:root[data-theme=dark] .rules .give{--bar:#4a9aa1}
 .rules td span{display:flex;align-items:center;gap:10px;font-weight:550}
 .rules td span::before{content:"";flex:none;width:calc((100% - 3.2rem)*var(--n)/15);height:22px;border-radius:0 4px 4px 0;background:var(--bar)}
 .rules .take span{flex-direction:row-reverse}
@@ -153,7 +157,8 @@
 .kin>ul>li>b{color:var(--copper)}
 .kin li li{position:relative;padding:9px 0 0 26px}
 .kin li li::before{content:"";position:absolute;left:7px;top:0;height:21px;width:13px;border:solid var(--ink-2);border-width:0 0 1.5px 1.5px;border-radius:0 0 0 7px}
-.kin li li:not(:last-child)::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:1.5px;background:var(--ink-2)}
+.kin li li:not(:last-child)::before{border-left:0;border-radius:0}
+.kin li li:not(:last-child)::after{content:"";position:absolute;left:7px;top:0;bottom:0;border-left:1.5px solid var(--ink-2)}
 .part .kin p{margin-top:18px;color:var(--ink-2)}
 .part .kin p b{color:var(--ink)}
 .kin.loose{background:none;box-shadow:none;outline:1.5px dashed var(--ink-2);outline-offset:-1.5px}
@@ -190,11 +195,28 @@
 .terms q{display:block;margin-top:8px;color:var(--ink);font:400 .9375rem/1.5 var(--mono)}
 
 /* ── on to the next one ── */
-.onward{margin-top:clamp(84px,11cqw,176px);padding-bottom:clamp(40px,6cqw,88px)}
-.onward a{display:inline-block;text-decoration:none}
-.onward span{display:block;color:var(--ink-2)}
-.onward b{display:inline-block;margin-top:4px;font-size:clamp(2.25rem,6cqw,4.75rem);line-height:1;letter-spacing:-.048em;font-weight:600;font-stretch:112%;text-wrap:balance;transition:color .2s}
-.onward a:is(:hover,:active,[aria-busy=true]) b{color:var(--copper)}
+.onward{position:relative;margin-top:clamp(64px,8cqw,132px);padding-bottom:clamp(40px,5cqw,80px)}
+/* The homepage's spiral, laid on its side. It slides along its own length as it passes, which looks like turning. */
+.ribbon{height:clamp(132px,21cqw,360px);margin-bottom:clamp(20px,3cqw,48px);overflow:clip}
+.ribbon img{width:108%;max-width:none;height:100%;object-fit:cover}
+.ribbon .for-dark,:root[data-theme=dark] .ribbon .for-light{display:none}
+:root[data-theme=dark] .ribbon .for-dark{display:block}
+.onward-in{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:28px clamp(28px,5cqw,88px)}
+.onward nav{min-width:0;max-width:100%}
+.onward nav a{display:inline-block;max-width:100%;text-decoration:none}
+.onward nav span{display:block;color:var(--ink-2)}
+.onward b{display:inline-block;margin-top:2px;font-size:clamp(2.25rem,6cqw,4.75rem);line-height:1.12;letter-spacing:-.048em;font-weight:600;font-stretch:112%;text-wrap:balance;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-decoration-thickness:.04em;text-underline-offset:.13em;transition:color .2s,text-decoration-color .2s}
+.onward b::after{content:"";display:inline-block;width:.6em;height:.6em;margin-left:.24em;background:currentColor;mask:var(--on-arrow);transition:transform .45s var(--out)}
+.onward nav a:is(:hover,:active,[aria-busy=true]) b{color:var(--copper);text-decoration-color:var(--copper-line)}
+.onward nav a:hover b::after{transform:translateX(.12em)}
+.write{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-bottom:6px}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .ribbon{view-timeline:--ribbon block}
+    .ribbon img{animation:slide linear both;animation-timeline:--ribbon}
+    @keyframes slide{from{transform:translateX(-7.400%)}to{transform:none}}
+  }
+}
 
 @container (max-width:759px){
   .rules :is(tr>*:first-child){width:6.6rem}
@@ -212,6 +234,18 @@
   .record-fields>div{grid-template-columns:minmax(0,1fr);gap:0}
 }
 
+/* A phone at 200% zoom: labels go above their values, and long names may break. */
+@container (max-width:17.5rem){
+  .title{font-size:min(3rem,14cqw)}
+  .is-ask .title{font-size:1.25rem}
+  .onward b{font-size:min(2.25rem,11cqw)}
+  .facts>div{grid-template-columns:minmax(0,1fr);gap:0}
+  .record .hand{white-space:normal}
+  .ms-work .hand{font-size:1.55rem}
+  .trials-grid b{height:auto;font-size:.75rem;white-space:normal}
+  .kin ul ul ul{margin-left:-14px}
+}
+
 /* ── the standalone page around it ── */
 .page main{position:relative;padding-top:var(--bar);min-height:80vh;overflow:clip}
 .page .foot{padding-inline:clamp(20px,5vw,88px)}
@@ -221,5 +255,12 @@
 .lost ul{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:10px;max-width:46rem}
 .lost .actions{margin-top:28px}
 @media (max-width:620px){.article .plate-vex svg{width:108%;margin-left:-4%}}
+/* A phone on its side: the drawing and what drives it share the screen. */
+@media (max-height:500px) and (min-width:501px) and (max-width:1179px){
+  .article .plate-vex svg{max-height:calc(100svh - 96px)}
+  .article .plate-quantifyai{width:fit-content;margin-inline:auto}
+  .article .plate-quantifyai img{width:auto;max-height:calc(100svh - 96px)}
+  .title{font-size:clamp(2.5rem,7cqw,4rem)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
 @media print{.bar,.foot,.rail,.onward{display:none!important}}

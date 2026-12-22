@@ -39,11 +39,14 @@ export function mathscanDemo() {
   let timer = 0;
   root.stop=()=>clearTimeout(timer);
 
-  const showFeedback = () => {
-    root.classList.add('checked');
+  // The marks are written first and shown one by one as the scan line passes them (see demos.css).
+  const mark = () => {
     notes[0].innerHTML = '<span class="ok">✓</span> copied';
     notes[1].innerHTML = '<span class="ok">✓</span> −5 both sides';
     notes[2].innerHTML = '<span class="bad">✗</span> check';
+  };
+  const showFeedback = () => {
+    root.classList.add('checked');
     result.innerHTML = `
       <p class="ms-verdict"><b>Can you fix step 3?</b> Divide both sides by 3.</p>
       <div class="answers"><button> x = 4 </button><button> x = 5 </button><button> x = 6 </button></div>
@@ -61,7 +64,8 @@ export function mathscanDemo() {
           const proof=result.querySelector('.ms-proof');
           proof.insertAdjacentHTML('afterbegin','<svg class="correction-check" viewBox="0 0 24 24" width="23" height="23" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".13"/><path d="m6.7 12.3 3.4 3.5 7.2-7.6" pathLength="1" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
           notes[2].textContent='✓ corrected';
-          root.querySelector('.ms-final .hand').textContent='→ x = 5';
+          final.innerHTML=original.replace('x = 3','x = 5'); // the arrow keeps its size
+          final.querySelector('.ms-underline').remove();
           result.querySelector('.ms-verdict').textContent='All three steps check out.';
           result.querySelector('.answers').hidden=true;
           btn.focus({preventScroll:true});
@@ -69,6 +73,7 @@ export function mathscanDemo() {
       };
     });
     btn.textContent = 'Reset the sample';
+    result.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'instant' : 'smooth' });
   };
 
   btn.addEventListener('click', () => {
@@ -81,10 +86,11 @@ export function mathscanDemo() {
       btn.textContent = 'Check the work';
       return;
     }
+    mark();
     if (reduced()) { showFeedback(); return; }
-    // a quick scan sweep over the page, then the marks appear
+    // a quick scan sweep over the page
     root.classList.add('scanning');
-    timer = setTimeout(() => { root.classList.remove('scanning'); showFeedback(); }, 520);
+    timer = setTimeout(() => { root.classList.remove('scanning'); showFeedback(); }, 460);
   });
   return root;
 }

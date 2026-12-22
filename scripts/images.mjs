@@ -1,5 +1,5 @@
-/* Renders the pictures that stand in for the live scene, from the scene itself:
-   the posters shown when WebGL is missing, and the link preview.
+/* Renders pictures from the live scene: the stills shown when it can't be drawn,
+   the ribbon that closes each case study, and the link preview.
    Run `npm run images` after changing the scene or the hero. */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -14,33 +14,53 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const open = async options => {
   const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
   await page.addInitScript(drawInSoftware);
+  await page.route(url => url.origin !== new URL(home).origin && url.protocol.startsWith('http'), route => route.abort());
   await page.goto(home);
   await page.waitForFunction(() => document.querySelector('#stage').scene);
   return page;
 };
 await mkdir(path.join(root, 'assets/stage'), { recursive: true });
 
+/* Scrolls one opening into view, waits until the scene has settled there and copies its part of the canvas,
+   and as much below it as asked for. */
+const shoot = async (page, name, file, width, below = 0) => save(file, await page.evaluate(([name, width, below]) => new Promise(done => {
+  const canvas = document.querySelector('#stage'), slot = document.querySelector(`[data-stage=${name}]`);
+  canvas.scene.measure();
+  scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' });
+  const picture = () => {
+    const all = canvas.getBoundingClientRect(), part = slot.getBoundingClientRect(), k = canvas.width / all.width;
+    const tall = part.height + below, height = Math.round(width * tall / part.width);
+    const c = Object.assign(document.createElement('canvas'), { width, height }), g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(canvas, (part.left - all.left) * k, (part.top - all.top) * k, part.width * k, tall * k, 0, 0, width, height);
+    return c.toDataURL('image/webp', 0.84).split(',')[1];
+  };
+  let frames = 0;
+  canvas.scene.onFrame(() => { if (++frames === 3) done(picture()); });
+  const nudge = setInterval(() => { if (frames < 3) canvas.scene.measure(); else clearInterval(nudge); }, 60);
+}), [name, width, below]));
+const save = (file, data) => writeFile(path.join(root, `assets/stage/${file}.webp`), Buffer.from(data, 'base64'));
+
 for (const theme of ['light', 'dark']) {
-  const page = await open({ viewport: { width: 900, height: 900 }, colorScheme: theme });
-  await page.addStyleTag({ content: '[data-stage]{position:relative!important;inset:auto!important;width:900px!important;height:900px!important;margin:0!important}' });
-  for (const name of ['hero', 'contact']) {
-    const pictures = await page.evaluate(name => new Promise(done => {
-      const canvas = document.querySelector('#stage'), slot = document.querySelector(`[data-stage=${name}]`);
-      canvas.scene.measure();
-      scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' });
-      const picture = size => {
-        const c = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = c.getContext('2d');
-        g.imageSmoothingQuality = 'high';
-        g.drawImage(canvas, 0, 0, size, size);
-        return c.toDataURL('image/webp', 0.84).split(',')[1];
-      };
-      let frames = 0;
-      canvas.scene.onFrame(() => { if (++frames === 3) done({ '': picture(900), '-small': picture(560) }); });
-      const nudge = setInterval(() => { if (frames < 3) canvas.scene.measure(); else clearInterval(nudge); }, 60);
-    }), name);
-    for (const [size, data] of Object.entries(pictures)) await writeFile(path.join(root, `assets/stage/${name}-${theme}${size}.webp`), Buffer.from(data, 'base64'));
-  }
-  await page.close();
+  const square = await open({ viewport: { width: 900, height: 900 }, colorScheme: theme });
+  await square.addStyleTag({ content: '[data-stage]{position:relative!important;inset:auto!important;width:900px!important;height:900px!important;margin:0!important}' });
+  await shoot(square, 'contact', `contact-${theme}`, 900);
+  await square.addStyleTag({ content: '[data-stage=hero]{width:760px!important;height:1080px!important}' });
+  await shoot(square, 'hero', `hero-${theme}`, 760);
+  await square.close();
+  const wide = await open({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5, colorScheme: theme });
+  await shoot(wide, 'research', `research-${theme}`, 640);
+  await wide.close();
+  // The hero of an upright phone, wide enough for any of them.
+  const phone = await open({ viewport: { width: 640, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
+  await phone.addStyleTag({ content: '[data-stage=hero]{height:200px!important}' });
+  await shoot(phone, 'hero', `hero-wide-${theme}`, 1280, 48);
+  await phone.close();
+  // The spiral on its side, for the end of every case study.
+  const strip = await open({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 2, colorScheme: theme });
+  await strip.addStyleTag({ content: '[data-stage=research]{height:194px!important}' });
+  await shoot(strip, 'research', `ribbon-${theme}`, 2000);
+  await strip.close();
 }
 
 const page = await open({ viewport: { width: 1200, height: 630 }, colorScheme: 'light' });

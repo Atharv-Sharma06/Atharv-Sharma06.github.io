@@ -64,12 +64,13 @@ const RIBBON_VERT = VERT_COMMON + `
 attribute vec2 aP;          // t along the axis 0..1, s across the ribbon 0..1
 uniform float uPhase, uTilt, uHalf, uTurns, uInner;
 uniform vec2 uGrow;         // how far the spiral has unfurled below and above centre
+uniform float uTip;         // height of its lower end
 varying vec3 vN, vP; varying float vS, vT, vY;
 void main(){
   float y = (aP.x * 2. - 1.) * uHalf;
   float open = y < 0. ? uGrow.x : uGrow.y;
   // The leading edge narrows to a point while the spiral is unfurling.
-  float lead = clamp((open * (uHalf + .6) - abs(y)) / .6, 0., 1.);
+  float lead = min(clamp((open * (uHalf + .6) - abs(y)) / .6, 0., 1.), clamp((y - uTip) / 1.8, 0., 1.));
   lead = lead * lead * (3. - 2. * lead);
   float k = uTurns * 6.2831853 / (2. * uHalf);
   float a = y * k + uPhase;
@@ -126,12 +127,12 @@ void main(){
 const RAIL_VERT = VERT_COMMON + `
 attribute vec2 aP;          // t along 0..1, angle around the tube 0..1
 uniform float uPhase, uTilt, uHalf, uTurns, uRadius, uTube, uS;
-uniform vec2 uGrow;
+uniform vec2 uGrow; uniform float uTip;
 varying vec3 vN, vP; varying float vT, vY;
 void main(){
   float y = (aP.x * 2. - 1.) * uHalf;
   float open = y < 0. ? uGrow.x : uGrow.y;
-  float lead = clamp((open * (uHalf + .6) - abs(y)) / .6, 0., 1.);
+  float lead = min(clamp((open * (uHalf + .6) - abs(y)) / .6, 0., 1.), clamp((y - uTip) / 1.8, 0., 1.));
   float k = uTurns * 6.2831853 / (2. * uHalf);
   float a = y * k * uS + uPhase * uS;
   vec3 dir = vec3(sin(a), 0., cos(a));
@@ -164,9 +165,9 @@ const SLAB_VERT = VERT_COMMON + `
 attribute vec3 aPos, aNor; attribute vec2 aUv;
 uniform vec2 uPose;         // pitch, yaw
 uniform vec4 uLayer;        // y offset, thickness, extra yaw, size
-varying vec3 vN; varying vec2 vUv; varying vec3 vL; varying vec3 vP; varying vec3 vT; varying float vUp;
+varying vec3 vN; varying vec2 vUv, vRim; varying vec3 vL; varying vec3 vP; varying vec3 vT; varying float vUp;
 void main(){
-  vUp = aNor.y;
+  vUp = aNor.y; vRim = aNor.xz;
   vec3 t = vec3(1., 0., 0.);
   t.xz = rot(uPose.y + uLayer.z) * t.xz; t.yz = rot(uPose.x) * t.yz; vT = t;
   vec3 p = vec3(aPos.x * uLayer.w, aPos.y * uLayer.y + uLayer.x, aPos.z * uLayer.w);
@@ -179,10 +180,20 @@ void main(){
 
 const SLAB_FRAG = `#extension GL_OES_standard_derivatives : enable
 ` + FRAG_ENV + `
-varying vec3 vN; varying vec2 vUv; varying vec3 vL; varying vec3 vP; varying vec3 vT; varying float vUp;
-uniform vec3 uMetal; uniform float uKind, uAlpha, uInk, uRough;
+varying vec3 vN; varying vec2 vUv, vRim; varying vec3 vL; varying vec3 vP; varying vec3 vT; varying float vUp;
+uniform vec3 uMetal; uniform float uKind, uAlpha, uInk, uRough, uSideLight;
 uniform sampler2D uArt;
 float hash(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+// What the polished side of a layer reflects as you go round it: a tall lamp with a black card beside it,
+// a glint on the near corner and a softer window on the left.
+float spot(float a, float at, float half_, float soft){ return 1. - smoothstep(half_, half_ + soft, abs(a - at)); }
+float wall(float a){
+  float v = mix(.46, .20, smoothstep(.12, .80, a));
+  v = mix(v, .05, spot(a, -.44, .05, .17));
+  v = mix(v, 1.30, spot(a, -.10, .07, .17));
+  v = mix(v, .92, spot(a, -1.42, .16, .40));
+  return mix(v, .74, spot(a, -3.05, .20, .55));
+}
 float streak(float x){ float i = floor(x), f = fract(x); return mix(hash(i), hash(i + 1.), f * f * (3. - 2. * f)); }
 void main(){
   vec3 n = normalize(vN);
@@ -206,10 +217,10 @@ void main(){
   } else {
     col = uMetal * (env(r, uRough) * 1.06 + mix(.0, .17, uDark) * (.35 + .65 * top)) + mix(vec3(.015), env(r, uRough) * .5, fres);
     // Brushed steel spreads a highlight across the grain; that band is what reads as metal.
-    vec3 L = normalize(vec3(-1.5 + sin(uSweep) * 2.6, 2.6, 3.4) - vP);
+    vec3 L = normalize(vec3(-.35 + sin(uSweep) * 2.6, 2.6, 3.4) - vP);
     float th = dot(normalize(vT + vec3(0., g * .05, 0.)), normalize(L + vec3(0., 0., 1.)));
     float band = pow(max(0., 1. - th * th), mix(9., 20., uDark)) * face * step(0., n.z);
-    col += uMetal * band * mix(.50, .46, uDark) * (.86 + g * .30);
+    col += vec3(.86,.85,.82) * uMetal * band * mix(.62, .50, uDark) * (.86 + g * .30);
     if (top > .5) {
       // engraving: ink fills the mark, fine rules sit in the metal, one copper dot
       vec3 ink = mix(vec3(.045,.075,.080), vec3(.030,.046,.050), uDark) + env(r, .5) * .05;
@@ -219,8 +230,18 @@ void main(){
       col = mix(col, cu, art.g * uInk);
     }
   }
-  // The room lights the sides less than the face, and hardly reaches the seams between layers.
-  col *= mix(mix(.46, .70, uDark), 1., smoothstep(-.35, .85, vUp));
+  float side = 1. - smoothstep(.30, .80, vUp);
+  if (side > 0.) {
+    float v = wall(atan(vRim.x, vRim.y) + .9 * atan(vL.x, vL.z) + uSweep * .5) * mix(1., .82, uDark);
+    vec3 edge = uKind > 1.5
+      ? mix(vec3(.50,.70,.72), vec3(.86,.96,.96), v * .8)
+      : mix(pow(uMetal, vec3(1.55)), uMetal, smoothstep(.45, 1.1, v)) * (.10 + v) * uSideLight;
+    edge *= mix(.34, 1., smoothstep(-.95, -.35, vUp));   // the seam below each layer stays dark
+    col = mix(col, edge, side);
+    a = mix(a, uAlpha, side);
+  }
+  // The rolled upper edge of every layer catches the softbox above.
+  col += (uMetal * .5 + .3) * smoothstep(.40, .66, vUp) * (1. - smoothstep(.90, .995, vUp)) * mix(.62, .5, uDark);
   gl_FragColor = vec4(tone(col) * a, a);
 }`;
 
@@ -291,14 +312,14 @@ const slab = () => {
   }
   for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) {
     const a = k * n + i, b = k * n + (i + 1) % n;
-    ix.push(a, a + n, b, b, a + n, b + n);
+    ix.push(a, b, a + n, b, b + n, a + n);
   }
   for (const [k, y] of [[0, -1], [rings.length - 1, 1]]) {
     const c = v.length / 8;
     v.push(0, y, 0, 0, y, 0, .5, .5);
     const start = v.length / 8;
     for (let i = 0; i < n; i++) { const q = (k * n + i) * 8; v.push(v[q], y, v[q + 2], 0, y, 0, v[q + 6], v[q + 7]); }
-    for (let i = 0; i < n; i++) ix.push(c, start + i, start + (i + 1) % n);
+    for (let i = 0; i < n; i++) ix.push(c, start + (i + (y < 0)) % n, start + (i + (y > 0)) % n);
   }
   return { v: new Float32Array(v), ix: new Uint16Array(ix) };
 };
@@ -403,6 +424,7 @@ export function createStage(canvas) {
     gl.uniform1f(u.uHalf, r.half);
     gl.uniform1f(u.uTurns, r.turns);
     gl.uniform2f(u.uGrow, r.grow, r.grow);
+    gl.uniform1f(u.uTip, r.tip ?? -r.half - 2);
     gl.uniform1f(u.uAlpha, r.alpha);
     const [top, bottom] = [].concat(r.fade, r.fade);
     gl.uniform2f(u.uFade, top, bottom);
@@ -437,10 +459,10 @@ export function createStage(canvas) {
     if (s.spiral.alpha > .003 && s.spiral.grow > 0) {
       // Far half first, then the shaft side, then the near half: enough order for one spiral.
       for (const side of [-1, 1]) {
-        if (side < 0) drawRail(s, side, 1, .011, SILVER, 1);
+        if (side < 0) drawRail(s, side, 1, Math.max(.011, .7 / s.spiral.unit), SILVER, 1);
         drawRibbon(s, side);
-        drawRail(s, side, INNER, .030, COPPER, 1);
-        if (side > 0) drawRail(s, side, 1, .011, SILVER, 1);
+        drawRail(s, side, INNER, Math.max(.030, 1.5 / s.spiral.unit), COPPER, 1);
+        if (side > 0) drawRail(s, side, 1, Math.max(.011, .7 / s.spiral.unit), SILVER, 1);
       }
     }
     const k = s.stack;
@@ -458,6 +480,7 @@ export function createStage(canvas) {
       use(plate, meshes.slab, [['aPos', 3, 0], ['aNor', 3, 12], ['aUv', 2, 24]], 32);
       const u = plate.u;
       lights(u, s);
+      gl.uniform1f(u.uDark, s.dark * .4); // the signature keeps its own light in a dark room
       gl.uniform3f(u.uPlace, k.x, k.y, k.unit);
       gl.uniform1f(u.uCam, 11);
       gl.uniform2f(u.uPose, k.pitch, k.yaw);
@@ -469,6 +492,7 @@ export function createStage(canvas) {
         gl.uniform3fv(u.uMetal, l.metal);
         gl.uniform1f(u.uKind, l.kind);
         gl.uniform1f(u.uRough, l.rough);
+        gl.uniform1f(u.uSideLight, l.side);
         gl.uniform1f(u.uAlpha, l.alpha * k.alpha);
         gl.drawElements(gl.TRIANGLES, meshes.slab.n, gl.UNSIGNED_SHORT, 0);
       }
@@ -486,10 +510,17 @@ export function createStage(canvas) {
   return { render, resize, ready };
 }
 
+/* Where the right-hand corner of a layer lands on the canvas, in css px: the projection of SLAB_VERT. */
+export const cornerOf = (k, l) => {
+  const reach = .936 * l.size, a = k.yaw + l.twist, x = reach * (Math.cos(a) - Math.sin(a)), z = reach * (Math.cos(a) + Math.sin(a));
+  const near = 1 - (Math.sin(k.pitch) * l.y + Math.cos(k.pitch) * z + 2.4) / 11;
+  return [k.x + x * k.unit / near, k.y - (Math.cos(k.pitch) * l.y - Math.sin(k.pitch) * z) * k.unit / near];
+};
+
 /* Bottom to top. `rest` is where a layer sits when the signature is closed. */
 export const LAYERS = [
-  { rest: -.300, h: .085, metal: GUNMETAL, kind: 0, rough: .30 },
-  { rest: -.150, h: .034, metal: COPPER, kind: 0, rough: .16 },
-  { rest: -.045, h: .052, metal: STEEL, kind: 2, rough: .05 },
-  { rest: .100, h: .070, metal: STEEL, kind: 1, rough: .26 },
+  { rest: -.335, h: .078, metal: GUNMETAL, kind: 0, rough: .24, side: 1.5 },
+  { rest: -.150, h: .044, metal: COPPER, kind: 0, rough: .14, side: 1.08 },
+  { rest: .005, h: .050, metal: STEEL, kind: 2, rough: .05, side: 1 },
+  { rest: .180, h: .064, metal: STEEL, kind: 1, rough: .26, side: .92 },
 ];

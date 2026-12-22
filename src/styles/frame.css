@@ -1,21 +1,59 @@
-/* The bar and footer, on every page. */
-.bar{position:fixed;z-index:30;inset:0 0 auto;height:var(--bar);display:flex;align-items:center;gap:24px;padding-inline:clamp(20px,5vw,96px);transition:background-color .3s,backdrop-filter .3s}
+/* The bar, the menu and the footer, on every page. */
+.bar{position:fixed;z-index:30;inset:0 0 auto;height:var(--bar);container:bar/inline-size;display:flex;align-items:center;gap:24px;padding-inline:clamp(20px,5vw,96px);transition:background-color .3s,backdrop-filter .3s}
 .bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 -1px 0 var(--edge),0 1px 0 rgb(20 40 42/.07);opacity:0;transition:opacity .3s}
 .bar.lifted::before{opacity:1}
 .bar .logo{padding:10px 0}
 .chapters{position:relative;margin-left:clamp(8px,1.6vw,28px)}
 .chapters ul{display:flex}
-.chapters a{display:flex;align-items:center;height:var(--bar);padding:0 clamp(10px,1.15vw,18px);font-size:.9375rem;font-weight:500;color:var(--ink-2);text-decoration:none;transition:color .2s}
+.chapters a{display:flex;align-items:center;height:var(--bar);padding:0 clamp(10px,1.15vw,18px);font-size:.9375rem;font-weight:500;white-space:nowrap;color:var(--ink-2);text-decoration:none;transition:color .2s}
 .chapters a:hover,.chapters a[aria-current]{color:var(--ink)}
 .chapters a:focus-visible{outline-offset:-8px}
 .chapter-mark{position:absolute;left:0;bottom:14px;width:100px;height:2px;border-radius:2px;background:var(--copper-line);transform-origin:0 50%;opacity:0;transition:opacity .25s}
 .tools{display:flex;align-items:center;gap:8px;margin-left:auto}
-.mail{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:11px;background:var(--button);color:var(--on-ink);font-size:.9375rem;font-weight:600;text-decoration:none}
+.mail{display:inline-flex;white-space:nowrap;align-items:center;min-height:38px;padding:0 16px;border-radius:11px;background:var(--button);color:var(--on-ink);font-size:.9375rem;font-weight:600;text-decoration:none}
 .mail:hover{background:var(--button-hover)}
 .progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--copper-line);transform:scaleX(var(--read,0));transform-origin:0 50%}
 @supports (animation-timeline:scroll()){.progress{animation:read linear both;animation-timeline:scroll(root)}@keyframes read{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+/* On the study pages the current chapter keeps the mark that slides along the homepage's bar. */
+.page .chapters a[aria-current]{position:relative}
+.page .chapters a[aria-current]::after{content:"";position:absolute;inset:auto clamp(10px,1.15vw,18px) 14px;height:2px;border-radius:2px;background:var(--copper-line)}
 .foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:18px clamp(20px,5vw,96px) 28px;font-size:.9375rem}
 .foot .link{font-weight:500}
-.back{display:inline-flex;align-items:center;min-height:44px;padding-left:8px;font-size:.9375rem;font-weight:600;text-decoration-line:underline;text-decoration-color:var(--copper-line);text-decoration-thickness:1.5px;text-underline-offset:.34em}
+.back{display:inline-flex;white-space:nowrap;align-items:center;min-height:44px;padding-left:8px;font-size:.9375rem;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.34em}
 .back:hover{color:var(--copper)}
-@media (max-width:900px){.chapters,.mail{display:none}}
+.back+.mail{margin-left:12px}
+
+.menu-button{display:none;min-height:44px;padding:0 4px 0 12px;font-weight:600;font-size:1rem}
+.menu{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0 20px 20px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+.menu[open]{display:flex;flex-direction:column;animation:menu-in .18s}
+.menu::backdrop{background:none}
+.menu-head{position:sticky;z-index:1;top:0;display:flex;flex:none;align-items:center;justify-content:space-between;min-height:var(--bar);background:var(--bg)}
+.menu .menu-button{display:block}
+.menu-main{padding-top:8px}
+.menu-main>li>a{display:block;padding:10px 0;font-size:clamp(1.75rem,8.4vw,2.4rem);font-weight:600;font-stretch:110%;letter-spacing:-.035em;line-height:1.1;text-decoration:none}
+.menu-main ul{display:grid;grid-template-columns:1fr 1fr;padding-bottom:8px}
+.menu-main ul a{display:flex;align-items:center;min-height:44px;color:var(--ink-2);text-decoration:none;font-weight:500}
+.menu a[aria-current]{color:var(--copper);text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--copper-line);text-underline-offset:.22em}
+.menu-foot{display:flex;gap:28px;margin-top:auto;padding-top:16px}
+.menu-foot a{display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-underline-offset:.3em}
+.menu[open] .menu-main>li{animation:menu-item .5s var(--out) calc(var(--i,0)*35ms) backwards}
+.menu-main>li:nth-child(2){--i:1}.menu-main>li:nth-child(3){--i:2}.menu-main>li:nth-child(4){--i:3}.menu-main>li:nth-child(5){--i:4}
+@keyframes menu-in{from{opacity:0}}
+@keyframes menu-item{from{transform:translateY(22px)}}
+/* With larger text the links stop fitting sooner. */
+@container bar (max-width:52.5rem){.chapters,.mail{display:none}.js .menu-button{display:block}}
+@media (max-width:900px){
+  .chapters,.mail{display:none}
+  .js .menu-button{display:block}
+  /* A phone on its side: three short columns instead of one long list. */
+  @media (max-height:500px) and (min-width:501px){
+    .menu{padding-inline:clamp(20px,5vw,96px)}
+    .menu-main{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,auto) 1fr;grid-auto-flow:column;gap:0 24px;padding-top:0}
+    .menu-main>li:nth-child(-n+2){grid-row:1/5}
+    .menu-main>li>a{padding:8px 0;font-size:1.625rem}
+    .menu-main ul{grid-template-columns:1fr}
+    .menu-main ul a{min-height:40px}
+  }
+}
+@media (max-width:340px){.back{display:none}}
+@media (max-width:260px){.bar{gap:8px;padding-inline:12px}.tools{gap:4px}.menu-button{padding-left:6px}.menu-main ul{grid-template-columns:1fr}}

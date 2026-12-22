@@ -14,22 +14,26 @@
 
 /* ── worksheet ── */
 /* Room for each demo before its script arrives, so nothing below it moves. */
-.demo{min-height:clamp(376px,31cqw,452px)}
-.demo[data-demo=market]{min-height:clamp(406px,36cqw,610px)}
-.vis.ms{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:center}
-.ms-photo{position:relative;overflow:hidden;padding:clamp(22px,3cqw,40px) clamp(20px,3.4cqw,48px) clamp(26px,3.4cqw,46px);border-radius:22px;color:#142022;background:
-  linear-gradient(#e2a597,#e2a597) 13% 0/1.5px 100% no-repeat,
+.js .demo{min-height:clamp(376px,31cqw,452px)}
+.js .demo[data-demo=market]{min-height:clamp(406px,36cqw,610px)}
+.js .demo-off{display:none}
+.vis.ms{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:start}
+.ms-photo{--edge-x:clamp(18px,3.4cqw,48px);--margin:clamp(24px,4.6cqw,56px);position:relative;overflow:hidden;padding:clamp(22px,3cqw,40px) var(--edge-x) clamp(26px,3.4cqw,46px);border-radius:22px;color:#142022;background:
+  linear-gradient(#e2a597,#e2a597) calc(var(--edge-x) + var(--margin) - 12px) 0/1.5px 100% no-repeat,
   linear-gradient(90deg,#dbe5e4 1px,transparent 0) 13px 0/26px 26px,
   linear-gradient(#dbe5e4 1px,transparent 0) 0 13px/26px 26px,#f8f8f2;box-shadow:var(--shadow)}
 :root[data-theme=dark] .ms-photo,:root[data-theme=dark] .record-photo{filter:brightness(.88)}
-.ms-photo>:not(.ms-corners,.ms-sweep){padding-left:9%}
+.ms-photo>:not(.ms-corners,.ms-sweep){padding-left:var(--margin)}
 .ms-corners i,.record-photo i{position:absolute;width:30px;height:30px;border:solid #964728;border-width:3px 0 0 3px;border-radius:9px 0 0}
 .ms-corners i{left:14px;top:14px}
 .ms-corners i:nth-child(2){left:auto;right:14px;transform:rotate(90deg)}
 .ms-corners i:nth-child(3){top:auto;bottom:14px;transform:rotate(-90deg)}
 .ms-corners i:nth-child(4){left:auto;top:auto;right:14px;bottom:14px;transform:rotate(180deg)}
 .ms-sweep{position:absolute;inset:0 0 auto;height:42%;opacity:0;background:linear-gradient(rgb(255 255 255/0),rgb(160 205 208/.5) 86%,#fff 98%,#7fa1a4);transform:translateY(-100%)}
-.scanning .ms-sweep{opacity:1;animation:sweep .52s cubic-bezier(.45,0,.4,1) forwards}
+.scanning .ms-sweep{opacity:1;animation:sweep .46s cubic-bezier(.45,0,.4,1) forwards}
+.scanning .ms-note{animation:mark .16s calc(var(--n,0)*60ms + 170ms) backwards}
+.ms-work li:nth-child(2){--n:1}.ms-work li:nth-child(3){--n:2}
+@keyframes mark{from{opacity:0;transform:translateX(-8px)}}
 @keyframes sweep{to{transform:translateY(240%)}}
 .ms-tag{font-size:.9375rem;color:#46595c}
 .ms-q{margin-top:2px;font-size:1.125rem}
@@ -42,7 +46,8 @@
 .checked .ms-underline{opacity:1}
 .ms-note{font-size:1rem;font-weight:550;color:#142022}
 .ms-note .ok{color:#00667d}.ms-note .bad{color:#964728}
-.ms-panel{display:grid;gap:18px;justify-items:start}
+.ms-result{scroll-margin-block:24px}
+.ms-panel{display:grid;gap:18px;justify-items:start;padding-top:clamp(0px,3cqw,40px)}
 .ms-verdict{font-size:clamp(1.125rem,1.7cqw,1.375rem);line-height:1.4;letter-spacing:-.01em}
 .answers{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .answers[hidden]{display:none}
@@ -56,7 +61,7 @@
 
 /* ── slider ── */
 .vis.market{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:center}
-.terminal{padding:clamp(18px,2.6cqw,34px);border-radius:24px;color:#e6edeb;background:linear-gradient(165deg,#24373a,#152225 45%,#101a1c);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255/.16)}
+.terminal{--copper:#f0b599;padding:clamp(18px,2.6cqw,34px);border-radius:24px;color:#e6edeb;background:linear-gradient(165deg,#24373a,#152225 45%,#101a1c);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255/.16)}
 .market-head{display:flex;justify-content:space-between;gap:16px;font-size:.9375rem;color:#a9baba}
 .market-head strong{color:#e6edeb}
 .quote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:10px 0 14px}
@@ -80,17 +85,29 @@
 .intake-stages .now{box-shadow:0 -2px 0 var(--copper-line)}
 .intake-stages .now b{color:var(--copper)}
 html:not(.js) .intake-run{display:none}
-.intake .vex-key{display:none}
+.intake .landing>:first-child .vex-key{display:none}
 
 @container (max-width:760px){
-  .demo,.demo[data-demo=market]{min-height:452px}
+  .js .demo,.js .demo[data-demo=market]{min-height:452px}
   .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr)}
-  .insight{min-height:0}
+  .ms-panel{padding-top:0}
+  /* Room for the longest reading, so the page below stays put while the slider moves. */
+  .insight{min-height:4.26em}
   .intake-run{grid-template-columns:minmax(0,1fr);gap:4px}
   .intake-run .button{width:100%}
   .intake-stages{grid-template-columns:minmax(0,1fr);gap:0;counter-reset:s}
-  .intake-stages li{display:grid;grid-template-columns:1.6rem minmax(0,1fr);padding:9px 0;box-shadow:none;counter-increment:s}
-  .intake-stages li::before{content:counter(s);grid-row:1/3;font-weight:600;color:var(--copper)}
+  .intake-stages li{display:grid;grid-template-columns:2.1rem minmax(0,1fr);padding:9px 0;box-shadow:none;counter-increment:s}
+  .intake-stages li::before{content:counter(s);grid-row:1/3;justify-self:start;min-width:1.5rem;height:1.5rem;line-height:1.5rem;border-radius:50%;font-weight:600}
   .intake-stages b{font-size:1rem}
   .intake-stages .now{box-shadow:none}
+  .intake-stages .now::before{background:var(--copper);color:var(--bg);text-align:center}
+}
+/* A phone on its side: the controls stand beside the robot, so it can be watched while it runs. */
+@media (max-height:500px) and (min-width:501px) and (max-width:1179px){
+  .intake{display:grid;grid-template-columns:minmax(0,1fr) 13.5rem;gap:0 24px;align-items:center}
+  .intake .intake-run{grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+  .intake .intake-run .button{width:100%}
+  .intake .intake-stages{grid-column:1/-1}
+  .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+  .vis.market .insight{font-size:1.0625rem}
 }

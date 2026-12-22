@@ -8,10 +8,15 @@ import { ORDER, studies } from './studies.jsx';
 export { ORDER, pathOf };
 export const SITE = 'https://atharv-sharma06.github.io';
 
-const THEME = `(function(){var r=document.documentElement,c;try{c=localStorage.getItem('portfolio-theme')}catch(e){}r.dataset.theme=c||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.classList.add('js')})()`;
+/* Runs before first paint. If this address was first reached inside the homepage, Back only changes the
+   address, so what it points at is loaded. */
+const THEME = `(function(){var r=document.documentElement,here=location.pathname,c;addEventListener('popstate',function(){if(location.pathname!==here)location.reload()});try{c=localStorage.getItem('portfolio-theme')}catch(e){}r.dataset.theme=c||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.classList.add('js');addEventListener('error',function(e){if(e.target.type==='module')r.classList.remove('js')},true)})()`;
 const CHAPTERS = [['Projects', 'projects'], ['Research', 'research'], ['Open source', 'contributions'], ['Experience', 'experience'], ['Contact', 'contact']];
 
-const Shell = ({ title, about, url, jsonld, current, back, children }) => (
+/* What each chapter of the menu opens straight into. */
+const inside = kind => ORDER.filter(id => studies[id].kind === kind);
+
+const Shell = ({ title, about, url, jsonld, id: here, current, back, children }) => (
   <html lang="en">
     <head>
       <meta charSet="utf-8" />
@@ -50,9 +55,27 @@ const Shell = ({ title, about, url, jsonld, current, back, children }) => (
             </svg>
           </button>
           <a className="back" href={back[1]}>{back[0]}</a>
+          <a className="mail" href="/#contact">Get in touch</a>
+          <button type="button" className="menu-button" id="menu-open" aria-haspopup="dialog" aria-controls="menu">Menu</button>
         </div>
         <span className="progress" aria-hidden="true" />
       </header>
+      <dialog className="menu" id="menu" aria-label="Menu">
+        <div className="menu-head">
+          <span className="logo" aria-hidden="true">AS<span>.</span></span>
+          <button type="button" className="menu-button" id="menu-close">Close</button>
+        </div>
+        <nav aria-label="Chapters">
+          <ul className="menu-main">
+            {CHAPTERS.map(([name, chapter]) => (
+              <li key={chapter}><a href={`/#${chapter}`}>{name}</a>
+                {inside(chapter).length > 0 && <ul>{inside(chapter).map(id => <li key={id}><a href={pathOf(id)} aria-current={id === here ? 'page' : undefined}>{studies[id].short || studies[id].name}</a></li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="menu-foot"><a href="/#contact">Get in touch</a><a href="/resume.pdf">Résumé</a></p>
+      </dialog>
       <main id="main" tabIndex={-1}>{children}</main>
       <footer className="foot">
         <a className="link" href="/">Home</a>
@@ -69,7 +92,7 @@ export function studyPage(id, plate) {
   const s = studies[id], url = SITE + pathOf(id);
   const section = s.kind === 'research' ? 'Research' : 'Projects';
   return html(
-    <Shell title={`${s.name} — Atharv Sharma`} about={s.about} url={url} current={s.kind} back={[`All ${section.toLowerCase()}`, `/#${s.kind}`]}
+    <Shell title={`${s.name} — Atharv Sharma`} about={s.about} url={url} id={id} current={s.kind} back={[`All ${section.toLowerCase()}`, `/#${s.kind}`]}
       jsonld={{
         '@context': 'https://schema.org',
         '@graph': [

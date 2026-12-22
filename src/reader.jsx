@@ -5,11 +5,12 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { animate, AnimatePresence, motion, MotionConfig, motionValue, useDragControls } from 'motion/react';
+import { animate, AnimatePresence, motion, MotionConfig, motionValue, PresenceContext, useDragControls } from 'motion/react';
 import { Article, pathOf } from './content/article.jsx';
 import { Kit } from './content/parts.jsx';
-import { studies } from './content/studies.jsx';
+import { ORDER, studies } from './content/studies.jsx';
 import { mount } from './demos.js';
+import { pose } from './intake.js';
 import { spy } from './spy.js';
 
 const page = document.documentElement;
@@ -18,18 +19,21 @@ const narrow = matchMedia('(max-width: 899px)');
 const SPRING = { type: 'spring', bounce: .16, duration: .6 };
 const FLIGHT = { type: 'spring', bounce: .1, duration: .62 };
 const LEAVE = { duration: .32, ease: [.4, 0, .2, 1] };
-const progress = motionValue(0);
-const homeTitle = document.title;
+const progress = motionValue(0), lift = motionValue(0); // how far it has been read, how far it has been dragged down
+const homeTitle = document.title, homePath = location.pathname;
 
-let dialog, root, view = null, opener = null, leaving = false, moved = false;
+let dialog, root, view = null, opener = null, leaving = false, moved = false, goal = null, endDemo = null;
 
 const $ = s => dialog.querySelector(s);
+const live = v => v === view && !leaving; // false once a study is on its way out
 const plateOf = id => document.querySelector(`[data-plate="${id}"]`);
+const buttonOf = id => document.querySelector(`.button[data-open="${id}"]`);
 const rect = el => el.getBoundingClientRect();
+const UNDER = 88; // where a part comes to rest: below the bar, with some air
 const onScreen = r => r.width > 0 && r.bottom > 90 && r.top < innerHeight - 90;
 // While a drawing is in flight its original is hidden, so there is only ever one of it.
 let away = null;
-const hide = plate => { if (away) away.style.visibility = ''; away = plate; if (plate) plate.style.visibility = 'hidden'; };
+const hide = plate => { if (away) away.style.visibility = ''; away = plate && (plate.closest('.frame') || plate); if (away) away.style.visibility = 'hidden'; };
 
 /* ── the animated versions of the article's pieces ── */
 
@@ -59,23 +63,23 @@ function Rail({ items }) {
 }
 
 /* The drawing comes from the homepage. Its ids are renamed, because both copies are in the document. */
-const copyPlate = id => {
+const copyPlate = (id, mark = 'r-') => {
   const copy = plateOf(id).cloneNode(true);
   copy.removeAttribute('style'); copy.removeAttribute('data-plate');
   for (const el of [copy, ...copy.querySelectorAll('.arriving,.seen')]) { el.classList.remove('arriving', 'seen'); el.style.removeProperty('transform'); }
   copy.querySelector('img')?.setAttribute('loading', 'eager');
   return copy.outerHTML
-    .replace(/(\sid="|url\(#|href="#)/g, '$1r-')
-    .replace(/aria-labelledby="([^"]+)"/g, (_, ids) => `aria-labelledby="${ids.split(' ').map(i => `r-${i}`).join(' ')}"`);
+    .replace(/(\sid="|url\(#|href="#)/g, `$1${mark}`)
+    .replace(/(aria-(?:labelledby|describedby))="([^"]+)"/g, (_, name, ids) => `${name}="${ids.split(' ').map(i => mark + i).join(' ')}"`);
 };
 
 /* The link that gets focus back: the one that was used, or the study's own button. */
-const linkFor = id => opener?.id === id ? opener.link : document.querySelector(`.button[data-open="${id}"]`);
+const linkFor = id => opener?.id === id ? opener.link : buttonOf(id);
 /* After moving on to another study, closing lands there, with its drawing and its button both in view. */
 const landOn = (plate, link) => {
-  const a = rect(plate), b = rect(link), top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom), under = 72;
-  const spare = Math.max(24, (innerHeight - under - bottom + top) / 2);
-  scrollBy({ top: b.bottom > a.bottom ? bottom + spare - innerHeight : top - under - spare, behavior: 'instant' });
+  const b = rect(link), a = rect(plate).width ? rect(plate) : b, top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom);
+  const spare = Math.max(24, (innerHeight - UNDER - bottom + top) / 2);
+  scrollBy({ top: b.bottom > a.bottom ? bottom + spare - innerHeight : top - UNDER - spare, behavior: 'instant' });
 };
 
 /* ── movement ── */
@@ -86,15 +90,41 @@ const flyIn = (el, from, scale) => {
   el.style.transformOrigin = '0 0';
   animate(el, { x: [from.left - to.left, 0], y: [from.top - to.top, 0], scale: [scale, 1] }, FLIGHT);
 };
+/* A drawing that hasn't been scrolled to yet waits a little low. It has to be in its place before anything can land on it. */
+const settle = plate => {
+  const frame = plate.closest('.frame') || plate;
+  for (const el of [frame, ...frame.querySelectorAll('.arriving')]) el.classList.remove('arriving');
+  for (const a of frame.getAnimations({ subtree: true })) if (a.timeline === document.timeline) a.finish();
+};
+/* Where the two places lay a drawing out differently, the homepage's version makes the trip too, and one dissolves into the other. */
+const dissolve = (landing, id, { width, height }, opening) => {
+  const own = landing.firstElementChild, size = landing.offsetWidth / width;
+  landing.querySelector('.twin')?.remove();
+  if (Math.abs(height * size - own.offsetHeight) < 2) return;
+  const twin = Object.assign(document.createElement('div'), { className: 'twin', inert: true, innerHTML: copyPlate(id, 't-') });
+  twin.style.cssText = `width:${width}px;transform:scale(${size})`;
+  landing.append(twin);
+  const [shown, gone] = opening ? [own, twin] : [twin, own], when = { duration: .2, delay: opening ? .05 : .14, ease: 'linear' };
+  animate(shown, { opacity: [0, 1] }, when);
+  animate(gone, { opacity: [1, 0] }, when).then(() => { if (opening) twin.remove(); });
+};
+/* Scrolling moves MathScan's lens on the homepage. In flight it goes on from there, or back to there. */
+const slideLens = (landing, id, opening) => {
+  const parts = '.ms-slab,.ms-under,.ms-answer';
+  const there = [...plateOf(id).querySelectorAll(parts)].map(el => { const { transform, opacity } = getComputedStyle(el); return { transform, opacity }; });
+  landing.querySelectorAll(parts).forEach((el, i) => el.animate(opening ? [there[i], {}] : [{}, there[i]], { duration: 480, easing: 'cubic-bezier(.3,.5,.2,1)', fill: 'both' }));
+};
+const linesOf = el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
 
-const arrive = (box, { id, part, plateFrom, nameFrom }) => {
+const arrive = (box, view) => {
+  const { id, part, plateFrom, nameFrom } = view;
   const title = box.querySelector('.title'), target = part && box.querySelector(`#${CSS.escape(part)}`), next = box.querySelector('a[data-next]');
   // Pressing Back right after Next brings back the same page before it has finished leaving.
   box.scrollTop = 0;
   next.removeAttribute('aria-busy');
   next.querySelector('b').style.visibility = '';
   if (target) {
-    box.scrollTop += rect(target).top - rect(box).top - 72;
+    box.scrollTop += rect(target).top - rect(box).top - UNDER;
     const focus = target.querySelector('.intake-run button') || target.querySelector('.part-title') || target;
     if (!focus.matches('button')) focus.tabIndex = -1;
     focus.focus({ preventScroll: true });
@@ -103,9 +133,14 @@ const arrive = (box, { id, part, plateFrom, nameFrom }) => {
   if (calm) return;
   const landing = box.querySelector('.landing'), appear = delay => ({ ...SPRING, delay, opacity: { duration: .3, delay } });
   animate(box.querySelectorAll('.columns,.onward,.plate-note,.intake-run,.intake-stages'), { opacity: [0, 1] }, { duration: .3, delay: nameFrom ? .36 : .2 });
-  if (plateFrom && onScreen(rect(landing))) flyIn(landing, plateFrom, plateFrom.width / rect(landing).width);
-  else animate(landing, { opacity: [0, 1], y: [40, 0] }, appear(nameFrom ? .26 : .14));
-  if (nameFrom) flyIn(title, nameFrom, nameFrom.size / parseFloat(getComputedStyle(title).fontSize));
+  if (plateFrom && onScreen(rect(landing))) {
+    view.flies = true;
+    flyIn(landing, plateFrom, plateFrom.width / rect(landing).width);
+    dissolve(landing, id, plateFrom, true);
+    slideLens(landing, id, true);
+  } else animate(landing, { opacity: [0, 1], y: [40, 0] }, appear(nameFrom ? .26 : .14));
+  // The name travels only if it breaks into the same lines in both places.
+  if (nameFrom?.lines === linesOf(title)) flyIn(title, nameFrom, nameFrom.size / parseFloat(getComputedStyle(title).fontSize));
   else animate(title, { opacity: [0, 1], y: [26, 0] }, appear(.08));
 };
 
@@ -121,7 +156,7 @@ const raise = () => {
 function Page({ view }) {
   const scroller = useRef(null);
   const plate = useMemo(() => ({ __html: copyPlate(view.id) }), [view.id]);
-  const kit = useMemo(() => ({ level: 2, Part, Rail, scroller, hold: view.nameFrom ? .3 : .12, mount: (box, name) => mount(box, name, view.pinAt) }), [view]);
+  const kit = useMemo(() => ({ level: 2, Part, Rail, scroller, hold: view.nameFrom ? .3 : .12, mount: (box, name) => endDemo = mount(box, name, view.pinAt) }), [view]);
   useLayoutEffect(() => { arrive(scroller.current, view); }, [view]);
   useEffect(() => {
     const box = scroller.current, bar = $('.reader-bar');
@@ -136,21 +171,28 @@ function Page({ view }) {
   const press = e => {
     const a = e.target.closest('a');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!live(view)) return e.preventDefault();
+    const href = a.getAttribute('href');
     if (a.dataset.next) {
       e.preventDefault();
       moveOn(a);
-    } else if (a.getAttribute('href').startsWith('#')) {
+    } else if (href.startsWith('/#')) { // a chapter of the page underneath
+      e.preventDefault();
+      goal = a.hash;
+      close();
+    } else if (href.startsWith('#')) {
       e.preventDefault();
       const part = scroller.current.querySelector(a.hash);
       history.replaceState(history.state, '', pathOf(view.id) + a.hash);
-      scroller.current.scrollBy({ top: rect(part).top - rect(scroller.current).top - 84, behavior: calm ? 'instant' : 'smooth' });
+      scroller.current.scrollBy({ top: rect(part).top - rect(scroller.current).top - UNDER, behavior: calm ? 'instant' : 'smooth' });
       part.tabIndex = -1;
       part.focus({ preventScroll: true });
     }
   };
   return (
     <motion.div className="scroller" data-study={view.id} ref={scroller} initial={false} animate={{ opacity: 1, transition: { duration: .14 } }} exit={{ opacity: 0, transition: { duration: .14 } }} onClick={press}>
-      <Kit.Provider value={kit}><Article id={view.id} plate={plate} /></Kit.Provider>
+      {/* The study leaves as one piece: without this, the parts inside it would hold it back until each had left too. */}
+      <PresenceContext.Provider value={null}><Kit.Provider value={kit}><Article id={view.id} plate={plate} /></Kit.Provider></PresenceContext.Provider>
     </motion.div>
   );
 }
@@ -162,7 +204,7 @@ function Reader({ view }) {
   return (
     <MotionConfig reducedMotion="user" transition={SPRING}>
       <div className="scrim" onClick={close} />
-      <motion.div className="sheet" drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .7 }} onDragEnd={letGo}>
+      <motion.div className="sheet" style={{ y: lift }} drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .7 }} onDragEnd={letGo}>
         <div className="sheet-back" />
         <AnimatePresence><Page key={view.id} view={view} /></AnimatePresence>
         <div className="reader-bar" onPointerDown={e => { if (e.pointerType !== 'mouse' && !e.target.closest('button')) drag.start(e); }}>
@@ -193,24 +235,24 @@ function show(next) {
     }
     const plate = plateOf(next.id), from = rect(plate);
     if (next.fly && onScreen(from)) next.plateFrom = from;
+    lift.set(0);
     page.classList.add('reading');
     dialog.showModal();
   }
   view = next;
   document.title = `${studies[next.id].name} — Atharv Sharma`;
   flushSync(() => root.render(<Reader view={view} />));
-  hide(view.plateFrom && !calm ? plateOf(view.id) : null);
+  hide(view.flies ? plateOf(view.id) : null);
 }
 
 export function open({ id, part, from, push }) {
   if (view) return;
-  opener = from ? { id, link: from } : null;
+  opener = from ? { id, link: from.matches('.cover') ? buttonOf(id) : from } : null;
   history.scrollRestoration = 'manual';
   const state = { reader: id, depth: push ? 1 : 0 }, url = pathOf(id) + (part ? `#${part}` : '');
   if (push) history.pushState(state, '', url); else history.replaceState(state, '', url);
   // The intake picks up where the pin was on the homepage, unless it was asked to run from the start.
-  const pin = !part && id === 'vex' ? parseFloat(getComputedStyle(plateOf(id).querySelector('.vd-pin')).offsetDistance) / 92 : 0;
-  show({ id, part, fly: true, pinAt: Math.min(1, Math.max(0, pin || 0)) });
+  show({ id, part, fly: true, pinAt: part ? 0 : Number(plateOf(id).dataset.at || 0) });
 }
 
 /* On to the next study. The press gets one frame to show before the heavier work starts. */
@@ -223,7 +265,7 @@ async function moveOn(link) {
   const name = link.querySelector('b'), { left, top } = rect(name);
   name.style.visibility = 'hidden'; // it carries on as the next title
   history.pushState({ reader: link.dataset.next, depth: (history.state?.depth || 0) + 1 }, '', link.href);
-  show({ id: link.dataset.next, nameFrom: { left, top, size: parseFloat(getComputedStyle(name).fontSize) } });
+  show({ id: link.dataset.next, nameFrom: { left, top, lines: linesOf(name), size: parseFloat(getComputedStyle(name).fontSize) } });
 }
 
 function close() {
@@ -231,25 +273,35 @@ function close() {
   const depth = history.state?.depth || 0;
   leave();
   if (depth) history.go(-depth);
-  else { history.replaceState(null, '', '/'); history.scrollRestoration = 'auto'; }
+  else history.replaceState(null, '', homePath);
 }
 
 async function leave() {
   if (!view || leaving) return;
   leaving = true;
+  lift.stop(); // a sheet let go halfway down stays there, so that what leaves it has firm ground
   // Right after "Next" the previous study is still on its way out, so ask for this one by name.
-  const { id } = view, plate = plateOf(id), box = $(`.scroller[data-study="${id}"]`), landing = box.querySelector('.landing');
-  if (opener?.id !== id) landOn(plate, linkFor(id));
+  const mine = view, { id } = view, plate = plateOf(id), box = $(`.scroller[data-study="${id}"]`), landing = box.querySelector('.landing');
+  settle(plate);
+  if (goal) document.querySelector(goal).scrollIntoView({ behavior: 'instant' });
+  else if (opener?.id !== id || !onScreen(rect(opener.link))) landOn(plate, linkFor(id)); // another study, or the window has changed shape
   if (!calm) {
     const now = rect(landing), there = rect(plate), down = narrow.matches ? { y: innerHeight } : { y: 70, opacity: 0 };
     const moves = [animate($('.scrim'), { opacity: 0 }, LEAVE), animate($('.reader-bar'), { opacity: 0 }, { duration: .14 }), animate($('.sheet-back'), down, LEAVE)];
-    if (onScreen(now) && onScreen(there)) {
+    if (!goal && onScreen(now) && onScreen(there)) {
       hide(plate);
       const m = new DOMMatrix(getComputedStyle(landing).transform);
       landing.style.transformOrigin = '0 0';
       const rest = box.querySelectorAll('.opener>:not(.opener-plate),.plate-note,.intake-run,.intake-stages,.columns,.onward');
       moves.push(animate(rest, { opacity: 0 }, { duration: .13 }));
       moves.push(animate(landing, { x: there.left - now.left + m.e, y: there.top - now.top + m.f, scale: there.width / now.width * m.a }, { ...FLIGHT, duration: .5 }));
+      dissolve(landing, id, there, false);
+      slideLens(landing, id, false);
+      if (id === 'vex') { // the pin goes back to where the page's scroll position puts it
+        const robot = box.querySelector('.intake');
+        endDemo?.();
+        moves.push(animate(Number(robot.dataset.at), Number(plate.dataset.at || 0), { duration: .45, ease: 'easeInOut', onUpdate: f => pose(robot, f) }));
+      }
     } else {
       hide(null);
       moves.push(animate(box, down, LEAVE));
@@ -257,29 +309,35 @@ async function leave() {
     // Closing never depends on an animation reporting back.
     await Promise.race([Promise.all(moves), new Promise(done => setTimeout(done, 900))]);
   }
-  finish();
+  if (view === mine) finish(); // unless the browser has closed it already
 }
 
 function finish() {
-  const link = linkFor(view.id);
+  const link = linkFor(view.id), landed = away;
   view = null;
   hide(null);
+  if (landed) animate(landed.querySelectorAll('.try'), { opacity: [0, 1] }, { duration: .3 });
   if (dialog.open) dialog.close();
   root.render(null);
   page.classList.remove('reading');
   document.title = homeTitle;
-  link?.focus({ preventScroll: true });
+  if (goal) {
+    // The address of the page underneath is back once the history has caught up.
+    const part = goal, go = () => { location.hash = part; };
+    goal = null;
+    if (location.pathname === homePath) go(); else addEventListener('popstate', go, { once: true });
+  } else link?.focus({ preventScroll: true });
   leaving = false;
-  if (moved) follow();
+  if (moved) follow(); else history.scrollRestoration = 'auto';
 }
 
 /* Back and Forward. While a study is closing they are remembered and followed afterwards. */
 function follow() {
-  const { reader } = history.state || {};
-  moved = leaving && !!reader;
+  const id = ORDER.find(id => pathOf(id) === location.pathname), part = location.hash.slice(1);
+  moved = leaving && !!id;
   if (leaving) return;
-  if (!reader) { history.scrollRestoration = 'auto'; leave(); }
-  else if (view) { if (view.id !== reader) show({ id: reader }); }
-  else if (studies[reader]) { opener = null; show({ id: reader, fly: true }); }
+  if (!id) { history.scrollRestoration = 'auto'; leave(); }
+  else if (!view) { opener = null; show({ id, part, fly: true }); }
+  else if (view.id !== id) show({ id, part });
 }
 addEventListener('popstate', follow);

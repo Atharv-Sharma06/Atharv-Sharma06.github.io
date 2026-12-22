@@ -9,8 +9,11 @@ html.reading[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
 .sheet{position:absolute;inset:14px max(2.6vw,calc(50vw - 860px)) 0}
 .sheet-back,.scroller,.reader-bar{border-radius:28px 28px 0 0}
 .sheet-back{position:absolute;inset:0;background:var(--bg);box-shadow:inset 0 1px 0 var(--edge),0 -24px 70px -20px rgb(4 14 16/.5)}
-.scroller{position:absolute;inset:0;padding-top:52px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--steel-3) transparent}
+.scroller{position:absolute;inset:0;padding-top:52px;scroll-padding-block:88px 24px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--steel-3) transparent}
 .reader .landing{position:relative;z-index:2}
+/* Added together, the two fading copies stay solid wherever they agree. */
+.twin{position:absolute;left:0;top:0;transform-origin:0 0;mix-blend-mode:plus-lighter}
+.is-ask .opener-plate .twin figcaption{margin-top:0;max-width:none}
 .part:focus{outline:0}
 
 .reader-bar{position:absolute;z-index:3;inset:0 0 auto;height:60px;display:flex;align-items:center;padding:0 clamp(8px,1vw,14px) 0 clamp(20px,5vw,88px);overflow:hidden;pointer-events:none}

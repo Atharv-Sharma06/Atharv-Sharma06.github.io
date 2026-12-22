@@ -4,6 +4,10 @@
 import { animate } from 'motion/mini';
 import { spring } from 'motion';
 import { createScene, INTRO } from './scene.js';
+import { cornerOf } from './stage.js';
+import { pose } from './intake.js';
+import { setMenu } from './menu.js';
+import { setTheme } from './theme.js';
 
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -13,58 +17,41 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = (area, key, value) => { try { if (value === undefined) return window[area].getItem(key); window[area].setItem(key, value); } catch { return null; } };
 const SPRING = { type: spring, bounce: .18, duration: .55 };
 
-/* ── theme ── */
-const themeButton = $('#theme');
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
-let scene = null;
-const showTheme = dark => {
-  root.dataset.theme = dark ? 'dark' : 'light';
-  themeButton.setAttribute('aria-pressed', String(dark));
-  for (const m of $$('meta[name=theme-color]')) m.content = dark ? '#0f1516' : '#eceeea';
-  showPosters();
-  scene?.theme(dark);
-};
-// Still pictures of the scene. They are added only when WebGL is missing or gives up.
-const showPosters = () => { for (const p of $$('[data-poster]')) p.src = `/assets/stage/${p.dataset.poster}-${root.dataset.theme}${p.dataset.size}.webp`; };
-themeButton.addEventListener('click', () => {
-  const dark = root.dataset.theme !== 'dark';
-  store('localStorage', 'portfolio-theme', dark ? 'dark' : 'light');
-  showTheme(dark);
-});
-systemDark.addEventListener('change', e => { if (!store('localStorage', 'portfolio-theme')) showTheme(e.matches); });
-
 /* ── the stage ── */
+let scene = null;
 const canvas = $('#stage');
-const usePosters = () => {
-  if (root.classList.contains('no-stage')) return;
+setTheme(dark => { scene?.theme(dark); });
+/* Without WebGL, or if it gives up, the stylesheet puts still pictures of the scene in its place. */
+const useStills = () => {
+  scene = null;
   root.classList.add('no-stage');
-  $('#replay').hidden = true;
-  for (const name of ['hero', 'contact']) {
-    const slot = $(`[data-stage=${name}]`), first = name === 'hero';
-    const picture = Object.assign(new Image(900, 900), { className: 'stage-poster', alt: '', loading: first ? 'eager' : 'lazy', fetchPriority: first ? 'high' : 'auto' });
-    picture.dataset.poster = name;
-    picture.dataset.size = Math.min(slot.clientWidth, slot.clientHeight) * devicePixelRatio > 620 ? '' : '-small';
-    slot.prepend(picture);
-  }
-  showPosters();
+  for (const id of ['#replay', '#inspect', '#layer-key']) $(id).hidden = true;
+  endIntro();
 };
-const endIntro = () => { delete root.dataset.intro; };
-const revealHero = () => { if (root.dataset.intro) { root.dataset.intro = 'reveal'; setTimeout(endIntro, 1500); } };
+let timer = 0; // the opening has one timer, so that an earlier opening can't end a later one
+const endIntro = () => { clearTimeout(timer); delete root.dataset.intro; };
+const revealHero = () => {
+  if (!root.dataset.intro) return;
+  root.dataset.intro = 'reveal';
+  clearTimeout(timer);
+  timer = setTimeout(endIntro, 1500);
+};
 
 const setStage = async () => {
   try { scene = await createScene(canvas, { dark: root.dataset.theme === 'dark', still: calm }); }
-  catch (e) { console.warn(e.message); scene = null; }
-  if (!scene) { usePosters(); endIntro(); return; }
+  catch (e) { console.warn(e.message); }
+  if (!scene) return useStills();
   canvas.scene = scene;
   scene.theme(root.dataset.theme === 'dark'); // it may have been switched in the meantime
-  canvas.addEventListener('stagelost', () => { scene = null; usePosters(); endIntro(); });
+  canvas.addEventListener('stagelost', useStills);
   if (root.dataset.intro === 'wait') playIntro(); else if (!calm) animate(canvas, { opacity: [0, 1] }, { duration: .5, ease: 'ease-out' });
   setInspect();
 };
 
 /* ── opening ── */
 const skip = $('#skip-intro');
-const SKIPS = ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'];
+// A press counts when it is let go. Any sooner, and the rest of it lands on whatever the opening was covering.
+const SKIPS = ['wheel', 'touchmove', 'keydown', 'click', 'scroll'];
 const skipIntro = e => {
   if (!scene?.playing || e?.key === 'Tab' || e?.key === 'Shift') return;
   scene.skip();
@@ -79,13 +66,22 @@ function playIntro() {
   for (const t of SKIPS) addEventListener(t, skipIntro, { passive: true });
   scene.play(revealHero, stopWaiting);
   // Whatever happens to the drawing, the page is readable a moment after the opening should have ended.
-  setTimeout(() => { if (root.dataset.intro === 'play') revealHero(); }, (INTRO.length + .8) * 1000);
+  clearTimeout(timer);
+  timer = setTimeout(() => { scene?.skip(); revealHero(); }, (INTRO.length + .8) * 1000);
 }
+// Nobody is watching once the tab is hidden. The page is simply there when they come back.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !scene?.playing) return;
+  scene.skip(.01);
+  stopWaiting();
+  endIntro();
+});
 skip.addEventListener('click', skipIntro);
 $('#replay').hidden = calm; // there is no opening to replay
 $('#replay').addEventListener('click', e => {
   if (!scene || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
+  clearTimeout(timer);
   root.dataset.intro = 'wait';
   scrollTo({ top: 0, behavior: 'instant' });
   requestAnimationFrame(() => requestAnimationFrame(() => { playIntro(); skip.focus({ preventScroll: true }); }));
@@ -93,22 +89,30 @@ $('#replay').addEventListener('click', e => {
 
 /* ── inspect the signature ── */
 function setInspect() {
-  const button = $('#inspect'), key = $('#layer-key'), labels = $$('li', key).reverse();
+  const button = $('#inspect'), key = $('#layer-key'), labels = $$('li', key), APART = 25;
   button.hidden = false;
-  scene.onFrame(s => {
+  scene.onFrame(({ stack }) => {
     if (key.hidden) return;
-    const slot = key.getBoundingClientRect(), box = canvas.getBoundingClientRect(), k = s.stack;
+    key.style.visibility = stack.alpha > .05 ? '' : 'hidden'; // on a phone the signature isn't in every chapter
+    const slot = key.getBoundingClientRect(), box = canvas.getBoundingClientRect(), edge = innerWidth - slot.left - 14;
+    const corners = [...stack.layers].reverse().map(l => { const [x, y] = cornerOf(stack, l); return [x + box.left - slot.left, y + box.top - slot.top]; });
+    // Each name sits level with its layer unless that would put it on top of its neighbour.
+    const rows = corners.map(c => c[1]);
+    for (let i = 1; i < rows.length; i++) rows[i] = Math.max(rows[i], rows[i - 1] + APART);
+    const over = (rows.at(-1) - corners.at(-1)[1]) / 2;
     labels.forEach((l, i) => {
-      const y = box.top - slot.top + k.y - k.layers[i].y * Math.cos(k.pitch) * k.unit * 1.3;
-      const x = box.left - slot.left + k.x + k.unit * 1.72;
-      l.style.transform = `translate(${Math.min(x, slot.width - l.offsetWidth + (innerWidth - slot.right) - 12).toFixed(1)}px, ${(y - 14 - k.unit * .1).toFixed(1)}px)`;
+      const [x, y] = corners[i], row = rows[i] - over, left = Math.min(x + Math.min(34, stack.unit * .3), edge - l.offsetWidth), dx = left - 7 - x, dy = row - y;
+      l.style.transform = `translate(${left.toFixed(1)}px, ${(row - l.offsetHeight / 2).toFixed(1)}px)`;
+      l.style.setProperty('--reach', `${Math.hypot(dx, dy).toFixed(1)}px`);
+      l.style.setProperty('--slant', `${Math.atan2(dy, dx).toFixed(3)}rad`);
     });
   });
   button.addEventListener('click', () => {
     const on = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(on));
     button.textContent = on ? 'Close layers' : 'Inspect layers';
-    key.hidden = !on;
+    // The names appear with the layers and stay with them until they have closed.
+    if (on) key.hidden = false; else setTimeout(() => { key.hidden = button.getAttribute('aria-expanded') !== 'true'; }, calm ? 0 : 260);
     requestAnimationFrame(() => key.classList.toggle('on', on));
     scene.inspect(on);
   });
@@ -119,7 +123,17 @@ const bar = $('#top'), mark = $('.chapter-mark');
 const links = $$('.chapters a'), menuLinks = $$('.menu-main>li>a');
 const chapters = links.map(a => $(a.hash));
 let tops = [], current = -1;
-const measure = () => { tops = chapters.map(c => c.getBoundingClientRect().top + scrollY); };
+const robot = $('[data-plate=vex]'), robotAt = { top: 0, height: 0 };
+const measure = () => {
+  tops = chapters.map(c => c.getBoundingClientRect().top + scrollY);
+  Object.assign(robotAt, { top: robot.offsetTop, height: robot.offsetHeight });
+  for (let el = robot.offsetParent; el; el = el.offsetParent) robotAt.top += el.offsetTop;
+};
+/* The robot takes in its pin while the drawing crosses the window. */
+const drive = () => {
+  const across = (scrollY + innerHeight - robotAt.top) / (innerHeight + robotAt.height);
+  if (across > 0 && across < 1) pose(robot, Math.min(1, Math.max(0, (across - .32) / .42)), across * 1.6);
+};
 const place = (a, first) => {
   const x = a.offsetLeft + parseFloat(getComputedStyle(a).paddingLeft), w = a.offsetWidth - 2 * parseFloat(getComputedStyle(a).paddingLeft);
   const to = `translateX(${x}px) scaleX(${w / 100})`;
@@ -140,33 +154,21 @@ const read = () => {
   if (now >= 0 && links[now].offsetWidth) place(links[now], first);
 };
 let reading = 0;
-addEventListener('scroll', () => { if (!reading) reading = requestAnimationFrame(() => { reading = 0; read(); }); }, { passive: true });
-new ResizeObserver(() => { measure(); current = -1; read(); }).observe(document.body);
+addEventListener('scroll', () => { if (!reading) reading = requestAnimationFrame(() => { reading = 0; read(); if (!calm) drive(); }); }, { passive: true });
+new ResizeObserver(() => { measure(); current = -2; read(); }).observe(document.body);
 
-/* ── menu ── */
-const menu = $('#menu'), menuOpen = $('#menu-open');
-menuOpen.addEventListener('click', () => {
-  menu.showModal();
-  root.style.overflow = 'hidden';
-  if (!calm) {
-    animate(menu, { opacity: [0, 1] }, { duration: .18 });
-    $$('.menu-main>li', menu).forEach((li, i) => animate(li, { transform: ['translateY(22px)', 'none'] }, { ...SPRING, delay: i * .035 }));
-  }
-});
-$('#menu-close').addEventListener('click', () => menu.close());
-menu.addEventListener('close', () => { root.style.overflow = ''; });
-menu.addEventListener('click', e => { if (e.target.closest('a')) menu.close(); });
-matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches && menu.open) menu.close(); });
+setMenu();
 
 /* ── entrances: things settle into place as they arrive; nothing is ever hidden ── */
 if (!calm && 'IntersectionObserver' in window) {
-  const groups = ['.plate', '.chapter-head>*', '.study-index li', '.pulls li', '.timeline li', '.plate-yare tbody tr', '.scale', '.trials-model', '.cascade'];
+  const groups = ['.frame', '.chapter-head>*', '.pulls li', '.timeline li', '.plate-yare tbody tr', '.scale', '.trials-model', '.cascade'];
   const seen = new IntersectionObserver(entries => {
     let n = 0;
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       seen.unobserve(e.target);
-      const big = e.target.matches('.plate');
+      if (!e.target.classList.contains('arriving')) continue; // closing a study has already put it in place
+      const big = e.target.matches('.frame');
       e.target.classList.add('seen');
       animate(e.target, { transform: ['var(--from)', 'none'] }, { type: spring, bounce: big ? .12 : .2, duration: big ? .95 : .7, delay: Math.min(n++, 6) * .055 })
         .then?.(() => { e.target.style.transform = ''; e.target.classList.remove('arriving'); });
@@ -188,7 +190,7 @@ const loadStyle = href => new Promise((ok, no) => {
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no });
   document.head.append(link);
 });
-const loadReader = () => reader ??= Promise.all([import(READER_JS), loadStyle(READER_CSS)]).then(([module]) => module).catch(e => { reader = null; throw e; });
+const loadReader = () => reader ??= Promise.all([import(READER_JS), loadStyle(READER_CSS)]).then(([module]) => { root.reader = true; return module; }).catch(e => { reader = null; throw e; });
 const painted = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
 const openStudy = async (id, from, push = true) => {
   const [name, part] = id.split('#');
@@ -220,14 +222,14 @@ if (!navigator.connection?.saveData) {
 const OLD = { mathscan: 'mathscan', vex: 'vex', quantifyai: 'quantifyai', yare: 'yare', 'earnings-study': 'earnings-calls', 'injection-sok': 'prompt-injection' };
 const MOVED = { builds: 'projects', papers: 'research', 'research-dossier': 'research', work: 'projects' };
 const followHash = () => {
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (OLD[h]) openStudy(OLD[h], null, false).catch(() => {});
+  const h = location.hash.slice(1), id = OLD[h];
+  if (id) openStudy(id, null, false).catch(() => location.replace($(`.button[data-open="${id}"]`).href));
   else if (MOVED[h]) $('#' + MOVED[h]).scrollIntoView();
 };
 addEventListener('hashchange', followHash);
 
 /* ── start ── */
-showTheme(root.dataset.theme === 'dark');
+history.scrollRestoration = 'auto'; // the reader turns it off, and that outlives a reload
 measure(); read();
 if (root.dataset.intro === 'wait') setStage();
 else requestAnimationFrame(() => setTimeout(setStage, 0));
