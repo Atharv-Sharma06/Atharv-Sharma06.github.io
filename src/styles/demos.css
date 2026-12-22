@@ -87,7 +87,7 @@
 html:not(.js) .intake-run{display:none}
 .intake .landing>:first-child .vex-key{display:none}
 
-@container (max-width:760px){
+@container (max-width:47.5rem){
   .js .demo,.js .demo[data-demo=market]{min-height:452px}
   .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr)}
   .ms-panel{padding-top:0}

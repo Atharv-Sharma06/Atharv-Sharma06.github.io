@@ -22,7 +22,7 @@
 /* Runs before first paint: theme, then whether this is a fresh visit that should see the opening. */
 (function(){
   var r=document.documentElement,choice,last=0,seen;
-  try{choice=localStorage.getItem('portfolio-theme');last=+localStorage.getItem('portfolio-intro')||0;seen=sessionStorage.getItem('portfolio-intro')}catch(e){}
+  try{choice=matchMedia('(forced-colors: active)').matches?null:localStorage.getItem('portfolio-theme');last=+localStorage.getItem('portfolio-intro')||0;seen=sessionStorage.getItem('portfolio-intro')}catch(e){}
   r.dataset.theme=choice||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
   r.classList.add('js');
   /* Forward, after a reload, can lead to a study with no reader here yet to open it. The server has that page too. */
@@ -272,7 +272,7 @@
     <div class="plate plate-quantifyai" data-plate="quantifyai">
       <picture>
         <source media="(max-width: 1100px)" srcset="/assets/quantifyai/spy-narrow.webp" width="736" height="764">
-        <img src="/assets/quantifyai/spy-wide.webp" srcset="/assets/quantifyai/spy-wide-960.webp 960w, /assets/quantifyai/spy-wide.webp 1664w" sizes="(max-width: 1180px) 92vw, 82vw" width="1664" height="758" loading="lazy" decoding="async" alt="Parts of QuantifyAI’s page for SPY: an attractiveness score of 60 out of 100, called a moderate signal, and a risk meter that reads moderate, with 15.8% volatility and a largest fall of 11.6%.">
+        <img src="/assets/quantifyai/spy-wide.webp" srcset="/assets/quantifyai/spy-wide-960.webp 960w, /assets/quantifyai/spy-wide.webp 1664w, /assets/quantifyai/spy-wide-2560.webp 2560w" sizes="(max-width: 1180px) 92vw, 82vw" width="1664" height="758" loading="lazy" decoding="async" alt="Parts of QuantifyAI’s page for SPY: an attractiveness score of 60 out of 100, called a moderate signal, and a risk meter that reads moderate, with 15.8% volatility and a largest fall of 11.6%.">
       </picture>
       <dl class="spy">
         <div><dt>Volatility</dt><dd>15.8% <small>a year</small></dd></div>

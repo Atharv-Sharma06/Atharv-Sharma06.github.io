@@ -50,14 +50,14 @@
 .spy{display:none}
 @media (max-width:1100px){
   .plate-quantifyai{display:grid;gap:clamp(6px,.75vw,12px)}
-  .spy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.9rem),1fr));align-content:center;gap:clamp(12px,2.4vw,34px) 14px;padding:18px 18px 32px;border-radius:clamp(10px,1.2vw,18px);background:#060a10;color:#e8ecea}
+  .spy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(5.9rem,34%)),1fr));align-content:center;gap:clamp(12px,2.4vw,34px) 14px;padding:18px 18px 32px;border-radius:clamp(10px,1.2vw,18px);background:#060a10;color:#e8ecea}
   .spy dt{font-size:.9375rem;line-height:1.35;color:#a9b6bd}
   .spy dd{font-size:clamp(1.5rem,4.2vw,2.75rem);line-height:1.2;font-weight:600;font-stretch:108%;letter-spacing:-.03em}
   .spy small{display:block;font-size:.8125rem;line-height:1.4;font-weight:400;font-stretch:100%;letter-spacing:0;color:#a9b6bd}
 }
 @media (min-width:541px) and (max-width:1100px){
-  .plate-quantifyai{grid-template-columns:minmax(0,25rem) minmax(0,1fr)}
-  .spy{grid-template-columns:repeat(2,minmax(0,1fr));padding:clamp(16px,3.4vw,40px)}
+  .plate-quantifyai{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))} /* under the picture where there is no room beside it */
+  .spy{grid-template-columns:repeat(2,minmax(0,1fr));padding:clamp(16px,3.4vw,40px);padding-bottom:max(32px,3.4vw)}
 }
 .plate-yare{container-type:inline-size;padding:clamp(18px,2.3vw,38px) clamp(18px,2.4vw,40px) clamp(14px,1.8vw,30px);border-radius:26px;background:linear-gradient(165deg,#24373a,#152225 45%,#101a1c);color:#e6edeb;box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255/.16)}
 .plate-yare table{width:100%;border-collapse:collapse;font-size:clamp(.875rem,2.47cqw,1.25rem)}
@@ -88,7 +88,11 @@
 .scale-ticks i:first-child{transform:none}.scale-ticks i:last-child{transform:translateX(-100%)}
 .trials{container-type:inline-size}
 .trials-grid{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0 2.3cqw;--cell:clamp(38px,5.14cqw,76px)}
-.trials-grid b{display:block;font-weight:600;height:36px}
+.trials-grid b{display:block;padding-bottom:8px;font-weight:600}
+/* A model's name, its boxes and its numbers share their rows with the labels at the side, so a name on two lines moves them all. */
+.trials-model{display:grid;grid-row:1/span 3;grid-template-rows:subgrid}
+.trials-rows,.trials-letters{grid-row:2}
+.trials-rows b{display:none}
 .trials-rows span{display:flex;align-items:center;height:var(--cell);font-size:.9375rem;color:var(--ink-2);white-space:nowrap}
 .cells{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:var(--cell)}
 .cells i{margin:0 4px 4px 0;border-radius:6px;background:var(--bg-deep);border:1px solid var(--mark)}
@@ -139,15 +143,14 @@
   .ms-print{font-size:26px}
   .vd-text{display:none}.vd-num{display:block}
   .plate-vex svg{width:108%;max-width:none;margin-left:-4%}
-  .vex-key{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 24px;margin-top:14px;counter-reset:k;font-size:.9375rem}
+  .vex-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7.5rem,34%)),max-content));justify-content:start;gap:4px 24px;margin-top:14px;counter-reset:k;font-size:.9375rem}
   .vex-key li{display:flex;gap:7px;line-height:1.4;counter-increment:k}.vex-key li::before{content:counter(k);font-weight:600;color:var(--copper)}
   .plate-yare{border-radius:20px}
   .trials-grid{grid-template-columns:.8rem repeat(3,minmax(0,1fr));gap:0 10px;--cell:clamp(22px,7vw,30px)}
-  .trials-grid b{height:30px;font-size:.875rem;line-height:22px;white-space:nowrap}
-  .trials-letters{display:block;padding-top:30px;font-size:.875rem;font-weight:600}
+  .trials-grid b{font-size:.875rem;line-height:1.57;white-space:nowrap}
+  .trials-letters{display:block;font-size:.875rem;font-weight:600}
   .trials-letters i{display:block;height:var(--cell);line-height:calc(var(--cell) - 2px);font-style:normal}
-  .trials-rows{grid-column:1/-1;order:5;display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 0 14px;counter-reset:r}
-  .trials-rows b{display:none}
+  .trials-rows{grid-area:auto/1/auto/-1;order:5;display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 0 14px;counter-reset:r}
   .trials-rows span{height:auto;color:var(--ink)}
   .trials-rows span{counter-increment:r}
   .trials-rows span::before{content:counter(r,upper-alpha);margin-right:7px;font-weight:600}

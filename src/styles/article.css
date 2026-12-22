@@ -1,6 +1,6 @@
 /* Case studies and research pages. The article sizes itself to its own width,
    so it looks the same as a page and inside the homepage's reader. */
-.article{container-type:inline-size;overflow-wrap:break-word;--pad:clamp(20px,5vw,88px)}
+.article{container-type:inline-size;overflow-wrap:break-word;--pad:clamp(20px,5vw,96px)}
 .opener,.columns,.onward-in{padding-inline:var(--pad)}
 
 /* ── opener ── */
@@ -71,15 +71,21 @@
 .points:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
 .point-title{font-size:1.25rem;line-height:1.28;letter-spacing:-.02em;font-weight:600;font-stretch:104%}
 .points p{margin-top:8px;color:var(--ink-2);max-width:32em}
-.steps{display:grid;gap:clamp(22px,2.8cqw,44px);margin-top:clamp(24px,3cqw,48px);counter-reset:s}
-.steps li{counter-increment:s}
-.steps li::before{content:counter(s);display:block;margin-bottom:10px;font-size:clamp(2rem,3.4cqw,3rem);font-weight:600;font-stretch:114%;letter-spacing:-.05em;line-height:1;color:var(--copper)}
+.steps-box{container:steps/inline-size;margin-top:clamp(24px,3cqw,48px)}
+.steps{display:grid;gap:clamp(22px,4cqw,44px);counter-reset:s}
+.steps li{align-content:start;counter-increment:s}
+.steps li::before{content:counter(s);display:block;margin-bottom:10px;font-size:clamp(2rem,5cqw,3rem);font-weight:600;font-stretch:114%;letter-spacing:-.05em;line-height:1;color:var(--copper)}
 .steps b{font-weight:600;font-size:1.125rem;letter-spacing:-.014em}
 .steps p{margin-top:5px;color:var(--ink-2);max-width:34em}
 
-@container (min-width:560px){.steps{grid-template-columns:1fr 1fr}}
-@container (min-width:860px){.steps:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container (min-width:1240px){.steps:not(:has(>:nth-child(3):last-child)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Three steps stand below each other or side by side, never two and one. */
+@container steps (min-width:32rem){.steps:not(:has(>:nth-child(3):last-child)){grid-template-columns:1fr 1fr}}
+@container steps (min-width:38rem){.steps:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container steps (max-width:37.99rem){
+  .steps li{display:grid;grid-template-columns:2.6rem minmax(0,1fr)}
+  .steps li::before{grid-row:1/3;margin:0}
+}
+@container steps (min-width:58rem){.steps:not(:has(>:nth-child(3):last-child)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ── the real app ── */
 .screens{display:grid;gap:clamp(16px,2.2cqw,28px)}
@@ -103,7 +109,8 @@
 .record-fields>div+div{box-shadow:0 -1px 0 var(--line-soft)}
 .record-fields dt{color:var(--ink-2)}
 .record-fields .right dd{color:var(--copper);font-weight:600}
-@container (min-width:53.75rem){
+/* Once the list of parts stands at the side, three across need a wider page. */
+@container ((min-width:53.75rem) and (max-width:999.9px)) or (min-width:76rem){
   .record{grid-template-columns:minmax(0,4fr) 8rem minmax(0,6fr);align-items:center;gap:clamp(18px,2.4cqw,36px)}
   .record figcaption{grid-column:1/-1;margin-top:6px}
   .record-ask::after{width:64px;height:14px;clip-path:polygon(0 43%,78% 43%,78% 0,100% 50%,78% 100%,78% 57%,0 57%)}
@@ -171,7 +178,7 @@
 .part .kin p{margin-top:18px;color:var(--ink-2)}
 .part .kin p b{color:var(--ink)}
 .kin.loose{background:none;box-shadow:none;outline:1.5px dashed var(--ink-2);outline-offset:-1.5px}
-@container (min-width:760px){.ancestry{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}.ancestry figcaption{grid-column:1/-1;margin-top:0}}
+@container (min-width:47.5rem){.ancestry{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}.ancestry figcaption{grid-column:1/-1;margin-top:0}}
 
 /* ── this year against last ── */
 .years svg{width:min(100%,760px);height:auto}
@@ -207,11 +214,11 @@
 .part .lane p{display:flex;flex-wrap:wrap;gap:0 .5em;max-width:none;line-height:1.4}
 .lane p span{color:var(--ink-2)}
 .lane>div{position:relative;height:40px;margin-top:6px;background:linear-gradient(var(--line),var(--line)) 34% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 70% 0/1px 100% no-repeat}
-.lane>div span{position:absolute;inset:0 calc((100 - var(--to))*1% + 2px) 0 calc(var(--from)*1% + 2px);display:grid;place-items:center;border-radius:7px;font-weight:550;font-size:.9375rem;white-space:nowrap}
+.lane>div span{position:absolute;inset:0 calc((100 - var(--to))*1% + 2px) 0 calc(var(--from)*1% + 2px);display:grid;place-items:center;border-radius:7px;font-weight:550;font-size:min(.9375rem,4.6cqw);white-space:nowrap}
 .lane-yours{background:var(--copper);color:var(--on-ink)}
 .lane-runs{background:color-mix(in srgb,var(--ink) 15%,var(--raise))}
 .lane-waits{border:1.5px dashed var(--ink-2);color:var(--ink-2)}
-@container (min-width:760px){.lane{display:grid;grid-template-columns:13rem minmax(0,1fr);align-items:center}.lane>div{margin-top:0}.part .lane p{display:block}.lane p b{display:block}}
+@container (min-width:47.5rem){.lane{display:grid;grid-template-columns:13rem minmax(0,1fr);align-items:center}.lane>div{margin-top:0}.part .lane p{display:block}.lane p b{display:block}}
 
 /* ── how often the shortcut works ── */
 .shortcut{max-width:900px}
@@ -237,7 +244,7 @@
 /* ── on to the next one ── */
 .onward{position:relative;margin-top:clamp(64px,8cqw,132px);padding-bottom:clamp(40px,5cqw,80px)}
 /* The homepage's spiral, laid on its side. It slides along its own length as it passes, which looks like turning. */
-.ribbon{height:clamp(132px,21cqw,360px);margin-bottom:clamp(20px,3cqw,48px);overflow:clip}
+.ribbon{height:max(132px,21cqw);margin-bottom:clamp(20px,3cqw,48px);overflow:clip}
 .ribbon img{width:108%;max-width:none;height:100%;object-fit:cover}
 .ribbon .for-dark,:root[data-theme=dark] .ribbon .for-light{display:none}
 :root[data-theme=dark] .ribbon .for-dark{display:block}
@@ -258,7 +265,7 @@
   }
 }
 
-@container (max-width:759px){
+@container (max-width:47.49rem){
   .rules :is(tr>*:first-child){width:6.6rem}
   .rules caption,.shortcut caption{font-size:1rem}
   .shortcut tbody tr{display:block;position:relative;padding-bottom:16px}
@@ -268,8 +275,6 @@
   .shortcut td b{left:auto;right:0;top:0;transform:none}
   .shortcut td::after{top:26px;bottom:8px}
   .years text{font-size:27px}
-  .steps li{display:grid;grid-template-columns:2.6rem minmax(0,1fr)}
-  .steps li::before{grid-row:1/3;margin:0}
   .facts>div{grid-template-columns:6.4rem minmax(0,1fr)}
   .record-fields>div{grid-template-columns:minmax(0,1fr);gap:0}
 }
@@ -282,23 +287,27 @@
   .facts>div{grid-template-columns:minmax(0,1fr);gap:0}
   .record .hand{white-space:normal}
   .ms-work .hand{font-size:1.55rem}
-  .trials-grid b{height:auto;font-size:.75rem;white-space:normal}
-  .trials-letters{padding-top:22px}
+  .trials-grid b{font-size:.75rem;white-space:normal}
+  .rules tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rules :is(tr>*:first-child){grid-column:1/-1;width:auto;padding-top:6px}
   .kin ul ul ul{margin-left:-14px}
 }
 
 /* ── the standalone page around it ── */
 .page main{position:relative;padding-top:var(--bar);min-height:80vh;overflow:clip}
-.page .foot{padding-inline:clamp(20px,5vw,88px)}
-.lost{padding:clamp(48px,9vw,140px) clamp(20px,5vw,88px)}
+.lost{padding:clamp(48px,9vw,140px) clamp(20px,5vw,96px)}
 .lost h1{font-size:clamp(3rem,8vw,7rem);line-height:.94;letter-spacing:-.05em;font-stretch:113%}
 .lost>p{margin-top:24px;font-size:1.25rem;line-height:1.45}
 .lost ul{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:10px;max-width:46rem}
 .lost .actions{margin-top:28px}
 @media (max-width:620px){.article .plate-vex svg{width:108%;margin-left:-4%}}
-/* A phone on its side: the drawing and what drives it share the screen. */
+/* A phone on its side: each drawing fits on the screen, and the robot shares it with what drives it. The box is
+   made narrower, not the drawing in it, so that a copy flying in or out has the same shape. */
 @media (max-height:500px) and (min-width:501px) and (max-width:1179px){
-  .article .plate-vex svg{max-height:calc(100svh - 96px)}
+  .intake .landing{width:min(100%,(100svh - 96px)*1.895);margin-inline:auto}
+  .of-mathscan .landing{width:min(100%,(100svh - 84px)*1.31);margin-inline:auto}
+  .nip svg{width:min(100%,620px,(100svh - 84px)*1.01);margin-inline:auto}
+  @media (min-width:621px){.of-cascadebench .landing{width:min(100%,(100svh - 84px)*1.21);margin-inline:auto}}
   .title{font-size:clamp(2.5rem,7cqw,4rem)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}

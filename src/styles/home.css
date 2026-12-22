@@ -3,7 +3,7 @@
 main{position:relative;z-index:1;--gutter:clamp(20px,5vw,96px);--right:var(--gutter)}
 main>section{padding-inline:var(--gutter) var(--right)}
 .chapter-head{display:grid;gap:18px}
-.chapter-head h2,.research-open h2{font-size:clamp(2.75rem,6.4vw,6rem);line-height:.96;letter-spacing:-.042em;font-stretch:112%}
+.chapter-head h2,.research-open h2{font-size:min(clamp(2.75rem,6.4vw,6rem),16vw);line-height:.96;letter-spacing:-.042em;font-stretch:112%}
 .chapter-head p{max-width:46ch;color:var(--ink-2);font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.5}
 
 /* ── hero ── */
@@ -96,7 +96,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 .frame{position:relative;min-width:0}
 .cover{position:absolute;z-index:1;inset:0;border-radius:26px}
 .work:has(.cover:hover) .button{background:var(--button-hover)}
-.work h3{font-size:clamp(2.25rem,4.3vw,4.25rem);line-height:.98;letter-spacing:-.04em;font-stretch:112%}
+.work h3{font-size:min(clamp(2.25rem,4.3vw,4.25rem),16vw);line-height:.98;letter-spacing:-.04em;font-stretch:112%}
 .work-lead{margin-top:clamp(14px,1.6vw,24px);font-size:clamp(1.125rem,1.45vw,1.3125rem);line-height:1.46;letter-spacing:-.008em;max-width:34em}
 .work-fact{margin-top:12px;color:var(--ink-2);max-width:36em}
 .work .actions{margin-top:clamp(20px,2vw,30px)}
@@ -123,7 +123,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 .study-name{font-weight:600}
 .study-name span{margin-left:.7em;font-weight:400;color:var(--ink-2)}
 .study h3{margin-top:16px;font:italic 400 clamp(1.75rem,3.25vw,3.25rem)/1.12 var(--ask);letter-spacing:-.018em;max-width:23em;text-wrap:balance}
-:is(.work,.study) h3 a{text-decoration:none;transition:color .2s}
+:is(.work,.study) h3 a{display:inline-block;text-decoration:none;transition:color .2s}
 :is(.work,.study) h3 a:is(:hover,[aria-busy=true]){color:var(--copper)}
 .study-text p+p{margin-top:14px}
 .study-text .actions{margin-top:26px!important}
@@ -179,7 +179,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 .contact{position:relative;margin-top:clamp(56px,9vh,100px);min-height:min(100svh,940px);display:grid;align-items:center;padding-block:60px}
 .contact .stage-slot{position:absolute;left:47%;right:9%;top:0;bottom:0;pointer-events:none}
 .contact-text{max-width:min(54%,54rem)}
-.contact h2{font-size:clamp(2.25rem,4vw,4.25rem);letter-spacing:-.04em;line-height:1.02;font-stretch:110%}
+.contact h2{font-size:min(clamp(2.25rem,4vw,4.25rem),16vw);letter-spacing:-.04em;line-height:1.02;font-stretch:110%}
 .contact .actions{margin-top:clamp(24px,3vw,44px)}
 .button.big{min-height:58px;padding-inline:26px;font-size:clamp(1.0625rem,1.4vw,1.25rem);border-radius:15px;overflow-wrap:anywhere}
 .elsewhere{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:18px}
@@ -219,7 +219,6 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .work-vex :is(.work-fact,.actions),.work-quantifyai .actions{grid-column:auto}
   /* One column: every project reads picture first, then its text. */
   .work-vex{gap:28px}
-  .work-vex,.work-yare{reading-flow:grid-order}
   .work-vex .frame,.work-yare .frame{order:-1}
   .frame:has(.try){margin-bottom:26px}
   .work-vex .work-lead,.work-quantifyai .work-lead{margin-top:14px}
@@ -273,7 +272,6 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .chapter-head h2,.research-open h2,.work h3,.contact h2{font-size:1.75rem;font-stretch:100%}
   .study h3{font-size:1.5rem}
   .button{padding:8px 14px;overflow-wrap:anywhere}
-  .vex-key{grid-template-columns:minmax(0,1fr)}
   .resume{flex-wrap:wrap}
 }
 /* A phone on its side: the picture, its button and the words fit on one short screen. */
@@ -290,7 +288,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .proof{max-width:54%}
   .work-mathscan,.work-yare,.study-cascade{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
   .work-yare .frame{order:0}
-  .plate-vex svg{max-height:calc(100svh - 84px)}
+  .plate-vex{width:min(100%,(100svh - 84px)*1.895);margin-inline:auto}
   .contact .stage-slot{left:54%}
   /* The smallest of them: what is printed in the drawings grows, so it can still be read. */
   @media (max-width:820px){
@@ -303,7 +301,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   }
 }
 /* short, wide windows: keep the whole hero on screen */
-@media (min-width:1180px) and (max-height:800px){h1{font-size:clamp(5rem,16.5vh,8.5rem)}.hero{padding-bottom:20px}.hero .lead{font-size:1.25rem;max-width:33em}.hero-body{max-width:min(36rem,49vw)}}
+@media (min-width:1180px) and (max-height:800px){h1{font-size:clamp(min(5rem,10.2vw),16.5vh,8.5rem)}.hero{padding-bottom:20px}.hero .lead{font-size:1.25rem;max-width:36rem}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
 @media print{#stage,.opening,.stage-slot,.try,.cover,#replay{display:none!important}.arriving{transform:none!important}}

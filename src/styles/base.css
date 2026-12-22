@@ -38,6 +38,7 @@
   --shadow:0 1px 1px rgb(0 0 0/.3),0 24px 50px -20px rgb(0 0 0/.7);
 }}
 /* On paper: no controls, buttons in outline, and drawings with their own colours, which browsers would otherwise leave out. */
+@page{margin:14mm 12mm}
 @media print{.skip,.bar{display:none!important}h1,h2,h3,h4{break-after:avoid}figure,.frame,.plate,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
@@ -91,6 +92,9 @@ html:not(.js) #theme{display:none}
   .article input[type=range],.scale-plot,.power-plot,.lanes,.cells,.rules td span,.shortcut td,.procs,.mem,.rail-mark,.chapter-mark,.progress,.reader-progress,.layer-key li,.cascade-key li{forced-color-adjust:none}
   .scale-plot :is(b,i,span),.power-plot :is(b,i,span),.lanes :is(b,p,span),.rules td span,.shortcut td b,.layer-key li,.cascade-key li{color:CanvasText}
   .article input[type=range]{--rail:CanvasText}
+  .lanes .lane-yours{color:var(--on-ink)}
+  .onward nav span{position:relative} /* above the plate that browsers paint behind the large title */
+  #theme{display:none} /* the contrast theme decides */
   .ext::after{forced-color-adjust:none;background:LinkText}
   .chapters a[aria-current],.rail a[aria-current],.menu a[aria-current],.intake-stages .now b{text-decoration:underline}
 }

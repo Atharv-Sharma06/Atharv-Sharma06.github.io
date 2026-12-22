@@ -171,6 +171,18 @@ new ResizeObserver(() => { measure(); current = -2; read(); }).observe(document.
 
 setMenu();
 
+/* In one column every project reads picture first. The keyboard and screen readers go by the order of the page itself, so the picture is moved there as well. */
+const column = matchMedia('(max-width: 900px)');
+const setOrder = () => {
+  for (const card of $$('.work-vex, .work-yare')) {
+    const frame = $('.frame', card), held = frame.contains(document.activeElement) && document.activeElement;
+    card[column.matches ? 'prepend' : 'append'](frame);
+    if (held) held.focus({ preventScroll: true }); // moving it drops the focus
+  }
+};
+setOrder();
+column.addEventListener('change', setOrder);
+
 /* ── entrances: things settle into place as they arrive; nothing is ever hidden ── */
 if (!calm && 'IntersectionObserver' in window) {
   const groups = ['.frame', '.chapter-head>*', '.pulls li', '.timeline li', '.plate-yare tbody tr', '.scale', '.trials-model', '.cascade'];

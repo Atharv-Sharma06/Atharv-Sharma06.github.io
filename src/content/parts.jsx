@@ -30,7 +30,7 @@ export const Points = ({ items }) => (
 );
 
 export const Steps = ({ items }) => (
-  <ol className="steps">{items.map(([title, body]) => <li key={title}><b>{title}</b><p>{keep(body)}</p></li>)}</ol>
+  <div className="steps-box"><ol className="steps">{items.map(([title, body]) => <li key={title}><b>{title}</b><p>{keep(body)}</p></li>)}</ol></div>
 );
 
 /* A working demo from widgets.js, mounted in the browser. */

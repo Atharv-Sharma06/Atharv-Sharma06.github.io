@@ -3,7 +3,8 @@
 .bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 -1px 0 var(--edge),0 1px 0 rgb(20 40 42/.07);opacity:0;transition:opacity .3s}
 .bar.lifted::before{opacity:1}
 .bar .logo{padding:10px 0}
-.chapters{position:relative;margin-left:clamp(8px,1.6vw,28px)}
+/* With wider letter spacing than ours the links scroll sideways, and the button beside them stays whole. */
+.chapters{position:relative;min-width:0;margin-left:clamp(8px,1.6vw,28px);overflow-x:auto;scrollbar-width:none}
 .chapters ul{display:flex}
 .chapters a{display:flex;align-items:center;height:var(--bar);padding:0 clamp(10px,1.15vw,18px);font-size:.9375rem;font-weight:500;white-space:nowrap;color:var(--ink-2);text-decoration:none;transition:color .2s}
 .chapters a:hover,.chapters a[aria-current]{color:var(--ink)}
@@ -24,9 +25,9 @@
 .back+.mail{margin-left:12px}
 
 .menu-button{display:none;min-height:44px;padding:0 4px 0 12px;font-weight:600;font-size:1rem}
-.menu{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0 20px 20px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+.menu{flex-direction:column;container-type:inline-size;scroll-padding-block:calc(var(--bar) + 8px) 12px;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0 20px 20px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
 .menu{opacity:0;transition:opacity .14s,display .14s allow-discrete,overlay .14s allow-discrete}
-.menu[open]{display:flex;flex-direction:column;opacity:1;animation:menu-in .18s}
+.menu[open]{display:flex;opacity:1;animation:menu-in .18s}
 .menu::backdrop{background:none}
 .menu-head{position:sticky;z-index:1;top:0;display:flex;flex:none;align-items:center;justify-content:space-between;min-height:var(--bar);background:var(--bg)}
 .menu .menu-button{display:block}
@@ -56,7 +57,10 @@
     .menu-main ul a{min-height:40px}
   }
 }
+/* In a menu this narrow for its text, everything goes in one column. */
+@container (max-width:24rem){.menu-main{display:block}}
+@container (max-width:12rem){.menu-main ul{grid-template-columns:minmax(0,1fr)}}
 @container bar (max-width:18.75rem){.back{display:none}}
 /* Without the script the menu can't open, so the chapter links stay, in a row that scrolls sideways. */
-html:not(.js) .chapters{display:block;min-width:0;margin-left:0;overflow-x:auto;scrollbar-width:none}
-@media (max-width:260px){.bar{gap:8px;padding-inline:12px}.tools{gap:4px}.menu-button{padding-left:6px}.menu-main ul{grid-template-columns:1fr}}
+html:not(.js) .chapters{display:block;margin-left:0}
+@media (max-width:260px){.bar{gap:8px;padding-inline:12px}.tools{gap:4px}.menu-button{padding-left:6px}}

@@ -1,7 +1,9 @@
 /* Light or dark, for the page and for what the browser draws around it. */
 export function setTheme(changed = () => {}) {
   const root = document.documentElement, button = document.querySelector('#theme');
-  const saved = () => { try { return localStorage.getItem('portfolio-theme'); } catch { return null; } };
+  const system = matchMedia('(prefers-color-scheme: dark)'), contrast = matchMedia('(forced-colors: active)');
+  // A contrast theme is light or dark by itself, and the drawings have to match it. A choice made here waits until it is off.
+  const saved = () => { try { return contrast.matches ? null : localStorage.getItem('portfolio-theme'); } catch { return null; } };
   const show = dark => {
     // Everything changes in one frame. A fade between the two would pass through text the colour of its ground.
     root.classList.add('switching');
@@ -16,8 +18,10 @@ export function setTheme(changed = () => {}) {
     try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch { /* storage is blocked */ }
     show(dark);
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!saved()) show(e.matches); });
+  const follow = () => { const now = saved() || (system.matches ? 'dark' : 'light'); if (now !== root.dataset.theme) show(now === 'dark'); };
+  system.addEventListener('change', follow);
+  contrast.addEventListener('change', follow);
   // Back can bring this page out of memory as it was, before the theme was changed on another one.
-  addEventListener('pageshow', e => { if (e.persisted && saved() && saved() !== root.dataset.theme) show(saved() === 'dark'); });
+  addEventListener('pageshow', e => { if (e.persisted) follow(); });
   show(root.dataset.theme === 'dark');
 }
