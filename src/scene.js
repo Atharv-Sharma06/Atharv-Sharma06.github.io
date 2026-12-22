@@ -257,6 +257,9 @@ export async function createScene(canvas, { dark, still }) {
     lean.tx = e.clientX / W * 2 - 1; lean.ty = e.clientY / H * 2 - 1;
     if (scroll < H || scroll > page - H * 2) request();
   };
+  // This draws once, so a shader failure surfaces here, where the caller can fall back, and before anything listens.
+  measure();
+
   addEventListener('scroll', onScroll, { passive: true });
   if (!still) addEventListener('pointermove', onPointer, { passive: true });
   const watcher = new ResizeObserver(measure);
@@ -266,9 +269,6 @@ export async function createScene(canvas, { dark, still }) {
   const watchDensity = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { measure(); watchDensity(); }, { once: true });
   watchDensity();
   canvas.addEventListener('webglcontextlost', () => { canvas.dispatchEvent(new CustomEvent('stagelost', { bubbles: true })); });
-
-  // This draws once, so a shader failure surfaces here, where the caller can fall back.
-  measure();
 
   return {
     measure,

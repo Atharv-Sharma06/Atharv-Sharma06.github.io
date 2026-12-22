@@ -12,9 +12,11 @@ const isFile = async f => { try { return (await stat(f)).isFile(); } catch { ret
 
 export const serve = port => new Promise(ready => {
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://localhost');
-    let file = path.join(root, path.normalize(decodeURIComponent(url.pathname)));
-    let status = 200;
+    let url, file, status = 200;
+    try {
+      url = new URL(req.url, 'http://localhost');
+      file = path.join(root, path.normalize(decodeURIComponent(url.pathname)));
+    } catch { res.writeHead(400).end(); return; }
     if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
     if (url.pathname.endsWith('/')) file = path.join(file, 'index.html');
     else if (!(await isFile(file))) {

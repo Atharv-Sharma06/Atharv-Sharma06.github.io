@@ -2,8 +2,9 @@
 export function setTheme(changed = () => {}) {
   const root = document.documentElement, button = document.querySelector('#theme');
   const system = matchMedia('(prefers-color-scheme: dark)'), contrast = matchMedia('(forced-colors: active)');
+  let chosen = null; // for browsers that aren't allowed to keep it
   // A contrast theme is light or dark by itself, and the drawings have to match it. A choice made here waits until it is off.
-  const saved = () => { try { return contrast.matches ? null : localStorage.getItem('portfolio-theme'); } catch { return null; } };
+  const saved = () => { if (contrast.matches) return null; try { return localStorage.getItem('portfolio-theme'); } catch { return chosen; } };
   const show = dark => {
     // Everything changes in one frame. A fade between the two would pass through text the colour of its ground.
     root.classList.add('switching');
@@ -15,7 +16,8 @@ export function setTheme(changed = () => {}) {
   };
   button.addEventListener('click', () => {
     const dark = root.dataset.theme !== 'dark';
-    try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch { /* storage is blocked */ }
+    chosen = dark ? 'dark' : 'light';
+    try { localStorage.setItem('portfolio-theme', chosen); } catch { /* storage is blocked */ }
     show(dark);
   });
   const follow = () => { const now = saved() || (system.matches ? 'dark' : 'light'); if (now !== root.dataset.theme) show(now === 'dark'); };
