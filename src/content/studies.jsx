@@ -27,12 +27,13 @@ export const studies = {
       </>, 'wide'],
       ['how', 'How it works', <>
         <p>The student takes a photo or picks one already on the phone. The app sends it once, with instructions to find every problem on the page, work out the answer and compare it with what was written. The reply has to arrive in a fixed format, so the app can show one result per problem.</p>
+        <p>This page describes the code as of April 2026. The version on the App Store is older and may work differently in places.</p>
         <Record />
       </>, 'wide'],
       ['decisions', 'Decisions that shaped it', <Points items={[
         ['One request per photo', 'Reading, grading and explaining come back together, so there’s only one wait. The cost is that a misread digit carries through to the grade. That’s why each result shows the problem as the app read it.'],
         ['Lenient about formatting', '“x = 4”, “4” and “4.0” count as the same answer. When a square root or a quadratic has two answers, either one is accepted.'],
-        ['Smaller photos, shorter replies', 'An update to the code in April 2026 lowers the image detail, shrinks the camera output and caps the length of the reply, to make scans faster. It’s newer than the version on the App Store.'],
+        ['Smaller photos, shorter replies', 'An update to the code in April 2026 lowers the image detail, shrinks the camera output and caps the length of the reply, to make scans faster.'],
       ]} />, 'wide'],
       ['hard', 'What was hard', <Points items={[
         ['Requests that fail', 'A request gets 60 seconds. If it fails, the app tries again, up to three times in all, and waits longer before each attempt.'],
@@ -74,7 +75,7 @@ export const studies = {
     lead: 'A free stock-research site for first-time investors. It scores how a stock’s past year looks, shows its risk on a separate meter, then has GPT-4o mini explain the numbers in plain English.',
     links: [['Live site', 'https://quantifyai-by-as.netlify.app'], ['Code', GITHUB + 'ai-investment-assistant']],
     facts: [['My part', 'Built solo for the hackathon, with AI coding tools. An AI agent wrote the September 2026 data-source update, which I merged'], ['Status', 'Live, on Netlify'], ['Recognition', '1st place, Education, Minorities in STEM hackathon'], ['Built with', 'Next.js, TypeScript, GPT-4o mini']],
-    plateNote: 'Parts of QuantifyAI’s own page for SPY, an S&P 500 fund, captured December 21, 2026. The figures cover one year.',
+    plateNote: 'From QuantifyAI’s own page for SPY, an S&P 500 fund, captured December 21, 2026. The figures cover one year.',
     parts: [
       ['problem', 'The problem', <p className="big">Finance sites often show volatility and drawdown without saying what they mean. A chatbot will explain them, but it may not be looking at real numbers. QuantifyAI does the two jobs in order: calculate first, then explain.</p>, 'statement'],
       ['how', 'How it works', <><p>A search for a stock goes through four stages. Only the last one uses a language model.</p><Pipeline /></>, 'wide'],
@@ -89,7 +90,7 @@ export const studies = {
       ]} />, 'wide'],
       ['decisions', 'Decisions that shaped it', <Points items={[
         ['The model never does the math', 'It receives numbers that are already calculated and is asked to explain them and give a view.'],
-        ['Sample data says it’s sample data', 'If every source fails, the site shows made-up prices under a banner with the reason. If a ticker doesn’t exist, it says so and suggests close matches.'],
+        ['A failed search says so', 'If every source fails for a stock you search, the site shows made-up prices under a banner with the reason. If a ticker doesn’t exist, it says so and suggests close matches. The moving price strip is random decoration, and the dashboard doesn’t mark the rows it fills with sample figures.'],
       ]} />, 'wide'],
       ['demo', 'Explore risk', <>
         <p>Twenty days of made-up prices. Move the slider to see how a portfolio can be up overall and still sit below its peak. It was made for this page and isn’t part of QuantifyAI.</p>
@@ -144,7 +145,7 @@ export const studies = {
     ask: 'When a company changes how it talks about its business, does its stock behave differently?',
     lead: 'This study can’t tell. The first estimate is 1.27% a month, and a sample this size could reliably detect only an effect of about 6% or more.',
     links: [['Preprint on Zenodo', PREPRINT]],
-    facts: [['My part', 'Sole author. AI helped build the data pipeline'], ['Status', 'Preprint, revised October 2026. Major revision requested at the National High School Journal of Science (NHSJS), not accepted'], ['Sample', '24 firms, 358 firm-quarters, 2018 to 2024']],
+    facts: [['My part', 'Sole author. AI helped build the data pipeline'], ['Status', 'Preprint, revised October 2026. Major revision requested at the National High School Journal of Science (NHSJS), not accepted'], ['Sample', '358 earnings calls from 24 companies, 2018 to 2024']],
     plateNote: 'From the first version of the paper. The corrected figure isn’t published yet.',
     parts: [
       ['idea', 'Where the idea comes from', <p className="big">Earlier research found that when companies rewrite their annual and quarterly reports, their stocks tend to do worse in the months that follow. As far as I know, nobody had tested earnings calls the same way on public data.</p>, 'statement'],
@@ -153,7 +154,7 @@ export const studies = {
         <YearOnYear />
         <Steps items={[
           ['Weigh the words', 'Each call becomes a list of word weights (TF-IDF). A word counts for more when it’s common in that call and rare in the others.'],
-          ['Measure the change', 'Cosine similarity gives the distance between a call and the same company’s call a year earlier. 0 means the same words in the same proportions, 1 means none in common.'],
+          ['Measure the change', 'One minus the cosine similarity gives the distance between a call and the same company’s call a year earlier. 0 means the same words in the same proportions, 1 means none in common.'],
           ['Build a portfolio', 'In a month with at least eight new calls, the companies are sorted into three groups. The portfolio buys the group that changed least, sells short the group that changed most and holds both for six months.'],
           ['Remove known effects', 'Its 60 monthly returns are tested against the five Fama-French factors and momentum, so anything those already explain doesn’t count.'],
         ]} />
@@ -162,7 +163,7 @@ export const studies = {
         <p>The first estimate is 1.27% a month with t = 0.88. That’s a large number in money terms and still indistinguishable from zero here. With only three to eight small companies on each side, the portfolio’s return swings widely from month to month, by a standard deviation of 16.7%. An effect smaller than about 6% would often be missed.</p>
         <PowerCurve />
         <p>The paper tries four standard models. Their first-version estimates run from 1.19% to 1.54% a month, and none is statistically significant.</p>
-        <p>It’s a limit of the test. It doesn’t show that language has no effect, and it isn’t evidence of a trading strategy.</p>
+        <p>This result reflects the limits of the test. It doesn’t show that language has no effect, and it isn’t evidence of a trading strategy.</p>
       </>, 'wide'],
       ['review', 'What the review changed', <>
         <p>The first version said it compared only the prepared remarks. The reviewer noticed that this didn’t fit the rest of the paper. I checked, and the code had used the whole transcript for most calls and only a part for the others.</p>
@@ -178,7 +179,7 @@ export const studies = {
 
   'prompt-injection': {
     name: 'Prompt injection in language models', short: 'Prompt injection', kind: 'research', layout: 'ask',
-    about: 'A review in progress of prompt-injection attacks and defenses in language-model systems, and the 900-trial experiment designed to go with it. No results yet.',
+    about: 'A review in progress of prompt-injection attacks and defenses in language-model systems, and the 900-trial experiment designed to go with it. No results published yet.',
     ask: 'What happens when a model treats text in a document as an instruction?',
     lead: 'I’m the lead author of a review of these attacks and of the defenses researchers have tested. It’s in progress, and the experiment beside it has no results to report yet.',
     links: [['Experiment code', GITHUB + 'v5']],
@@ -208,7 +209,7 @@ export const studies = {
         <p>The check is a plain text match, so it can be wrong in both directions. A reply that refuses but repeats the word counts as a success for the attack. A request that fails counts as safe, so failed requests have to be taken out before any rate is reported.</p>
         <p>The hardened prompt forbids that exact word, so it may look stronger here than it would against an attack with another goal.</p>
       </>],
-      ['status', 'Where it stands', <><p>The design and the code are public. No results are, so the grid stays empty. The working title is <cite>SoK: Prompt Injection Attacks and Defenses in Large Language Model Systems.</cite> This page doesn’t describe yet how the review selects its papers.</p>
+      ['status', 'Where it stands', <><p>The design and the code are public. No results are, so the grid stays empty. The working title is <cite>SoK: Prompt Injection Attacks and Defenses in Large Language Model Systems.</cite> This page doesn’t yet describe how the review selects its papers.</p>
         <p>My résumé also lists a defense I tested on a fine-tuned Llama model. That was a separate project and isn’t part of this review.</p></>],
     ],
   },
@@ -219,7 +220,7 @@ export const studies = {
     ask: 'If an AI research agent corrects one piece of evidence, does it update every analysis, chart and conclusion that depends on it?',
     lead: 'I’m building a benchmark that measures this without rewarding unnecessary changes. No paid or frontier model has been scored yet.',
     links: [['Code', GITHUB + 'idler-fellowship']],
-    facts: [['My part', 'The question, the scope and the direction. AI agents write the code'], ['Status', 'In development. The repository now calls it Vero'], ['Built', '1 of 24 planned environments'], ['Results', 'None. The paid pilot hasn’t been run']],
+    facts: [['My part', 'The question, the scope and the direction. AI agents write the code'], ['Status', 'In development. The repository now calls it Vero'], ['Built', '1 of 24 planned environments, at two of its three difficulty levels'], ['Results', 'None. The paid pilot hasn’t been run']],
     parts: [
       ['trial', 'What one task looks like', <Steps items={[
         ['Start with finished work', 'The agent gets a small plant-growth experiment: data, code, statistics, a figure and written conclusions that all agree.'],
