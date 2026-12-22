@@ -142,7 +142,7 @@
   <ul class="proof" aria-label="Evidence">
     <li><a href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener"><b>MathScan AI on the App Store</b><span>2nd place at a science fair</span><span class="sr"> (new tab)</span></a></li>
     <li><a href="https://github.com/generalaction/emdash/pulls?q=is%3Apr+is%3Amerged+author%3AAtharv-Sharma06" target="_blank" rel="noopener"><b>27 merged pull requests</b><span>Emdash, an open-source developer tool</span><span class="sr"> (new tab)</span></a></li>
-    <li><a href="/projects/quantifyai/" data-open="quantifyai"><b>1st place, Education</b><span>QuantifyAI, Minorities in STEM hackathon</span></a></li>
+    <li><a href="/projects/quantifyai/" data-open="quantifyai"><b>QuantifyAI, 1st place</b><span>Education, Minorities in STEM hackathon</span></a></li>
     <li><a href="https://doi.org/10.5281/zenodo.21875291" target="_blank" rel="noopener"><b>Sole-author preprint</b><span>358 firm-quarters of earnings calls</span><span class="sr"> (new tab)</span></a></li>
   </ul>
 </section>
@@ -202,7 +202,7 @@
     <div class="work-text">
       <h3 id="t-mathscan"><a href="/projects/mathscan/" data-open="mathscan" tabindex="-1">MathScan AI</a></h3>
       <p class="work-lead">An iOS app that reads a photo of handwritten math and explains where the solution went wrong.</p>
-      <p class="work-fact">On the App Store. 2nd place at a science fair.</p>
+      <p class="work-fact">On the App Store. 2nd place at a science fair. The picture is an illustration, not a screenshot.</p>
       <p class="actions"><a class="button" href="/projects/mathscan/" data-open="mathscan">Read the case study<span class="sr">: MathScan AI</span></a><a class="link ext" href="https://apps.apple.com/us/app/mathscan-checker/id6756082984" target="_blank" rel="noopener">App Store<span class="sr"> (new tab)</span></a></p>
     </div>
   </article>
@@ -211,6 +211,7 @@
     <div class="work-text">
       <h3 id="t-vex"><a href="/projects/vex/" data-open="vex" tabindex="-1">VEX Robotics</a></h3>
       <p class="work-lead">Competition robots, designed in CAD. This intake grabs a pin off the field between two rubber-band drums, then a curved plate steers it up to the scoring mechanism.</p>
+      <p class="work-fact">The drawing explains the motion. It isn’t to scale.</p>
       <p class="actions"><a class="button" href="/projects/vex/" data-open="vex">Read the case study<span class="sr">: VEX Robotics</span></a><a class="link ext" href="https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca" target="_blank" rel="noopener">Robot CAD<span class="sr"> (new tab)</span></a></p>
     </div>
     <div class="frame">
@@ -270,9 +271,15 @@
     <!-- plate:quantifyai -->
     <div class="plate plate-quantifyai" data-plate="quantifyai">
       <picture>
-        <source media="(max-width: 700px)" srcset="/assets/quantifyai/spy-phone.webp" width="736" height="1176">
+        <source media="(max-width: 1100px)" srcset="/assets/quantifyai/spy-narrow.webp" width="736" height="764">
         <img src="/assets/quantifyai/spy-wide.webp" srcset="/assets/quantifyai/spy-wide-960.webp 960w, /assets/quantifyai/spy-wide.webp 1664w" sizes="(max-width: 1180px) 92vw, 82vw" width="1664" height="758" loading="lazy" decoding="async" alt="Parts of QuantifyAI’s page for SPY: an attractiveness score of 60 out of 100, called a moderate signal, and a risk meter that reads moderate, with 15.8% volatility and a largest fall of 11.6%.">
       </picture>
+      <dl class="spy">
+        <div><dt>Volatility</dt><dd>15.8% <small>a year</small></dd></div>
+        <div><dt>Largest fall</dt><dd>11.6% <small>from a peak</small></dd></div>
+        <div><dt>Beta</dt><dd>0.79 <small>estimated</small></dd></div>
+        <div><dt>Sharpe ratio</dt><dd>0.19 <small>return for the risk</small></dd></div>
+      </dl>
     </div>
     <!-- /plate -->
       <a class="cover" href="/projects/quantifyai/" data-open="quantifyai" tabindex="-1" aria-hidden="true"></a>
@@ -324,7 +331,7 @@
 
   <article class="study study-earnings" id="study-earnings" aria-labelledby="q-earnings">
     <header>
-      <p class="study-name">Earnings calls and stock returns <span>Preprint, revised October 2026</span></p>
+      <p class="study-name">Earnings calls and stock returns <span>Inconclusive. Preprint, revised October 2026</span></p>
       <h3 id="q-earnings"><a href="/research/earnings-calls/" data-open="earnings-calls" tabindex="-1">When a company changes how it talks about its business, does its stock behave differently?</a></h3>
     </header>
     <!-- plate:earnings-calls -->
@@ -333,10 +340,10 @@
         <span class="scale-blind"></span>
         <span class="scale-axis"></span>
         <span class="scale-mark" style="--v:1.27"><b>1.27%</b> first estimate</span>
-        <span class="scale-limit" style="--v:6"><b>6%</b> smallest effect this test could detect</span>
-        <span class="scale-ticks"><i style="--v:0">0</i><i style="--v:2">2</i><i style="--v:4">4</i><i style="--v:6">6</i></span>
+        <span class="scale-limit" style="--v:6"><b>6%</b> smallest effect this test could reliably detect</span>
+        <span class="scale-ticks"><i style="--v:0">0%</i><i style="--v:2">2%</i><i style="--v:4">4%</i><i style="--v:6">6%</i></span>
       </div>
-      <figcaption>Long-short return per month after the five Fama-French factors and momentum, t&nbsp;=&nbsp;0.88. A sample this size can’t reliably detect a real effect inside the shaded range.</figcaption>
+      <figcaption>In the sample, companies whose calls changed least returned 1.27% a month more than those whose calls changed most, after adjusting for known market effects. That gap could easily be chance (t&nbsp;=&nbsp;0.88). A sample this size can’t reliably detect a real effect inside the shaded range.</figcaption>
     </figure>
     <!-- /plate -->
     <div class="study-text">
@@ -354,7 +361,7 @@
     <div class="study-text">
       <p>I’m the lead author of a systematization of knowledge: a review of these attacks and of the defenses researchers have tested.</p>
       <p>Alongside it is an experiment of 900 planned trials. The design is public. <strong>There are no results to report yet.</strong></p>
-      <p class="actions"><a class="button" href="/research/prompt-injection/" data-open="prompt-injection">Scope and design<span class="sr">: prompt injection review</span></a><a class="link ext" href="https://github.com/Atharv-Sharma06/v5" target="_blank" rel="noopener">Experiment code<span class="sr"> (new tab)</span></a></p>
+      <p class="actions"><a class="button" href="/research/prompt-injection/" data-open="prompt-injection">Experiment design<span class="sr">: prompt injection review</span></a><a class="link ext" href="https://github.com/Atharv-Sharma06/v5" target="_blank" rel="noopener">Experiment code<span class="sr"> (new tab)</span></a></p>
     </div>
     <!-- plate:prompt-injection -->
     <figure class="trials" data-plate="prompt-injection">
@@ -463,7 +470,7 @@
     <p>I’ve been coding in Python since 2022. I built MathScan AI, an app that reads a photo of a math worksheet and explains, step by step, where the work went wrong.</p>
     <p>Right now I’m most interested in computer vision, AI agents and robotics: software that can see, plan and move real hardware.</p>
     <a class="resume" id="resume" href="/resume.pdf">
-      <img src="/assets/resume/page-1.webp" width="1224" height="1584" loading="lazy" decoding="async" alt="">
+      <img src="/assets/resume/thumb.webp" width="444" height="575" loading="lazy" decoding="async" alt="">
       <span><b>Résumé</b><small>One page, PDF</small></span>
     </a>
   </aside>

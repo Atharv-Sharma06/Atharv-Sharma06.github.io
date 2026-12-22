@@ -40,6 +40,15 @@ export function Demo({ name }) {
   return <div className="demo" data-demo={name} ref={box} dangerouslySetInnerHTML={{ __html: '<p class="demo-off">This part needs JavaScript to run.</p>' }} />;
 }
 
+/* ── MathScan: the real app ── */
+export const Screens = () => (
+  <figure className="screens">
+    <img src="/assets/mathscan/home.webp" width="720" height="1154" loading="lazy" decoding="async" alt="The home screen. Below the name, MathScan AI, are two buttons: Scan Problem and Upload from Gallery." />
+    <img src="/assets/mathscan/worksheets.webp" width="720" height="1154" loading="lazy" decoding="async" alt="The worksheet maker. It asks for a topic, a grade level, a difficulty, the number of problems and a type." />
+    <figcaption>Two of the screens in the app’s App Store listing, cropped: the home screen on an iPad and the worksheet maker on an iPhone.</figcaption>
+  </figure>
+);
+
 /* ── MathScan: one photo in, one record out ── */
 export const Record = () => (
   <figure className="record">
@@ -99,7 +108,7 @@ export const Pipeline = () => (
     <ol>
       <li><b>Price history</b><p>Four sources, asked at the same time. Each has four seconds.</p>
         <ul><li>Yahoo Finance library</li><li>Yahoo Finance, direct</li><li>Stooq</li><li>Twelve Data</li></ul></li>
-      <li><b>Measurements</b><p>Volatility, Sharpe ratio, largest drop, RSI and moving averages, calculated in code.</p></li>
+      <li><b>Measurements</b><p>Volatility (how much the price swings), Sharpe ratio (return for the risk taken), largest drop, RSI (how fast it has risen or fallen lately) and moving averages. All of it is calculated in code.</p></li>
       <li><b>Score</b><p>Rules add to or take from 50. The result stays between 5 and 95.</p></li>
       <li><b>Explanation</b><p>{keep('GPT-4o mini puts the numbers into plain English. Without it, the rules write a shorter version.')}</p></li>
     </ol>
@@ -140,7 +149,7 @@ export const Ancestry = () => (
     </div>
     <div className="kin loose">
       <ul><li>node, a dev server</li></ul>
-      <p>Its parent is gone, so it’s listed as <b>detached</b>.</p>
+      <p>Its parent is gone. If it’s busy, it’s listed as <b>detached</b>.</p>
     </div>
     <figcaption>The rule, with made-up processes.</figcaption>
   </figure>
@@ -213,7 +222,7 @@ export const Shortcut = () => (
       <tbody>{FOUND.map(([name, n]) => <tr key={name} role="row"><th scope="row" role="rowheader">{name}</th><td role="cell" style={{ '--n': n }}><i /><b>{n}%</b></td></tr>)}</tbody>
     </table>
     <p className="gate">The dashed line marks the benchmark’s own limit, 50%.</p>
-    <figcaption>600 tasks before the redesign and 1,800 at each level after it. The fault now sits in one of three windows, so guessing alone finds about 33%. This measures the benchmark. It says nothing about any AI model.</figcaption>
+    <figcaption>600 tasks before the redesign and 1,800 at each level after it. Each bar is the best detector the reviewer had at that point. The fault now sits in one of three windows, so guessing alone finds about 33%. This measures the benchmark. It says nothing about any AI model.</figcaption>
   </figure>
 );
 
