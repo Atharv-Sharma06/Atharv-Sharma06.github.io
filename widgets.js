@@ -249,7 +249,7 @@ export function marketDemo(){
   const root=el('figure',{class:'vis market'});
   root.innerHTML=`
     <div class="terminal">
-      <div class="market-head">Sample portfolio <span>20 trading days</span></div>
+      <div class="market-head">Sample portfolio <strong></strong></div>
       <div class="quote"><output></output><span></span></div>
       <svg viewBox="0 0 500 170" role="img" aria-label="Sample portfolio value over twenty days">
         <defs><linearGradient id="wash" x2="0" y2="1">
@@ -262,7 +262,7 @@ export function marketDemo(){
         <circle r="6" fill="white" stroke="#8152ee" stroke-width="3"/>
       </svg>
       <input type="range" min="1" max="20" value="13" aria-label="Trading day">
-      <div class="market-head"><span>Day 1</span><strong></strong><span>Day 20</span></div>
+      <div class="market-head"><span>Day 1</span><span>Day 20</span></div>
     </div>
     <p class="insight" aria-live="polite"></p>
     <figcaption class="vis-caption">Illustrative data. Move the slider to compare your return with the drop from the highest value so far.</figcaption>`;
@@ -281,8 +281,8 @@ export function marketDemo(){
     find('circle').setAttribute('cx',x);
     find('circle').setAttribute('cy',y);
     find('.cursor').setAttribute('d','M'+x+' 0 V170');
-    find('strong').textContent='Day '+day;
     find('output').textContent='$'+price+'.00';
+    find('strong').textContent='Day '+day+' of 20';
     find('.quote span').textContent='+'+(price-100)+'% since day 1';
     find('.insight').textContent=price===peak
       ? day===1?'You started with $100.':'New high. The portfolio has no drawdown today.'

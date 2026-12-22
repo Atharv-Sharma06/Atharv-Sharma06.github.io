@@ -117,7 +117,7 @@
 }
 
 /* ── two drums, one gap ── */
-.nip svg{width:min(100%,620px);height:auto}
+.nip svg{width:min(100%,620px);height:auto;overflow:visible}
 .nip-drum{stroke:var(--art-line);stroke-width:2.5}.nip-drum .vd-fingers{stroke-width:14}
 .nip-turn,.nip-in{fill:none;stroke:var(--copper-line);stroke-width:4;stroke-linecap:round}
 .nip-text{font:600 26px var(--text);fill:var(--ink)}
@@ -127,7 +127,7 @@
     .nip-drum{animation:nip-turn linear both;animation-timeline:--nip;animation-range:cover 10% cover 90%}
     .nip-pin{animation:nip-pull linear both;animation-timeline:--nip;animation-range:cover 26% cover 62%}
     @keyframes nip-turn{from{transform:rotate(calc(var(--turn)*-2))}to{transform:rotate(var(--turn))}}
-    @keyframes nip-pull{from{transform:translateX(-92px)}to{transform:none}}
+    @keyframes nip-pull{from{transform:translateX(-60px)}to{transform:none}}
   }
 }
 

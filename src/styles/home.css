@@ -206,9 +206,9 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .hero-body .button{padding-inline:18px}
   .hero .lead{font-size:1.1875rem}
   .inspect{bottom:clamp(24px,6vh,104px)}
-  .research{--lead:clamp(72px,9vw,104px)}
+  .research{--lead:clamp(72px,9vw,104px);--ribbon:clamp(170px,24vw,240px)}
   .research-open{min-height:0;align-content:start}
-  .research-open .stage-slot{position:relative;inset:auto;justify-self:stretch;margin-inline:calc(var(--gutter)*-1);height:clamp(170px,24vw,240px);margin-bottom:34px}
+  .research-open .stage-slot{position:relative;inset:auto;justify-self:stretch;margin-inline:calc(var(--gutter)*-1);height:var(--ribbon);margin-bottom:34px}
   .contact{min-height:min(80svh,640px)}
   .contact .stage-slot{left:52%;right:0}
   .contact-text{max-width:52%}
@@ -300,6 +300,8 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
     .research .cg-node rect{transform:scaleX(1.09);transform-box:fill-box;transform-origin:center}
   }
 }
+/* On a short screen a link to Research shows its words. The ribbon above them would fill it. */
+@media (max-height:500px) and (max-width:1179px){.research{scroll-margin-top:calc((var(--lead) + var(--ribbon) + 22px)*-1)}}
 /* short, wide windows: keep the whole hero on screen */
 @media (min-width:1180px) and (max-height:800px){h1{font-size:clamp(min(5rem,10.2vw),16.5vh,8.5rem)}.hero{padding-bottom:20px}.hero .lead{font-size:1.25rem;max-width:36rem}}
 

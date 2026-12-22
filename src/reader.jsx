@@ -235,7 +235,7 @@ function Reader({ view }) {
         {/* Before the page, so that Close is the first thing the keyboard and a screen reader come to. */}
         <div className="reader-bar" onPointerDown={e => { if (e.pointerType !== 'mouse' && !e.target.closest('button')) drag.start(e); }}>
           <span className="grab" aria-hidden="true" />
-          <span className="reader-name" aria-hidden="true">{studies[view.id].name}</span>
+          <span className="reader-name" aria-hidden="true">{studies[view.id].short ?? studies[view.id].name}</span>
           <button type="button" className="reader-close" onClick={close}>Close</button>
           <motion.span className="reader-progress" style={{ scaleX: progress }} aria-hidden="true" />
         </div>

@@ -16,8 +16,8 @@ export function Heading({ up = 0, ...rest }) {
   return <Tag {...rest} />;
 }
 
-/* Keeps names with a hyphen in them on one line. */
-const NAMES = /(GPT-4o mini|yare-doctor|TF-IDF)/;
+/* Keeps names that could break in the middle on one line. */
+const NAMES = /(GPT-4o mini|yare-doctor|TF-IDF|S&P 500)/;
 export const keep = text => typeof text !== 'string' ? text : text.split(NAMES).map((s, i) => i % 2 ? <span key={i} className="nb">{s}</span> : s);
 
 export const Ext = ({ href, children }) => <a className="link ext" href={href} target="_blank" rel="noopener"><span>{keep(children)}</span><span className="sr"> (new tab)</span></a>;

@@ -67,7 +67,8 @@
 .quote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:10px 0 14px}
 .quote output{font-size:clamp(2.25rem,4.4cqw,3.5rem);font-weight:600;font-stretch:110%;letter-spacing:-.045em;line-height:1}
 .quote span{color:#f0b599}
-.terminal svg{width:100%;height:auto;overflow:visible}
+/* The first and the last day stand over the middle of the slider's handle, which is 28 pixels wide, at either end. */
+.terminal svg{width:calc((100% - 28px)*500/484);max-width:none;height:auto;margin-left:calc(14px - (100% - 28px)*8/484);overflow:visible}
 .terminal .area{fill:#7fb0b2;fill-opacity:.16}
 .terminal .trend{stroke:#a9cfd0;stroke-linejoin:round}
 .terminal .cursor{stroke:#a9baba}
@@ -91,6 +92,8 @@ html:not(.js) .intake-run{display:none}
   .js .demo,.js .demo[data-demo=market]{min-height:452px}
   .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr)}
   .ms-panel{padding-top:0}
+  /* The marks on the lines reach the edge here, so the corners make room for them. */
+  .ms-corners i{width:18px;height:18px;margin:-6px}
   /* Room for the longest reading, so the page below stays put while the slider moves. */
   .insight{min-height:4.26em}
   .intake-run{grid-template-columns:minmax(0,1fr);gap:4px}
