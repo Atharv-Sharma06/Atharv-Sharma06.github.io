@@ -4,7 +4,8 @@ import { setMenu } from './menu.js';
 import { spy } from './spy.js';
 import { setTheme } from './theme.js';
 
-history.scrollRestoration = 'auto'; // the reader may have turned it off for this address
+// The reader turns it off for the addresses it opens: what the browser has kept for them is the homepage's place, not this page's.
+addEventListener('load', () => setTimeout(() => { history.scrollRestoration = 'auto'; }), { once: true });
 setTheme();
 setMenu();
 

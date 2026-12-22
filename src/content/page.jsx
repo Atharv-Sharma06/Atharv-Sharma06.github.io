@@ -9,8 +9,8 @@ export { ORDER, pathOf };
 export const SITE = 'https://atharv-sharma06.github.io';
 
 /* Runs before first paint. If this address was first reached inside the homepage, Back only changes the
-   address, so what it points at is loaded. */
-const THEME = `(function(){var r=document.documentElement,here=location.pathname,c;addEventListener('popstate',function(){if(location.pathname!==here)location.reload()});try{c=localStorage.getItem('portfolio-theme')}catch(e){}r.dataset.theme=c||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.classList.add('js');addEventListener('error',function(e){if(e.target.type==='module')r.classList.remove('js')},true);document.addEventListener('load',function(e){if(e.target.type==='module'&&!r.ready)r.classList.remove('js')},true)})()`;
+   address, so what it points at is loaded. Going to the homepage's old place first makes the browser find it again. */
+const THEME = `(function(){var r=document.documentElement,here=location.pathname,c;addEventListener('popstate',function(e){if(location.pathname===here)return;var y=(e.state||0).y;if(y>=0){r.style.minHeight=y+innerHeight+'px';scrollTo({top:y,behavior:'instant'})}location.reload()});try{c=matchMedia('(forced-colors:active)').matches?null:localStorage.getItem('portfolio-theme')}catch(e){}r.dataset.theme=c||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.classList.add('js');addEventListener('error',function(e){if(e.target.type==='module')r.classList.remove('js')},true);document.addEventListener('load',function(e){if(e.target.type==='module'&&!r.ready)r.classList.remove('js')},true)})()`;
 const CHAPTERS = [['Projects', 'projects'], ['Research', 'research'], ['Open source', 'contributions'], ['Experience', 'experience'], ['Contact', 'contact']];
 
 /* What each chapter of the menu opens straight into. */

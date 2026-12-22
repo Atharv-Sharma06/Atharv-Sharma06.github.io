@@ -1,6 +1,6 @@
 /* Reports which of an article's parts is being read: the last one that has passed a line below the bar.
    Nothing is reported before the first. Returns a stop function. */
-const LINE = 120; // a part comes to rest 88 pixels down
+const LINE = 120; // a part that has been asked for comes to rest 88 pixels down
 
 export function spy(parts, box, tell) {
   const scroller = box || document.documentElement, target = box || window;
@@ -10,7 +10,7 @@ export function spy(parts, box, tell) {
     const edge = (box ? box.getBoundingClientRect().top : 0) + LINE, below = p => p.getBoundingClientRect().top > edge;
     let at = parts.findLast(p => !below(p));
     // The last parts can be too short to get that far up. At the end of the page it's the one that was asked for, or else the last.
-    if (scroller.scrollTop > 0 && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 2) at = parts.find(p => p.id === asked && below(p)) || parts.at(-1);
+    if (scroller.scrollTop > 0 && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 2) at = parts.find(p => p.id === asked && p.getBoundingClientRect().top > edge - 40) || parts.at(-1);
     if (at !== now) tell((now = at)?.id);
   };
   const request = () => { queued ||= requestAnimationFrame(read); };

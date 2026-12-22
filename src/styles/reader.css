@@ -1,7 +1,10 @@
 /* The reader: a case study opened over the homepage. */
-/* The colour fills the strip the scrollbar leaves. */
-html.reading{overflow:hidden;background:color-mix(in srgb,var(--bg),#0c181a 56%)}
-html.reading[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
+html.reading{overflow:hidden}
+/* The strip the scrollbar leaves is dimmed together with the page. */
+html.strip{background:color-mix(in srgb,var(--bg),#0c181a 56%);animation:dim .3s;transition:background-color .3s}
+html.strip[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
+html.strip.leaving,html.strip.leaving[data-theme=dark]{background:var(--bg)}
+@keyframes dim{from{background-color:var(--bg)}}
 .reader{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--ink)}
 .reader::backdrop{background:none}
 .scrim{position:absolute;inset:0;background:rgb(12 24 26/.56)}
@@ -16,7 +19,7 @@ html.reading[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
 .is-ask .opener-plate .twin figcaption{margin-top:0;max-width:none}
 .part:focus{outline:0}
 
-.reader-bar{position:absolute;z-index:3;inset:0 0 auto;height:60px;display:flex;align-items:center;padding:0 clamp(8px,1vw,14px) 0 clamp(20px,5vw,88px);overflow:hidden;pointer-events:none}
+.reader-bar{position:absolute;z-index:3;inset:0 0 auto;height:60px;display:flex;align-items:center;padding:0 clamp(8px,1vw,14px) 0 clamp(20px,5vw,96px);overflow:hidden;pointer-events:none}
 .reader-bar>button{pointer-events:auto}
 .reader-bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 -1px 0 var(--edge),0 1px 0 rgb(20 40 42/.07);opacity:0;transition:opacity .25s}
 .reader-bar.past{pointer-events:auto}
@@ -33,4 +36,13 @@ html.reading[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
   .reader-bar{touch-action:none;pointer-events:auto}
   .grab{display:block;position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--ink-2);opacity:.5}
   .reader-close{border-radius:13px}
+}
+/* Printed from here, a study comes out as it does from its own page. */
+@media print{
+  html.reading{overflow:visible;background:none!important}
+  html.reading body>:not(.reader){display:none!important}
+  .reader{position:absolute;inset:0 0 auto;height:auto;overflow:visible}
+  .sheet,.scroller{position:static;height:auto;padding:0;overflow:visible;transform:none!important}
+  .scrim,.sheet-back,.reader-bar{display:none}
+  .part-in{transform:none!important}
 }

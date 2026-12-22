@@ -29,6 +29,13 @@ const live = v => v === view && !leaving; // false once a study is on its way ou
 const plateOf = id => document.querySelector(`[data-plate="${id}"]`);
 const buttonOf = id => document.querySelector(`.button[data-open="${id}"]`);
 const rect = el => el.getBoundingClientRect();
+/* While a study leaves, the page stays where it is, whatever the browser remembers about the address it goes back to. */
+let place = null;
+addEventListener('scroll', () => {
+  if (place === null || scrollY === place) return;
+  scrollTo({ top: place, behavior: 'instant' });
+  if (!dialog.open) place = null; // that was the browser; from here on it is the visitor
+}, { passive: true });
 const UNDER = 88; // where a part comes to rest: below the bar, with some air
 const onScreen = r => r.width > 0 && r.bottom > 90 && r.top < innerHeight - 90;
 const inWindow = r => r.width > 0 && r.bottom > 0 && r.top < innerHeight;
@@ -86,13 +93,14 @@ const landOn = (plate, link) => {
 /* ── movement ── */
 
 /* On its way in or out a drawing can be larger than the sheet, or start above it. For that long the scroll box
-   reaches to the edges of the window, with padding that keeps everything in its place, so nothing is cut off. */
+   reaches to the edges of the window, with padding that keeps everything in its place, so nothing is cut off.
+   The page's own bar stays in front, and the scrollbar, which would jump to the edge, is not drawn. */
 const unclip = box => {
   reclip(box);
   const all = rect(dialog), at = rect(box), left = at.left - all.left, right = all.right - at.right, top = at.top - all.top;
-  Object.assign(box.style, { inset: `${-top}px ${-right}px 0 ${-left}px`, padding: `${parseFloat(getComputedStyle(box).paddingTop) + top}px ${right}px 0 ${left}px`, borderRadius: 0 });
+  Object.assign(box.style, { inset: `${-top}px ${-right}px 0 ${-left}px`, padding: `${parseFloat(getComputedStyle(box).paddingTop) + top}px ${right}px 0 ${left}px`, borderRadius: 0, clipPath: 'inset(var(--bar) 0 0)', scrollbarColor: 'transparent transparent' });
 };
-const reclip = box => { for (const p of ['inset', 'padding', 'borderRadius']) box.style[p] = ''; };
+const reclip = box => { for (const p of ['inset', 'padding', 'borderRadius', 'clipPath', 'scrollbarColor']) box.style[p] = ''; };
 /* Starts an element where something else was and springs it into its own place. */
 const flyIn = (el, from, scale) => {
   const to = rect(el);
@@ -126,13 +134,17 @@ const slideLens = (landing, id, opening) => {
 const linesOf = el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
 
 const arrive = (box, mine) => {
-  const { id, part, plateFrom, nameFrom } = mine;
+  const { id, part, top, plateFrom, nameFrom } = mine;
   const title = box.querySelector('.title'), target = part && box.querySelector(`#${CSS.escape(part)}`), next = box.querySelector('a[data-next]');
   // Pressing Back right after Next brings back the same page before it has finished leaving.
+  reclip(box);
   box.scrollTop = 0;
   next.removeAttribute('aria-busy');
   next.querySelector('b').style.visibility = '';
-  if (target) {
+  if (top) { // back from the next study: the reading goes on where it stopped
+    box.scrollTop = top;
+    next.focus({ preventScroll: true });
+  } else if (target) {
     box.scrollTop += rect(target).top - rect(box).top - UNDER;
     const focus = target.querySelector('.intake-run button') || target.querySelector('.part-title') || target;
     if (!focus.matches('button')) focus.tabIndex = -1;
@@ -249,6 +261,8 @@ function show(next) {
     const plate = plateOf(next.id), from = rect(plate);
     if (next.fly && onScreen(from)) next.plateFrom = from;
     lift.set(0);
+    place = null;
+    page.classList.toggle('strip', innerWidth > page.clientWidth);
     page.classList.add('reading');
     dialog.showModal();
   }
@@ -262,8 +276,9 @@ export function open({ id, part, from, push }) {
   if (view) return;
   opener = from ? { id, link: from.matches('.cover') ? buttonOf(id) : from } : null;
   history.scrollRestoration = 'manual';
-  const state = { reader: id, depth: push ? 1 : 0 }, url = pathOf(id) + (part ? `#${part}` : '');
-  if (push) history.pushState(state, '', url); else history.replaceState(state, '', url);
+  // The homepage always lies underneath, also for someone who came by an old address. It keeps its place, which is lost if the study is reloaded.
+  history.replaceState({ y: Math.round(scrollY) }, '', push ? null : homePath);
+  history.pushState({ reader: id, depth: 1 }, '', pathOf(id) + (part ? `#${part}` : ''));
   // The intake picks up where the pin was on the homepage, unless it was asked to run from the start.
   show({ id, part, fly: true, pinAt: part ? 0 : Number(plateOf(id).dataset.at || 0) });
 }
@@ -277,7 +292,8 @@ async function moveOn(link) {
   if (leaving || view !== from) return; // closed, or gone back, in the meantime
   const name = link.querySelector('b'), { left, top } = rect(name);
   name.style.visibility = 'hidden'; // it carries on as the next title
-  history.pushState({ reader: link.dataset.next, depth: (history.state?.depth || 0) + 1 }, '', link.href);
+  history.replaceState({ ...history.state, top: link.closest('.scroller').scrollTop }, '');
+  history.pushState({ reader: link.dataset.next, depth: (history.state.depth || 0) + 1 }, '', link.href);
   show({ id: link.dataset.next, nameFrom: { left, top, lines: linesOf(name), size: parseFloat(getComputedStyle(name).fontSize) } });
 }
 
@@ -292,6 +308,7 @@ function close() {
 async function leave() {
   if (!view || leaving) return;
   leaving = true;
+  page.classList.add('leaving');
   lift.stop(); // a sheet let go halfway down stays there, so that what leaves it has firm ground
   // Right after "Next" the previous study is still on its way out, so ask for this one by name.
   const mine = view, { id } = view, plate = plateOf(id), box = $(`.scroller[data-study="${id}"]`), landing = box.querySelector('.landing');
@@ -301,15 +318,19 @@ async function leave() {
   plate.drive?.(); // the pin stands where this scroll position puts it, even if the page hasn't had a frame since it moved
   before = scrollY;
   if (goal) document.querySelector(goal).scrollIntoView({ behavior: 'instant' });
+  place = scrollY;
   if (!calm) {
-    unclip(box);
     const now = rect(landing), there = rect(plate), down = narrow.matches ? { y: innerHeight } : { y: 70, opacity: 0 };
     const moves = [animate($('.scrim'), { opacity: 0 }, LEAVE), animate($('.reader-bar'), { opacity: 0 }, { duration: .14 }), animate($('.sheet-back'), down, LEAVE)];
     if (!goal && onScreen(now) && onScreen(there)) {
+      const bar = $('.reader-bar'), edge = bar.classList.contains('past') ? rect(bar).bottom : rect(box).top;
+      unclip(box);
       hide(plate);
       const m = new DOMMatrix(getComputedStyle(landing).transform);
       landing.style.transformOrigin = '0 0';
       const rest = box.querySelectorAll('.opener>:not(.opener-plate),.plate-note,.intake-run,.intake-stages,.columns,.onward');
+      // The words that have been scrolled past stay hidden, behind the sheet's edge and under its bar.
+      for (const el of rest) { const past = edge - rect(el).top; if (past > 0) el.style.clipPath = `inset(${past}px -60px -60px)`; }
       moves.push(animate(rest, { opacity: 0 }, { duration: .13 }));
       moves.push(animate(landing, { x: there.left - now.left + m.e, y: there.top - now.top + m.f, scale: there.width / now.width * m.a }, { ...FLIGHT, duration: .5 }));
       dissolve(landing, id, there, false);
@@ -335,15 +356,18 @@ function finish() {
   hide(null);
   if (landed) animate(landed.querySelectorAll('.try'), { opacity: [0, 1] }, { duration: .3 });
   if (dialog.open) dialog.close();
-  root.render(null);
-  page.classList.remove('reading');
+  flushSync(() => root.render(null)); // at once: a study that comes straight back starts afresh, not with what this one has left behind
+  page.classList.remove('reading', 'strip', 'leaving');
   document.title = homeTitle;
   if (goal) {
     // The address of the page underneath is back once the history has caught up. The browser remembers
     // where the page was when it left that address, so Back returns to the project.
     const part = goal, from = before, go = () => setTimeout(() => {
+      if (view || location.pathname !== homePath) return;
+      place = null;
       history.scrollRestoration = 'auto';
       scrollTo({ top: from, behavior: 'instant' });
+      if (location.hash === part) history.replaceState(null, '', homePath); // asked for twice, a chapter doesn't take the keyboard along
       location.hash = part;
       document.querySelector(part).scrollIntoView({ behavior: 'instant' });
     }, 60);
@@ -351,16 +375,23 @@ function finish() {
     if (location.pathname === homePath) go(); else addEventListener('popstate', go, { once: true });
   } else link?.focus({ preventScroll: true });
   leaving = false;
-  if (moved) follow(); else history.scrollRestoration = 'auto';
+  if (moved) follow(); else handBack();
 }
+
+/* The browser looks after the scroll position again once the history has caught up. Any sooner, and it goes to the chapter in the address. */
+const handBack = () => setTimeout(() => {
+  if (view || location.pathname !== homePath) return;
+  place = null;
+  history.scrollRestoration = 'auto';
+});
 
 /* Back and Forward. While a study is closing they are remembered and followed afterwards. */
 function follow() {
   const id = ORDER.find(id => pathOf(id) === location.pathname), part = location.hash.slice(1);
   moved = leaving && !!id;
   if (leaving) return;
-  if (!id) { history.scrollRestoration = 'auto'; leave(); }
-  else if (!view) { opener = null; show({ id, part, fly: true }); }
-  else if (view.id !== id) show({ id, part });
+  if (!id) { leave(); handBack(); }
+  else if (!view) { opener = { id, link: buttonOf(id) }; show({ id, part, fly: true }); }
+  else if (view.id !== id) show({ id, part, top: history.state?.top });
 }
 addEventListener('popstate', follow);
