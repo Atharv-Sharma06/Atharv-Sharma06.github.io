@@ -65,8 +65,14 @@ export const posed = (page, y) => page.evaluate(async y => {
   while (quiet < 6) { await new Promise(done => setTimeout(done, 50)); quiet++; }
   return now;
 }, y);
-/* The picture that stands in for the scene in one of its places. */
-export const still = (page, place) => page.locator(`[data-stage=${place}]`).evaluate(el => getComputedStyle(el, '::before').backgroundImage.match(/\/assets\/[^"')]+/)?.[0]);
+/* The picture that stands in for the scene in one of its places. The lower ones come once they are near. */
+export const still = async (page, place) => {
+  const slot = page.locator(`[data-stage=${place}]`);
+  const picture = () => slot.evaluate(el => getComputedStyle(el, '::before').backgroundImage.match(/\/assets\/[^"')]+/)?.[0]);
+  if (place !== 'hero') await slot.evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(picture).toBeTruthy();
+  return picture();
+};
 /* A finger that can rest and drag. */
 export const touch = async page => {
   const cdp = await page.context().newCDPSession(page), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });

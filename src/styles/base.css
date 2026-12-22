@@ -15,7 +15,7 @@
   --glass:rgb(236 238 234/.87);--edge:rgb(255 255 255/.7);
   --steel-1:#fbfcfb;--steel-2:#cbd5d4;--steel-3:#9aa9aa;--art-line:#2c3f42;
   --rubber-1:#4e6063;--rubber-2:#152123;--drum:#152123;--band:#7f9193;--band-end:#2f4043;
-  --shadow:0 1px 1px rgb(20 40 42/.06),0 18px 40px -18px rgb(20 40 42/.32),0 50px 90px -50px rgb(20 40 42/.36);
+  --shadow:0 1px 1px rgb(20 40 42/.06),0 14px 30px -14px rgb(20 40 42/.3),0 28px 52px -26px rgb(20 40 42/.34);
   --text:"AS Sans","AS Sans Fallback",system-ui,sans-serif;
   --ask:"Newsreader","Newsreader Fallback",Georgia,serif;
   --hand:"AS Hand","Segoe Print","Bradley Hand",cursive;

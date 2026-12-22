@@ -33,7 +33,14 @@ const shoot = async (page, name, file, width, below = 0) => save(file, await pag
     const c = Object.assign(document.createElement('canvas'), { width, height }), g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
     g.drawImage(canvas, (part.left - all.left) * k, (part.top - all.top) * k, part.width * k, tall * k, 0, 0, width, height);
-    return c.toDataURL('image/webp', 0.84).split(',')[1];
+    // The finest steps of transparency weigh more than the drawing and can't be seen. A shadow needs more of them than glass.
+    const pixels = g.getImageData(0, 0, width, height), { data } = pixels;
+    for (let i = 3; i < data.length; i += 4) {
+      const step = data[i] < 80 ? 2 : 6;
+      data[i] = data[i] > 249 ? 255 : Math.round(data[i] / step) * step;
+    }
+    g.putImageData(pixels, 0, 0);
+    return c.toDataURL('image/webp', 0.76).split(',')[1];
   };
   let frames = 0;
   canvas.scene.onFrame(() => { if (++frames === 3) done(picture()); });

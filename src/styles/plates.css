@@ -1,6 +1,8 @@
 /* The drawings: one per project and study. Shared by the homepage, the reader and the case-study pages.
    Each is sized from its own width, so it keeps its proportions when a study opens and it changes size. */
 .plate{position:relative;min-width:0}
+/* A large picture throws a deeper shadow. On a phone, one this wide would be cut off in a straight line. */
+@media (min-width:901px){:root:not([data-theme=dark]) .plate{--shadow:0 1px 1px rgb(20 40 42/.06),0 18px 40px -18px rgb(20 40 42/.32),0 50px 90px -50px rgb(20 40 42/.36)}}
 .plate-mathscan{border-radius:26px;overflow:clip;background:linear-gradient(155deg,#c9d5d4,#a9babb 60%,#8fa4a6);box-shadow:var(--shadow)}
 :root[data-theme=dark] .plate-mathscan{background:linear-gradient(155deg,#2b3a3d,#1b2729 60%,#141d1f)}
 .plate-mathscan svg{width:100%;height:auto}

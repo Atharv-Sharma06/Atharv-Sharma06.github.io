@@ -26,6 +26,7 @@ main>section{padding-inline:var(--gutter) var(--right)}
 :is(.no-stage,html:not(.js)) #stage{display:none}
 :is(.no-stage,html:not(.js)) .stage-slot::before{content:"";position:absolute;z-index:-1;inset:0 0 var(--below,0);background:var(--still) 50%/var(--fit,contain) no-repeat}
 :is(.no-stage,html:not(.js)) [data-stage=hero]::before{mask:linear-gradient(#000 78%,transparent)}
+.no-stage [data-stage]:not([data-stage=hero],.near)::before{background-image:none}
 html:not(.js) #replay{display:none}
 .hero{position:relative;min-height:min(100svh,1080px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto auto;padding-top:calc(var(--bar) + 24px);padding-bottom:36px}
 .hero-head{align-self:end}

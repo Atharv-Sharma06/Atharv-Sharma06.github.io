@@ -153,8 +153,11 @@ test.describe('a machine without a graphics chip', () => {
   test.use({ fresh: true, graphics: false });
 
   test('gets the still artwork and no opening', async ({ page, isMobile }) => {
+    const fetched = new Set();
+    page.on('request', request => { const [, place] = request.url().match(/\/stage\/([a-z]+)/) || []; if (place) fetched.add(place); });
     await page.goto('/');
     await readable(page);
+    expect([...fetched]).toEqual(['hero']); // the others wait until they're near
     expect(await states(page)).toEqual(['wait']);
     for (const theme of ['light', 'dark']) {
       expect(await still(page, 'hero')).toBe(`/assets/stage/hero-${isMobile ? 'wide-' : ''}${theme}.webp`);

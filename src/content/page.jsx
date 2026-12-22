@@ -36,6 +36,7 @@ const Shell = ({ title, about, url, jsonld, id: here, current, back, children })
       <link rel="icon" href="/assets/as.svg" type="image/svg+xml" />
       <script dangerouslySetInnerHTML={{ __html: THEME }} />
       <link rel="preload" href="/assets/fonts/as-sans.woff2" as="font" type="font/woff2" crossOrigin="" />
+      {current === 'research' && <link rel="preload" href="/assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossOrigin="" />}
       <link rel="stylesheet" href="/assets/article.css" />
       <script type="module" src="/assets/page.js" />
       {jsonld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld) }} />}

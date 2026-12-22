@@ -26,6 +26,9 @@ const useStills = () => {
   scene = null;
   root.classList.add('no-stage');
   for (const id of ['#replay', '#inspect', '#layer-key']) $(id).hidden = true;
+  // The lower ones are fetched once someone comes near them.
+  const near = new IntersectionObserver(seen => { for (const { isIntersecting, target } of seen) if (isIntersecting) target.classList.add('near'); }, { rootMargin: '100% 0px' });
+  for (const slot of $$('[data-stage]')) near.observe(slot);
   endIntro();
 };
 let timer = 0; // the opening has one timer, so that an earlier opening can't end a later one
