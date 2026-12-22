@@ -10,8 +10,10 @@ html.strip.leaving,html.strip.leaving[data-theme=dark]{background:var(--bg)}
 .scrim{position:absolute;inset:0;background:rgb(12 24 26/.56)}
 :root[data-theme=dark] .scrim{background:rgb(0 0 0/.66)}
 .sheet{position:absolute;inset:10px max(2.6vw,calc(50vw - 872px)) 0} /* its edge covers the tops of the buttons in the page's bar */
-.sheet-back,.scroller,.reader-bar{border-radius:28px 28px 0 0}
-.sheet-back{position:absolute;inset:0;background:var(--bg);box-shadow:inset 0 1px 0 var(--edge),0 -24px 70px -20px rgb(4 14 16/.5)}
+.scroller,.reader-bar{border-radius:28px 28px 0 0}
+.sheet-back{border-radius:28px}
+/* It reaches below the window, so that all four corners are round while it is as small as a card. */
+.sheet-back{position:absolute;inset:0 0 -40px;background:var(--bg);box-shadow:inset 0 1px 0 var(--edge),0 -24px 70px -20px rgb(4 14 16/.5)}
 .scroller{position:absolute;inset:0;padding-top:52px;scroll-padding-block:88px 24px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--steel-3) transparent}
 .reader .landing{position:relative;z-index:2}
 /* Added together, the two fading copies stay solid wherever they agree. */
@@ -32,7 +34,8 @@ html.strip.leaving,html.strip.leaving[data-theme=dark]{background:var(--bg)}
 .grab{display:none}
 @media (max-width:899px){
   .sheet{inset:10px 0 0}
-  .sheet-back,.scroller,.reader-bar{border-radius:22px 22px 0 0}
+  .scroller,.reader-bar{border-radius:22px 22px 0 0}
+  .sheet-back{border-radius:22px}
   .reader-bar{touch-action:none;pointer-events:auto}
   .grab{display:block;position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--ink-2);opacity:.5}
   .reader-close{border-radius:13px}
