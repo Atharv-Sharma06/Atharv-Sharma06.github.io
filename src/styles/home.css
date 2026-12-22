@@ -3,7 +3,7 @@
 main{position:relative;z-index:1;--gutter:clamp(20px,5vw,96px);--right:var(--gutter)}
 main>section{padding-inline:var(--gutter) var(--right)}
 .chapter-head{display:grid;gap:18px}
-.chapter-head h2,.research-open h2{font-size:min(clamp(2.75rem,6.4vw,6rem),16vw);line-height:.96;letter-spacing:-.042em;font-stretch:112%}
+.chapter-head h2,.research-open h2{font-size:min(clamp(2.75rem,6.4vw,6rem),15vw);line-height:.96;letter-spacing:-.042em;font-stretch:112%}
 .chapter-head p{max-width:46ch;color:var(--ink-2);font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.5}
 
 /* ── hero ── */
@@ -90,13 +90,13 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 @keyframes open{from{clip-path:inset(0 50% round 12px)}to{clip-path:inset(-24px round 12px)}}
 
 /* ── projects ── */
-.projects{--lead:clamp(64px,11vh,128px);padding-top:var(--lead);scroll-margin-top:calc(var(--lead)*-1 + 12px)}
+.projects{--lead:clamp(64px,11vh,128px);--gap:clamp(56px,8vh,96px);padding-top:var(--lead);scroll-margin-top:calc(var(--lead)*-1 + 12px)}
 .work{margin-top:clamp(76px,12vh,140px)}
-.chapter-head+.work{margin-top:clamp(56px,8vh,96px)}
+.chapter-head+.work{margin-top:var(--gap)}
 .frame{position:relative;min-width:0}
 .cover{position:absolute;z-index:1;inset:0;border-radius:26px}
 .work:has(.cover:hover) .button{background:var(--button-hover)}
-.work h3{font-size:min(clamp(2.25rem,4.3vw,4.25rem),16vw);line-height:.98;letter-spacing:-.04em;font-stretch:112%}
+.work h3{font-size:min(clamp(2.25rem,4.3vw,4.25rem),var(--fit,5.2vw));line-height:.98;letter-spacing:-.04em;font-stretch:112%}
 .work-lead{margin-top:clamp(14px,1.6vw,24px);font-size:clamp(1.125rem,1.45vw,1.3125rem);line-height:1.46;letter-spacing:-.008em;max-width:34em}
 .work-fact{margin-top:12px;color:var(--ink-2);max-width:36em}
 .work .actions{margin-top:clamp(20px,2vw,30px)}
@@ -158,7 +158,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 /* ── experience ── */
 .experience{--lead:clamp(84px,13vh,150px);padding-top:var(--lead);scroll-margin-top:calc(var(--lead)*-1 + 12px);display:grid;grid-template-columns:minmax(0,7.5fr) minmax(0,4.5fr);gap:clamp(36px,5vw,72px) clamp(36px,5.5vw,104px)}
 .experience .chapter-head{grid-column:1/-1}
-.timeline li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 24px;padding-bottom:clamp(26px,2.8vw,42px)}
+.timeline li{display:grid;grid-template-columns:min(7.5rem,30%) minmax(0,1fr);gap:0 24px;padding-bottom:clamp(26px,2.8vw,42px)}
 .timeline .when{position:relative;color:var(--ink-2);font-size:.9375rem;line-height:1.75rem}
 .timeline h3{font-size:1.3125rem;line-height:1.3;letter-spacing:-.018em;font-stretch:104%}
 .timeline .now .when{color:var(--copper);font-weight:600}
@@ -189,6 +189,11 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 /* ── wide: the spiral keeps the right edge ── */
 @media (min-width:1180px){
   main{--right:clamp(118px,9.4vw,190px)}
+  /* However large the text is, the words beside the spiral in Research stay beside it. */
+  .research-open .lead{max-width:min(29em,60%)}
+  .research-open+.study h3{max-width:min(23em,64%)}
+  .research-open+.study .study-name{display:flex;flex-wrap:wrap;column-gap:.92em;max-width:max(60%,626px)}
+  .research-open+.study .study-name span{margin:0}
 }
 
 /* The proof points stop before the ribbon, however short the window is. */
@@ -214,6 +219,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .contact-text{max-width:52%}
 }
 @media (max-width:900px){
+  .work{--fit:16vw}
   .work-mathscan,.work-yare,.study-cascade{grid-template-columns:minmax(0,1fr)}
   .work-vex .work-text,.work-quantifyai .work-text,.oss .chapter-head{grid-template-columns:minmax(0,1fr)}
   .work-vex :is(.work-fact,.actions),.work-quantifyai .actions{grid-column:auto}
@@ -237,7 +243,7 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .hero .stage-slot{height:clamp(140px,22.5svh,52vw)}
   .hero-body{max-width:none;margin-top:8px}
   .hero .lead{font-size:1.125rem}
-  h1{font-size:clamp(2.3rem,20.5vw,7.5rem)}
+  h1{font-size:min(20.5vw,7.5rem)}
   .contact{padding-block:0 40px}
   .contact .stage-slot{height:clamp(280px,78vw,440px)}
   .contact-text{max-width:42rem}
@@ -300,8 +306,8 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
     .research .cg-node rect{transform:scaleX(1.09);transform-box:fill-box;transform-origin:center}
   }
 }
-/* On a short screen a link to Research shows its words. The ribbon above them would fill it. */
-@media (max-height:500px) and (max-width:1179px){.research{scroll-margin-top:calc((var(--lead) + var(--ribbon) + 22px)*-1)}}
+/* In a low window a link to Research shows its words. The ribbon above them would fill it. */
+@media (max-height:500px) and (max-width:1179px),(max-height:560px) and (min-width:701px) and (max-width:1179px){.research{scroll-margin-top:calc((var(--lead) + var(--ribbon) + 22px)*-1)}}
 /* short, wide windows: keep the whole hero on screen */
 @media (min-width:1180px) and (max-height:800px){h1{font-size:clamp(min(5rem,10.2vw),16.5vh,8.5rem)}.hero{padding-bottom:20px}.hero .lead{font-size:1.25rem;max-width:36rem}}
 
@@ -324,8 +330,8 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .scale.arriving:not(.seen) .scale-blind{transform:scaleX(.02)}
   @supports (animation-timeline:view()) and (offset-path:path("M0 0L1 1")){
     /* The glass crosses the lines while they are in view, and is done before a link to Projects comes to rest. */
-    .plate-mathscan{view-timeline:--sheet block;--done:max(62%,100svh - 26rem)}
-    .work :is(.ms-slab,.ms-under,.ms-answer){animation:ms-slab linear both;animation-timeline:--sheet;animation-range:entry 40% entry var(--done)}
+    .plate-mathscan{view-timeline:--sheet block;--done:max(45%,100svh - 20rem - var(--gap))}
+    .work :is(.ms-slab,.ms-under,.ms-answer){animation:ms-slab linear both;animation-timeline:--sheet;animation-range:entry 25% entry var(--done)}
     .work .ms-under{animation-name:ms-under}
     .work .ms-answer{animation-name:ms-answer;animation-range:entry calc(var(--done) - 2rem) entry calc(var(--done) + .5rem)}
     @keyframes ms-slab{from{transform:translateY(-262px)}to{transform:none}}

@@ -1,6 +1,7 @@
 /* Case studies and research pages. The article sizes itself to its own width,
-   so it looks the same as a page and inside the homepage's reader. */
-.article{container-type:inline-size;overflow-wrap:break-word;--pad:clamp(20px,5vw,96px)}
+   so it looks the same as a page and inside the homepage's reader. Columns are
+   counted in rem: with larger text they need more room, and stack sooner. */
+.article{container:article/inline-size;overflow-wrap:break-word;--pad:clamp(20px,5vw,96px)}
 .opener,.columns,.onward-in{padding-inline:var(--pad)}
 
 /* ── opener ── */
@@ -22,7 +23,7 @@
 .ask{margin-top:clamp(12px,1.6cqw,24px);font:italic 400 clamp(2.1rem,5.3cqw,4.75rem)/1.06 var(--ask);letter-spacing:-.024em;max-width:19em;text-wrap:balance}
 .is-ask .opener-plate figcaption{margin-top:16px;font-size:.9375rem;line-height:1.5;color:var(--ink-2);max-width:44em}
 
-@container (min-width:860px){
+@container (min-width:53.75rem){
   .opener{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"head head" "lead plate" "facts plate";grid-template-rows:auto auto 1fr;column-gap:clamp(36px,5cqw,88px)}
   .opener-head{grid-area:head}.opener-lead{grid-area:lead}.opener-plate{grid-area:plate}.facts{grid-area:facts}
   .is-below .opener{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"head lead" "plate plate" "facts facts";grid-template-rows:none}
@@ -50,7 +51,7 @@
 /* The question a project answers is said once, large, with nothing beside it. */
 .statement .part-title{font-size:1.0625rem;letter-spacing:-.012em;font-stretch:104%;color:var(--ink-2)}
 .statement .big{margin-top:12px;font-size:clamp(1.4375rem,2.9cqw,2.625rem);line-height:1.24;letter-spacing:-.03em;font-weight:500;max-width:25em;text-wrap:balance}
-@container (min-width:1000px){
+@container (min-width:62.5rem){
   .columns{grid-template-columns:12.5rem minmax(0,1fr);column-gap:clamp(40px,6cqw,112px)}
   .rail{display:block}
   /* Text sits beside its heading; drawings and demos take the full column. */
@@ -92,7 +93,7 @@
 .screens img{width:100%;border-radius:clamp(18px,2cqw,26px);box-shadow:var(--shadow),0 0 0 1px var(--line)}
 @container (max-width:479px){.screens img{aspect-ratio:.72;object-fit:cover}.screens img+img{aspect-ratio:4/5;object-position:50% 0}}
 @container (min-width:480px){.screens{grid-template-columns:repeat(2,minmax(0,20rem))}.screens figcaption{grid-column:1/-1;margin-top:0}}
-@container (min-width:1340px){.screens{grid-template-columns:repeat(2,minmax(0,20rem)) minmax(0,1fr)}.screens figcaption{grid-column:auto;align-self:end}}
+@container (min-width:83.75rem){.screens{grid-template-columns:repeat(2,minmax(0,20rem)) minmax(0,1fr)}.screens figcaption{grid-column:auto;align-self:end}}
 
 /* ── one photo in, one record out ── */
 .record{display:grid;gap:18px}
@@ -110,7 +111,7 @@
 .record-fields dt{color:var(--ink-2)}
 .record-fields .right dd{color:var(--copper);font-weight:600}
 /* Once the list of parts stands at the side, three across need a wider page. */
-@container ((min-width:53.75rem) and (max-width:999.9px)) or (min-width:76rem){
+@container ((min-width:53.75rem) and (max-width:62.49rem)) or (min-width:76rem){
   .record{grid-template-columns:minmax(0,4fr) 8rem minmax(0,6fr);align-items:center;gap:clamp(18px,2.4cqw,36px)}
   .record figcaption{grid-column:1/-1;margin-top:6px}
   .record-ask::after{width:64px;height:14px;clip-path:polygon(0 43%,78% 43%,78% 0,100% 50%,78% 100%,78% 57%,0 57%)}
@@ -132,6 +133,7 @@
 }
 
 /* ── where a number comes from ── */
+.pipeline{container:stages/inline-size}
 .pipeline ol{display:grid;gap:26px}
 .pipeline ol>li{position:relative;padding-left:32px}
 .pipeline ol>li::before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%;background:var(--ink)}
@@ -140,12 +142,13 @@
 .pipeline b{font-weight:600;font-size:1.1875rem;letter-spacing:-.018em}
 .pipeline p{margin-top:5px;color:var(--ink-2)}
 .pipeline ul{margin-top:10px}
-@container (min-width:860px){
-  .pipeline ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.6cqw,44px)}
+/* Four across, as long as the longest of their titles fits. */
+@container article (min-width:53.75rem){@container stages (min-width:38.5rem){
+  .pipeline ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3.7cqw,44px)}
   .pipeline ol>li{padding:34px 0 0}
   .pipeline ol>li::before{top:0}
-  .pipeline ol>li:not(:last-child)::after{left:24px;right:calc(clamp(20px,2.6cqw,44px)*-1 + 10px);top:6px;bottom:auto;width:auto;height:2px}
-}
+  .pipeline ol>li:not(:last-child)::after{left:24px;right:calc(clamp(20px,3.7cqw,44px)*-1 + 10px);top:6px;bottom:auto;width:auto;height:2px}
+}}
 
 /* ── points given and taken ── */
 .rules table,.shortcut table{width:100%;border-collapse:collapse}
@@ -233,7 +236,7 @@
 
 /* ── attacks and defenses ── */
 .two{display:grid;gap:clamp(34px,5cqw,88px);margin-top:clamp(28px,3.4cqw,52px)}
-@container (min-width:860px){.two{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+@container (min-width:53.75rem){.two{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
 .terms dl{margin-top:6px}
 .terms dl>div{padding:15px 0}
 .terms dl>div+div{box-shadow:0 -1px 0 var(--line)}
@@ -283,7 +286,7 @@
 @container (max-width:21.25rem){.title{font-size:min(3rem,14.4cqw)}.onward b{font-size:min(2.25rem,10.6cqw)}}
 /* A phone at 200% zoom: labels go above their values, and long names may break. */
 @container (max-width:17.5rem){
-  .is-ask .title{font-size:1.25rem}
+  .is-ask .title{font-size:min(1.25rem,11.5cqw)}
   .facts>div{grid-template-columns:minmax(0,1fr);gap:0}
   .record .hand{white-space:normal}
   .ms-work .hand{font-size:1.55rem}

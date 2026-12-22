@@ -62,11 +62,11 @@
 /* ── slider ── */
 .vis.market{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:center}
 .terminal{--copper:#f0b599;padding:clamp(18px,2.6cqw,34px);border-radius:24px;color:#e6edeb;background:linear-gradient(165deg,#24373a,#152225 45%,#101a1c);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255/.16)}
-.market-head{display:flex;justify-content:space-between;gap:16px;font-size:.9375rem;color:#a9baba}
-.market-head strong{color:#e6edeb}
+.market-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:.9375rem;color:#a9baba}
+.market-head strong{min-width:6em;text-align:right;color:#e6edeb}
 .quote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:10px 0 14px}
-.quote output{font-size:clamp(2.25rem,4.4cqw,3.5rem);font-weight:600;font-stretch:110%;letter-spacing:-.045em;line-height:1}
-.quote span{color:#f0b599}
+.quote output{min-width:3.7em;font-size:clamp(2.25rem,4.4cqw,3.5rem);font-weight:600;font-stretch:110%;letter-spacing:-.045em;line-height:1}
+.quote span{flex:0 1 8.2em;color:#f0b599}
 /* The first and the last day stand over the middle of the slider's handle, which is 28 pixels wide, at either end. */
 .terminal svg{width:calc((100% - 28px)*500/484);max-width:none;height:auto;margin-left:calc(14px - (100% - 28px)*8/484);overflow:visible}
 .terminal .area{fill:#7fb0b2;fill-opacity:.16}
@@ -74,7 +74,11 @@
 .terminal .cursor{stroke:#a9baba}
 .terminal circle{fill:#f6c9ac;stroke:#101a1c}
 .article .terminal input[type=range]{--rail:#8fa3a4}
-.insight{font-size:clamp(1.1875rem,1.9cqw,1.5rem);line-height:1.42;letter-spacing:-.014em;min-height:5.6em}
+.insight{font-size:clamp(1.1875rem,1.9cqw,1.5rem);line-height:1.42;letter-spacing:-.014em}
+/* A hidden reading that is wider than any real one holds the room, so nothing moves away from under the finger while the slider is dragged. */
+.quote span,.insight{display:flow-root}
+.quote span::before,.insight::before{content:"+44% since day 1";visibility:hidden;float:left;width:100%;margin-right:-100%}
+.insight::before{content:"You’re up 44% overall, but 4.4% below the $444 peak. That drop is called drawdown."}
 .market .vis-caption{grid-column:1/-1}
 
 /* ── intake ── */
@@ -94,8 +98,6 @@ html:not(.js) .intake-run{display:none}
   .ms-panel{padding-top:0}
   /* The marks on the lines reach the edge here, so the corners make room for them. */
   .ms-corners i{width:18px;height:18px;margin:-6px}
-  /* Room for the longest reading, so the page below stays put while the slider moves. */
-  .insight{min-height:4.26em}
   .intake-run{grid-template-columns:minmax(0,1fr);gap:4px}
   .intake-run .button{width:100%}
   .intake-stages{grid-template-columns:minmax(0,1fr);gap:0;counter-reset:s}
@@ -115,5 +117,7 @@ html:not(.js) .intake-run{display:none}
   /* Too small for words: its parts are numbered, like the list below it. */
   @container (max-width:760px){.intake .vd-text{display:none}.intake .vd-num{display:block}}
   .vis.ms,.vis.market{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+  /* The handwriting can't wrap, so with large text the sheet takes the full width. */
+  .vis.ms{grid-template-columns:repeat(auto-fit,minmax(max(50% - 10px,min(100%,14rem)),1fr))}
   .vis.market .insight{font-size:1.0625rem}
 }
