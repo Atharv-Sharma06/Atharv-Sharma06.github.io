@@ -23,6 +23,7 @@ const progress = motionValue(0), lift = motionValue(0); // how far it has been r
 const homeTitle = document.title, homePath = location.pathname;
 
 let dialog, root, view = null, opener = null, leaving = false, moved = false, goal = null, before = 0, endDemo = null;
+let due = false; // Close has asked the browser to go back, and it hasn't answered yet
 /* The history entries of one visit to the reader carry the same number, from the homepage's entry it began at upwards. Depth counts the steps from there. */
 let trip = 0, depth = 0;
 
@@ -99,7 +100,8 @@ const landOn = (plate, link) => {
    The page's own bar stays in front, and the scrollbar, which would jump to the edge, is not drawn. */
 const unclip = box => {
   reclip(box);
-  const all = rect(dialog), at = rect(box), left = at.left - all.left, right = all.right - at.right + box.offsetWidth - box.clientWidth, top = at.top - all.top;
+  const all = rect(dialog), at = rect(box), bar = CSS.supports('scrollbar-width', 'none') ? box.offsetWidth - box.clientWidth : 0;
+  const left = at.left - all.left, right = all.right - at.right + bar, top = at.top - all.top;
   Object.assign(box.style, { inset: `${-top}px ${at.right - all.right}px 0 ${-left}px`, padding: `${parseFloat(getComputedStyle(box).paddingTop) + top}px ${right}px 0 ${left}px`, borderRadius: 0, clipPath: 'inset(var(--bar) 0 0)', scrollbarWidth: 'none' });
 };
 const reclip = box => { for (const p of ['inset', 'padding', 'borderRadius', 'clipPath', 'scrollbarWidth']) box.style[p] = ''; };
@@ -303,8 +305,9 @@ async function moveOn(link) {
 
 function close() {
   if (!view || leaving) return;
+  due = depth > 0;
   leave();
-  if (depth) history.go(-depth);
+  if (due) history.go(-depth);
   else history.replaceState(null, '', homePath);
 }
 
@@ -390,7 +393,8 @@ const handBack = () => setTimeout(() => {
 
 /* Back and Forward. While a study is closing they are remembered and followed afterwards. */
 function follow() {
-  const id = ORDER.find(id => pathOf(id) === location.pathname), part = location.hash.slice(1);
+  const id = ORDER.find(id => pathOf(id) === location.pathname), part = location.hash.slice(1), closed = due;
+  due = false;
   if (id) {
     // Editing the end of the address by hand adds an entry on top of this one, without a mark.
     if (!history.state) history.replaceState({ reader: id, depth: view ? depth + 1 : 0, trip }, '');
@@ -400,7 +404,8 @@ function follow() {
     // Further back than where the study was opened: a second press of Back, or a jump in the browser's list. The study goes at once, and the browser finds the older place.
     if (view && state?.trip !== trip) { goal = place = null; moved = false; finish(); }
     // An entry passed through in a hurry was never handed back to the browser, so its place is found here.
-    if (!view && history.scrollRestoration === 'manual' && state?.y >= 0) scrollTo({ top: state.y, behavior: 'instant' });
+    // After Close the page already is where it belongs: at the study that was read last.
+    if (!view && !closed && history.scrollRestoration === 'manual' && state?.y >= 0) scrollTo({ top: state.y, behavior: 'instant' });
   }
   moved = leaving && !!id;
   if (leaving) return;
