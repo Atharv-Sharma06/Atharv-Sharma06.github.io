@@ -135,12 +135,13 @@ test.describe('a case study over the homepage', () => {
     await scroller(page).evaluate((el, far) => { el.scrollTop = far; }, Number(far));
     // How far any words reach above the edge they went behind, from the moment it is let go.
     await page.evaluate(edge => {
-      window.above = 0;
+      Object.assign(window, { above: 0, watched: 0 });
       const rect = el => el.getBoundingClientRect(), cut = el => parseFloat(getComputedStyle(el).clipPath.match(/inset\(([\d.]+)px/)?.[1] || 0);
       const follow = () => {
         const box = document.querySelector('dialog.reader .scroller'), at = box && rect(document.querySelector(`dialog.reader ${edge}`));
         if (!box?.clientHeight) return;
         if (document.documentElement.matches('.leaving')) for (const el of box.querySelectorAll('.opener>:not(.opener-plate),.columns')) {
+          window.watched++;
           const top = Math.max(rect(el).top + cut(el), rect(box).top + cut(box));
           if (getComputedStyle(el).opacity > .05 && rect(el).bottom > top) window.above = Math.max(window.above, (edge === '.sheet' ? at.top : at.bottom) - top);
         }
@@ -150,7 +151,9 @@ test.describe('a case study over the homepage', () => {
     }, edge);
     await pull(page);
     await readerClosed(page);
-    expect(await page.evaluate(() => window.above)).toBeLessThan(2);
+    const { above, watched } = await page.evaluate(() => ({ above: window.above, watched: window.watched }));
+    expect(watched).toBeGreaterThan(0);
+    expect(above).toBeLessThan(2);
   });
 
   test('its drawing passes behind the bar of the page, not in front of it', async ({ page }) => {
