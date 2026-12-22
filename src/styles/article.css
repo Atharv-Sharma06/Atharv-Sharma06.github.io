@@ -11,6 +11,7 @@
 .article .lead{font-size:clamp(1.1875rem,1.9cqw,1.625rem);line-height:1.4;letter-spacing:-.014em;max-width:30em}
 .opener-lead .actions{margin-top:clamp(10px,1.2cqw,18px)}
 .plate-note{margin-top:14px;font-size:.9375rem;line-height:1.5;color:var(--ink-2)}
+.of-yare .plate-note{margin-top:28px} /* out of the table's shadow */
 .facts{display:grid;gap:0;align-content:start}
 .facts>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:16px;padding:9px 0}
 .facts dt{color:var(--ink-2);font-size:.9375rem;line-height:1.7rem}
@@ -80,6 +81,13 @@
 @container (min-width:860px){.steps:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container (min-width:1240px){.steps:not(:has(>:nth-child(3):last-child)){grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+/* ── the real app ── */
+.screens{display:grid;gap:clamp(16px,2.2cqw,28px)}
+.screens img{width:100%;border-radius:clamp(18px,2cqw,26px);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+@container (max-width:479px){.screens img{aspect-ratio:.72;object-fit:cover}.screens img+img{aspect-ratio:4/5;object-position:50% 0}}
+@container (min-width:480px){.screens{grid-template-columns:repeat(2,minmax(0,20rem))}.screens figcaption{grid-column:1/-1;margin-top:0}}
+@container (min-width:1340px){.screens{grid-template-columns:repeat(2,minmax(0,20rem)) minmax(0,1fr)}.screens figcaption{grid-column:auto;align-self:end}}
+
 /* ── one photo in, one record out ── */
 .record{display:grid;gap:18px}
 .record-photo{position:relative;display:grid;align-content:center;gap:4px;padding:34px 30px 34px 44px;border-radius:18px;background:linear-gradient(90deg,#dbe5e4 1px,transparent 0) 11px 0/24px 24px,linear-gradient(#dbe5e4 1px,transparent 0) 0 11px/24px 24px,#f8f8f2;box-shadow:var(--shadow)}
@@ -106,7 +114,7 @@
 .nip-drum{stroke:var(--art-line);stroke-width:2.5}.nip-drum .vd-fingers{stroke-width:14}
 .nip-turn,.nip-in{fill:none;stroke:var(--copper-line);stroke-width:4;stroke-linecap:round}
 .nip-text{font:600 26px var(--text);fill:var(--ink)}
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
     .nip{view-timeline:--nip block}
     .nip-drum{animation:nip-turn linear both;animation-timeline:--nip;animation-range:cover 10% cover 90%}
@@ -181,14 +189,14 @@
 .power-blind{background:repeating-linear-gradient(115deg,var(--mark) 0 1.5px,transparent 1.5px 9px),var(--bg-deep)}
 .power svg{overflow:visible}
 .power path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
-.power i{position:absolute;font-style:normal;font-size:.9375rem;line-height:1.4;color:var(--ink-2)}
+.power i{position:absolute;font-style:normal;font-size:min(.9375rem,4.4cqw);line-height:1.4;color:var(--ink-2)}
 .power-y{right:calc(100% + .7rem);bottom:calc(var(--y)*1% - .7em)}
 .power-x{left:calc(var(--x)*1%);top:calc(100% + .6rem);transform:translateX(-50%);white-space:nowrap}
 .power-x:first-of-type{transform:none}
 .power-run{position:absolute;left:4.17%;right:5.5%;bottom:15.88%;border-top:2px dashed var(--copper-line);transform:translateY(1px)}
 .power-dot{position:absolute;left:calc(var(--x)*1%);bottom:calc(var(--y)*1%);width:16px;height:16px;margin:0 0 -8px -8px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
 .power-dot.on{background:var(--copper-line);border:0;box-shadow:0 0 0 4px var(--bg)}
-.power-note{position:absolute;left:calc(var(--x)*1% + 16px);bottom:calc(var(--y)*1%);transform:translateY(50%);line-height:1.3;white-space:nowrap}
+.power-note{position:absolute;font-size:min(1.0625rem,4.9cqw);left:calc(var(--x)*1% + 16px);bottom:calc(var(--y)*1%);transform:translateY(50%);line-height:1.3;white-space:nowrap}
 .power-note b{margin-right:.15em;font-size:1.5em;font-weight:600;font-stretch:110%;letter-spacing:-.04em}
 .power-note.on{bottom:auto;top:calc(100% - var(--y)*1% + 9px);transform:none;padding:0 9px 2px;border-radius:8px;background:var(--bg)}
 .power-note.on b{color:var(--copper)}
@@ -242,7 +250,7 @@
 .onward nav a:is(:hover,:active,[aria-busy=true]) b{color:var(--copper);text-decoration-color:var(--copper-line)}
 .onward nav a:hover b::after{transform:translateX(.12em)}
 .write{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-bottom:6px}
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
     .ribbon{view-timeline:--ribbon block}
     .ribbon img{animation:slide linear both;animation-timeline:--ribbon}
@@ -266,15 +274,16 @@
   .record-fields>div{grid-template-columns:minmax(0,1fr);gap:0}
 }
 
+/* The smallest phones: a name keeps to one line, and so does its arrow. */
+@container (max-width:21.25rem){.title{font-size:min(3rem,14.4cqw)}.onward b{font-size:min(2.25rem,10.6cqw)}}
 /* A phone at 200% zoom: labels go above their values, and long names may break. */
 @container (max-width:17.5rem){
-  .title{font-size:min(3rem,14cqw)}
   .is-ask .title{font-size:1.25rem}
-  .onward b{font-size:min(2.25rem,11cqw)}
   .facts>div{grid-template-columns:minmax(0,1fr);gap:0}
   .record .hand{white-space:normal}
   .ms-work .hand{font-size:1.55rem}
   .trials-grid b{height:auto;font-size:.75rem;white-space:normal}
+  .trials-letters{padding-top:22px}
   .kin ul ul ul{margin-left:-14px}
 }
 
@@ -290,8 +299,6 @@
 /* A phone on its side: the drawing and what drives it share the screen. */
 @media (max-height:500px) and (min-width:501px) and (max-width:1179px){
   .article .plate-vex svg{max-height:calc(100svh - 96px)}
-  .article .plate-quantifyai{width:fit-content;margin-inline:auto}
-  .article .plate-quantifyai img{width:auto;max-height:calc(100svh - 96px)}
   .title{font-size:clamp(2.5rem,7cqw,4rem)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}

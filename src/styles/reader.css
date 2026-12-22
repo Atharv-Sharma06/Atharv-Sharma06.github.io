@@ -1,6 +1,6 @@
 /* The reader: a case study opened over the homepage. */
-/* The page keeps its width while its scrollbar is away; the colour fills the strip the scrollbar leaves. */
-html.reading{overflow:hidden;scrollbar-gutter:stable;background:color-mix(in srgb,var(--bg),#0c181a 56%)}
+/* The colour fills the strip the scrollbar leaves. */
+html.reading{overflow:hidden;background:color-mix(in srgb,var(--bg),#0c181a 56%)}
 html.reading[data-theme=dark]{background:color-mix(in srgb,var(--bg),#000 66%)}
 .reader{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--ink)}
 .reader::backdrop{background:none}

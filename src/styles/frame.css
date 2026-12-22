@@ -25,7 +25,8 @@
 
 .menu-button{display:none;min-height:44px;padding:0 4px 0 12px;font-weight:600;font-size:1rem}
 .menu{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0 20px 20px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
-.menu[open]{display:flex;flex-direction:column;animation:menu-in .18s}
+.menu{opacity:0;transition:opacity .14s,display .14s allow-discrete,overlay .14s allow-discrete}
+.menu[open]{display:flex;flex-direction:column;opacity:1;animation:menu-in .18s}
 .menu::backdrop{background:none}
 .menu-head{position:sticky;z-index:1;top:0;display:flex;flex:none;align-items:center;justify-content:space-between;min-height:var(--bar);background:var(--bg)}
 .menu .menu-button{display:block}
@@ -55,5 +56,7 @@
     .menu-main ul a{min-height:40px}
   }
 }
-@media (max-width:340px){.back{display:none}}
+@container bar (max-width:18.75rem){.back{display:none}}
+/* Without the script the menu can't open, so the chapter links stay, in a row that scrolls sideways. */
+html:not(.js) .chapters{display:block;min-width:0;margin-left:0;overflow-x:auto;scrollbar-width:none}
 @media (max-width:260px){.bar{gap:8px;padding-inline:12px}.tools{gap:4px}.menu-button{padding-left:6px}.menu-main ul{grid-template-columns:1fr}}

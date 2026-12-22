@@ -38,10 +38,11 @@
   --shadow:0 1px 1px rgb(0 0 0/.3),0 24px 50px -20px rgb(0 0 0/.7);
 }}
 /* On paper: no controls, buttons in outline, and drawings with their own colours, which browsers would otherwise leave out. */
-@media print{.skip,.bar{display:none!important}h1,h2,h3,h4{break-after:avoid}figure,.frame,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
+@media print{.skip,.bar{display:none!important}h1,h2,h3,h4{break-after:avoid}figure,.frame,.plate,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:calc(var(--bar) + 28px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* The gutter is always kept, so the page doesn't move when a study or the menu takes the scrollbar away. */
+html{scrollbar-gutter:stable;scroll-padding-block:calc(var(--bar) + 28px) 16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 @media (prefers-reduced-motion:no-preference){html:focus-within{scroll-behavior:smooth}}
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0}
@@ -59,7 +60,7 @@ main:focus{outline:0}
 ::selection{background:#c06a4340}
 .nb{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:fixed;z-index:60;left:16px;top:10px;padding:10px 16px;border-radius:10px;background:var(--button);color:var(--on-ink);transform:translateY(-80px);text-decoration:none}
+.skip{position:fixed;z-index:60;left:16px;top:10px;padding:10px 16px;border-radius:10px;background:var(--button);color:var(--on-ink);transform:translateY(calc(-100% - 14px));text-decoration:none}
 .skip:focus{transform:none}
 
 .button{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:13px;background:var(--button);color:var(--on-ink);font-weight:600;font-size:1rem;letter-spacing:-.005em;text-decoration:none}
