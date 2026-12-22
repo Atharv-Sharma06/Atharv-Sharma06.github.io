@@ -139,7 +139,8 @@ export async function createScene(canvas, { dark, still }) {
       const u = bare ? p.h * .36 : Math.min(p.w * (across ? .215 : .25), p.h * (across ? (home ? .385 : .30) : .235));
       const half = across ? W / 2 / u + .8 : p.h / 2 / u + (home ? .1 : -.4);
       spiral = {
-        x: p.x, y, unit: u * (across && !bare ? .92 : 1), phase: turn, tilt: across ? -.16 : .24,
+        // Laid across the hero it starts a little earlier, or the tip of one turn pokes out from behind the plates.
+        x: p.x, y, unit: u * (across && !bare ? .92 : 1), phase: across && home ? turn - .3 : turn, tilt: across ? -.16 : .24,
         roll: across ? (bare ? 1.5708 : 1.44) : 0, half, turns: half * .9487, grow: 1, alpha: across ? 1 - .85 * open : 1, fade: across ? .4 : home ? [.05, 1.6] : [1.2, 1.2],
       };
       const away = still ? 0 : active === 'contact' ? 1 - smooth((s + H - p.top - p.h * .4) / (H * .5)) : smooth((s - p.h * .25) / (p.h * .9)) * .5;
