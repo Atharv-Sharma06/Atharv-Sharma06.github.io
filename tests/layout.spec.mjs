@@ -1,6 +1,7 @@
 import { expect, openStudy, PAGES, posed, reader, sceneOf, settled, STUDIES, test } from './site.mjs';
 
-const SIZES = [[320, 640], [375, 667], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+/* The last two phones lie on their side. 640×400 is also what a 1280×800 laptop shows at 200% zoom. */
+const SIZES = [[320, 640], [375, 667], [390, 844], [430, 932], [667, 375], [640, 400], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 
 /* Everything a layout can get wrong that a script can see. Returns a list of problems. */
 const faults = scope => {
@@ -110,28 +111,29 @@ for (const [width, height] of SIZES) {
   });
 }
 
-test('the layers can be inspected and every label stays on screen', async ({ page }) => {
-  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1440, 900]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    await sceneOf(page);
-    const button = page.locator('#inspect');
-    await expect(button).toHaveText('Inspect layers');
-    const closed = (await posed(page)).spread;
-    await button.click();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    let above = 60;
-    for (const label of await page.locator('#layer-key li').all()) {
-      await settled(label);
-      const box = await label.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-      expect(box.y).toBeGreaterThanOrEqual(above); // below the bar, and below the label before it
-      above = box.y + box.height - 2;
-    }
-    expect((await posed(page)).spread).toBeGreaterThan(closed + .3);
-    await button.click();
-    await expect(page.locator('#layer-key')).toBeHidden();
-    expect((await posed(page)).spread).toBeCloseTo(closed, 2);
+for (const [width, height] of [[320, 640], [390, 844], [667, 375], [844, 390], [768, 1024], [1440, 900]]) test(`the layers can be inspected at ${width}×${height}, and every label stays on screen`, async ({ page, isMobile }) => {
+  test.skip(isMobile === width > 900, 'covered by the other browser');
+  await page.setViewportSize({ width, height });
+  await page.goto('/');
+  await sceneOf(page);
+  const button = page.locator('#inspect');
+  await expect(button).toHaveText('Inspect layers');
+  const closed = (await posed(page)).spread;
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  let above = 60;
+  for (const label of await page.locator('#layer-key li').all()) {
+    await settled(label);
+    const box = await label.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y).toBeGreaterThanOrEqual(above); // below the bar, and below the label before it
+    // Its line leads away from the layers. Turned further, it would run through the name, and the name would lie on the drawing.
+    expect(Math.abs(await label.evaluate(el => parseFloat(el.style.getPropertyValue('--slant'))))).toBeLessThan(1.65);
+    above = box.y + box.height - 2;
   }
+  expect((await posed(page)).spread).toBeGreaterThan(closed + .3);
+  await button.click();
+  await expect(page.locator('#layer-key')).toBeHidden();
+  expect((await posed(page)).spread).toBeCloseTo(closed, 2);
 });

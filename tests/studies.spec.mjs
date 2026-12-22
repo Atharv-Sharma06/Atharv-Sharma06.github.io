@@ -3,22 +3,28 @@ import { expect, openStudy, reader, readerClosed, sceneOf, settled, STUDIES, stu
 const title = page => reader(page).locator('#article-title').last();
 const scroller = page => reader(page).locator('.scroller').last();
 const plate = (page, id) => page.locator(`[data-plate="${id}"]`);
-/* Follows the drawing while a study closes, and tells how far from its place on the homepage it was when that took over. */
+const scrolled = page => page.evaluate(() => Math.round(scrollY));
+/* Follows the drawing while a study closes. Tells how far from its place on the homepage it was when that took over,
+   and how much of it was ever cut off by the edge of the scrolling part. */
 const landing = async (page, id, leave) => {
   await page.evaluate(id => {
     const home = document.querySelector(`[data-plate="${id}"]`);
+    Object.assign(window, { off: 0, cut: 0 });
     const follow = () => {
       const flying = [...document.querySelectorAll('dialog.reader .landing')].at(-1);
       if (!flying) return;
-      const a = flying.getBoundingClientRect(), b = home.getBoundingClientRect();
-      if (a.width) window.off = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top)); // it measures nothing once the window has shut
+      const a = flying.getBoundingClientRect(), b = home.getBoundingClientRect(), box = flying.closest('.scroller').getBoundingClientRect();
+      if (a.width) { // it measures nothing once the window has shut
+        window.off = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top));
+        window.cut = Math.max(window.cut, box.top - Math.max(0, a.top), box.left - Math.max(0, a.left), Math.min(innerWidth, a.right) - box.right, Math.min(innerHeight, a.bottom) - box.bottom);
+      }
       requestAnimationFrame(follow);
     };
     follow();
   }, id);
   await leave();
   await readerClosed(page);
-  return page.evaluate(() => window.off);
+  return page.evaluate(() => ({ off: window.off, cut: window.cut }));
 };
 
 test.describe('a case study over the homepage', () => {
@@ -95,23 +101,88 @@ test.describe('a case study over the homepage', () => {
     await openStudy(page, 'vex');
     await settled(title(page));
     const bar = await reader(page).locator('.reader-bar').boundingBox(), finger = await touch(page), at = { x: 120, y: bar.y + 20 };
-    const off = await landing(page, 'vex', async () => {
+    const { off, cut } = await landing(page, 'vex', async () => {
       await finger.down(at);
       for (let i = 1; i <= 8; i++) { await finger.move({ x: at.x, y: at.y + i * 28 }); await page.waitForTimeout(16); }
       await finger.up();
     });
     expect(off).toBeLessThan(3);
+    expect(cut).toBeLessThan(1);
     await expect(page).toHaveURL('/');
     await expect(studyLink(page, 'vex')).toBeFocused();
   });
 
-  test('a link to Contact closes it and goes there', async ({ page }) => {
+  test('closing leaves the page exactly where it was', async ({ page }) => {
     await page.goto('/');
+    await sceneOf(page);
+    const check = async (id, open) => {
+      const before = await scrolled(page), box = await open.boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); // `open.click()` would scroll the page itself
+      await expect(title(page)).toHaveText(STUDIES[id][1]);
+      await settled(title(page));
+      expect(await scrolled(page)).toBe(before);
+      await page.keyboard.press('Escape');
+      await readerClosed(page);
+      expect(await scrolled(page)).toBe(before);
+    };
+    for (const part of [.16, .5, .9]) { // how far down the window its button is
+      await studyLink(page, 'vex').evaluate((link, part) => { const r = link.getBoundingClientRect(); scrollBy({ top: (r.top + r.bottom) / 2 - part * innerHeight, behavior: 'instant' }); }, part);
+      await check('vex', studyLink(page, 'vex'));
+    }
+    const picture = page.locator('.cover[data-open="quantifyai"]'); // with the button still further down
+    await picture.evaluate(el => scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 4, behavior: 'instant' }));
+    await check('quantifyai', picture);
+  });
+
+  for (const reducedMotion of ['no-preference', 'reduce']) test(`a link to Contact closes it and goes there, and Back returns to the study’s place (motion: ${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/');
+    await studyLink(page, 'earnings-calls').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const before = await scrolled(page);
     await openStudy(page, 'earnings-calls');
     await reader(page).getByRole('link', { name: 'Get in touch' }).last().click();
     await readerClosed(page);
     await expect(page).toHaveURL('/#contact');
     await expect(page.locator('#contact h2')).toBeInViewport({ ratio: 1 });
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+    await expect.poll(() => scrolled(page)).toBe(before);
+  });
+
+  test('the pin is where the homepage has it when the drawing gets there', async ({ page }) => {
+    await page.goto('/');
+    await sceneOf(page);
+    await openStudy(page, 'mathscan');
+    await reader(page).locator('a[data-next]').last().click();
+    await expect(title(page)).toHaveText('VEX Robotics');
+    await settled(title(page));
+    await page.evaluate(() => {
+      const follow = () => { const robot = document.querySelector('dialog.reader .intake'); if (robot) { window.pin = Number(robot.dataset.at); requestAnimationFrame(follow); } };
+      follow();
+    });
+    await reader(page).getByRole('button', { name: 'Close' }).click();
+    await readerClosed(page);
+    await page.waitForTimeout(300); // long enough for the homepage to place its own
+    const [last, now] = await page.evaluate(() => [window.pin, Number(document.querySelector('[data-plate=vex]').dataset.at)]);
+    expect(Math.abs(last - now)).toBeLessThan(.02);
+  });
+
+  test('the contents mark the part that was asked for, even when it can’t reach the top', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones have no list of contents');
+    await page.setViewportSize({ width: 1920, height: 1200 });
+    const follow = async view => {
+      for (const link of await view.locator('.rail a').all()) {
+        await link.click();
+        await settled(view.locator('.part').last());
+        await expect(view.locator('.rail a[aria-current]')).toHaveText(await link.innerText());
+      }
+    };
+    await page.goto(STUDIES['earnings-calls'][0]);
+    await follow(page.locator('main'));
+    await page.goto('/');
+    await openStudy(page, 'earnings-calls');
+    await settled(title(page));
+    await follow(reader(page));
   });
 
   test('keeps focus inside and the page behind still', async ({ page, isMobile }) => {
@@ -160,8 +231,9 @@ test.describe('a case study over the homepage', () => {
       await expect(title(page)).toHaveText(STUDIES[id][1]);
       await settled(title(page));
       const drawn = await plate(page, id).evaluate(el => el.getBoundingClientRect().width > 0); // phones leave two diagrams to their studies
-      const off = await landing(page, id, () => reader(page).getByRole('button', { name: 'Close' }).click());
+      const { off, cut } = await landing(page, id, () => reader(page).getByRole('button', { name: 'Close' }).click());
       if (drawn) expect(off, id).toBeLessThan(3);
+      if (drawn) expect(cut, id).toBeLessThan(1);
       await expect(studyLink(page, id)).toBeFocused();
       await expect(studyLink(page, id)).toBeInViewport({ ratio: 1 });
       if (drawn) await expect(plate(page, id)).toBeInViewport({ ratio: .6 });
@@ -350,12 +422,19 @@ test.describe('the demos', () => {
     test(`QuantifyAI risk demo, ${where}`, async ({ page }) => {
       const view = await open(page, 'quantifyai');
       const demo = view.locator('[data-demo="market"]');
-      await expect(demo).toContainText(/illustrat|invented|made[- ]up|sample/i);
-      const before = await demo.innerText();
-      const slider = demo.locator('input[type=range]').first();
+      await expect(demo).toContainText('Illustrative data');
+      const slider = view.getByRole('slider', { name: 'Trading day' }), says = demo.locator('.insight');
+      const dot = () => demo.locator('circle').evaluate(c => ({ x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')) }));
+      await expect(demo.locator('output')).toHaveText('$109.00');
+      await expect(says).toHaveText('You’re up 9% overall, but 6.8% below the $117 peak. That drop is called drawdown.');
+      const before = await dot();
       await slider.focus();
-      for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
-      await expect.poll(() => demo.innerText()).not.toBe(before);
+      for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+      await expect(demo.locator('output')).toHaveText('$123.00');
+      await expect(says).toHaveText('New high. The portfolio has no drawdown today.');
+      const after = await dot();
+      expect(after.x).toBeGreaterThan(before.x + 100);
+      expect(after.y).toBeLessThan(before.y - 50);
     });
   }
 
@@ -421,7 +500,7 @@ test.describe('the case-study pages', () => {
   });
 
   test('images load and none is stretched', async ({ page }) => {
-    for (const path of ['/', '/projects/quantifyai/']) {
+    for (const path of ['/', '/projects/quantifyai/', '/projects/mathscan/']) {
       await page.goto(path);
       for (const image of await page.locator('main img:visible').all()) {
         await image.scrollIntoViewIfNeeded();

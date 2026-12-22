@@ -104,6 +104,28 @@ test('scrolling turns the spiral, unless less motion is asked for', async ({ pag
   expect(await turn()).toBe(0);
 });
 
+test('the scene draws both the spiral and the signature', async ({ page }) => {
+  await page.goto('/');
+  await sceneOf(page);
+  await posed(page);
+  const covered = await page.evaluate(() => new Promise(done => {
+    const canvas = document.querySelector('#stage');
+    canvas.scene.onFrame(({ stack }) => {
+      const gl = canvas.getContext('webgl'), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, k = W / canvas.clientWidth, px = new Uint8Array(W * H * 4);
+      gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const n = { signature: [0, 0], around: [0, 0] };
+      for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) {
+        const far = Math.hypot(x / k - stack.x, (H - y) / k - stack.y) / stack.unit;
+        const part = far < .8 ? n.signature : far > 1.7 && far < 3 ? n.around : null; // the shadow is fainter than what is counted
+        if (part) { part[0] += px[(y * W + x) * 4 + 3] > 120; part[1]++; }
+      }
+      done(Object.fromEntries(Object.entries(n).map(([name, [on, all]]) => [name, on / all])));
+    });
+  }));
+  expect(covered.signature).toBeGreaterThan(.95);
+  expect(covered.around).toBeGreaterThan(.03);
+});
+
 test('nothing moves for people who ask for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of ['/', '/projects/vex/']) {
@@ -116,6 +138,7 @@ test('nothing moves for people who ask for less motion', async ({ page }) => {
     expect(await moving()).toEqual([]);
   }
   await page.goto('/');
+  await sceneOf(page);
   const frames = await page.evaluate(async () => {
     let n = 0;
     document.querySelector('#stage').scene.onFrame(() => n++);
@@ -129,6 +152,7 @@ test('nothing moves for people who ask for less motion', async ({ page }) => {
 
 test('the scene rests when nothing is happening', async ({ page }) => {
   await page.goto('/');
+  await sceneOf(page);
   await page.waitForTimeout(1800);
   const frames = await page.evaluate(async () => {
     let n = 0;
@@ -140,12 +164,14 @@ test('the scene rests when nothing is happening', async ({ page }) => {
 });
 
 test('text can grow to twice its size without losing anything', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'one browser is enough');
-  await page.setViewportSize({ width: 1280, height: 900 });
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 900 });
+  const { width } = page.viewportSize();
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
-  for (const path of ['/', '/projects/quantifyai/', '/research/prompt-injection/']) {
+  for (const path of PAGES) {
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(1280);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+    const menu = page.getByRole('button', { name: 'Menu' });
+    if (await menu.isVisible()) await expect(menu, path).toBeInViewport({ ratio: 1 });
     const cut = await page.evaluate(() => [...document.querySelectorAll('main :is(h1,h2,h3,p,li,a,button,dd,dt)')].filter(el => el.checkVisibility() && getComputedStyle(el).overflow === 'hidden' && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)).map(el => el.textContent.trim().slice(0, 40)));
     expect(cut, path).toEqual([]);
   }
@@ -187,21 +213,24 @@ test('nothing disappears in a high-contrast mode', async ({ page, isMobile }) =>
 });
 
 test('the pages print as plain documents', async ({ page }) => {
+  await page.setViewportSize({ width: 718, height: 1000 }); // A4 between its margins
   for (const path of ['/', '/projects/vex/']) {
     await page.goto(path);
     await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
-    const { ink, extras, unseen } = await page.evaluate(() => {
+    const { ink, extras, unseen, moving } = await page.evaluate(() => {
       const shade = getComputedStyle(document.querySelector('main p')).color.match(/[\d.]+/g).slice(0, 3).reduce((a, b) => a + Number(b), 0) / 3;
       const visible = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       return {
         ink: shade,
         extras: [...document.querySelectorAll('.skip,.bar,.try,#stage,.opening')].filter(visible).length,
+        moving: document.getAnimations().filter(a => a.timeline !== document.timeline).length, // drawings that follow the scroll would print half finished
         unseen: [...document.querySelectorAll('main :is(h1,h2,h3,p,dt,dd)')].filter(el => !el.closest('[hidden],.demo,.sr,.inspect,.onward') && !visible(el)).map(el => el.textContent.trim().slice(0, 40)),
       };
     });
     expect(ink, path).toBeLessThan(120); // dark ink, whatever the theme
     expect(extras, path).toBe(0);
     expect(unseen, path).toEqual([]);
+    expect(moving, path).toBe(0);
     await page.emulateMedia({ media: 'screen' });
   }
 });

@@ -1,4 +1,4 @@
-import { expect, reader, sceneOf, stayInside, still, test, touch } from './site.mjs';
+import { drawInSoftware, expect, reader, sceneOf, stayInside, still, test, touch } from './site.mjs';
 
 const html = page => page.locator('html');
 const heading = page => page.getByRole('heading', { level: 1 });
@@ -22,13 +22,14 @@ const quiet = async page => {
   await page.waitForTimeout(200);
   expect(await states(page)).toEqual([]);
 };
-test.beforeEach(({ page }) => page.addInitScript(() => {
+const watch = page => page.addInitScript(() => {
   window.opening = [];
   new MutationObserver(() => {
     const state = document.documentElement?.dataset.intro;
     if (state && state !== window.opening.at(-1)) window.opening.push(state);
   }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-intro'] });
-}));
+});
+test.beforeEach(({ page }) => watch(page));
 
 test.describe('a fresh visit', () => {
   test.use({ fresh: true });
@@ -62,6 +63,15 @@ test.describe('a fresh visit', () => {
     await over(page);
   });
 
+  for (const key of ['Space', 'PageDown']) test(`${key} ends it and leaves the page at the top`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'keyboard');
+    await page.goto('/');
+    await playing(page);
+    await page.keyboard.press(key);
+    await over(page);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
   test('can be skipped before it has begun, and then never begins', async ({ page }) => {
     await page.route('**/assets/site.js*', async route => { await new Promise(done => setTimeout(done, 1500)); await route.continue(); });
     await page.goto('/', { waitUntil: 'commit' });
@@ -84,6 +94,18 @@ test.describe('a fresh visit', () => {
     await over(page);
   });
 
+  test('keeps the keyboard to itself while it plays', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'keyboard');
+    await page.goto('/');
+    await playing(page);
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => { const at = document.activeElement; return at === document.body || at.matches('.skip,#skip-intro') ? '' : at.outerHTML; })).toBe('');
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(html(page)).toHaveAttribute('data-intro', 'play');
+  });
+
   test('takes a slow press without passing it on to what is underneath', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'touch');
     await page.goto('/');
@@ -104,6 +126,32 @@ test.describe('a fresh visit', () => {
     await playing(page);
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     await over(page);
+  });
+
+  test('waits in a background tab until someone looks', async ({ page }) => {
+    await page.addInitScript(() => { window.unseen = true; Object.defineProperty(document, 'hidden', { get: () => window.unseen }); });
+    await page.goto('/');
+    await quiet(page);
+    await page.evaluate(() => { window.unseen = false; document.dispatchEvent(new Event('visibilitychange')); });
+    await playing(page);
+    await readable(page);
+    expect(await states(page)).toEqual(['play', 'reveal']); // nothing is left to wait for
+  });
+
+  test('does not play again in another tab, until half an hour has passed', async ({ page, context, baseURL }) => {
+    await stayInside(context, baseURL);
+    const visit = async () => {
+      const tab = await context.newPage();
+      await tab.addInitScript(drawInSoftware);
+      await watch(tab);
+      await tab.goto('/');
+      return tab;
+    };
+    await page.goto('/');
+    await playing(page);
+    await quiet(await visit());
+    await page.evaluate(() => { localStorage.setItem('portfolio-intro', String(Date.now() - 31 * 60_000)); });
+    await playing(await visit());
   });
 
   test('does not play when someone arrives at a section or a case study', async ({ page }) => {
@@ -130,8 +178,11 @@ test.describe('a fresh visit', () => {
     for (const place of ['hero', 'research', 'contact']) expect((await request.get(await still(page, place))).headers()['content-type']).toBe('image/webp');
   });
 
-  test('never blocks the page when the script fails to load, and offers nothing that needs it', async ({ page }) => {
-    await page.route('**/assets/site.js*', route => route.abort());
+  for (const [what, serve] of Object.entries({
+    'fails to load': route => route.abort(),
+    'stops halfway': route => route.fulfill({ contentType: 'text/javascript', body: 'export {};' }),
+  })) test(`never blocks the page when the script ${what}, and offers nothing that needs it`, async ({ page }) => {
+    await page.route('**/assets/site.js*', serve);
     await page.goto('/');
     await expect(html(page)).not.toHaveAttribute('data-intro', /.*/, { timeout: 1000 });
     await expect.poll(() => inked(page.locator('h1 span').first())).toBe(1);
@@ -202,6 +253,20 @@ test('Replay intro plays it again and hands the page back, however often it is p
   await expect(html(page)).toHaveAttribute('data-intro', 'play');
   await readable(page);
   await expect(heading(page)).toBeInViewport();
+});
+
+test('Replay intro closes the layers first', async ({ page }) => {
+  await page.goto('/');
+  await sceneOf(page);
+  const inspect = page.locator('#inspect'), names = page.locator('#layer-key');
+  await inspect.click();
+  await expect(names).toBeVisible();
+  await page.getByRole('link', { name: 'Replay intro' }).click();
+  await playing(page);
+  await expect(names).toBeHidden();
+  await readable(page);
+  await expect(names).toBeHidden();
+  await expect(inspect).toHaveText('Inspect layers');
 });
 
 test('the page reads without JavaScript', async ({ browser, baseURL }) => {

@@ -117,6 +117,15 @@ test.describe('links', () => {
     expect(seen.size).toBeGreaterThan(14);
   });
 
+  test('to write an email all use the one address, which the earlier site gave too', async ({ page, request }) => {
+    await page.goto('/');
+    const given = await page.locator('a[href^="mailto:"]').evaluateAll(as => as.map(a => a.getAttribute('href')));
+    expect(given.length).toBeGreaterThan(2);
+    expect(new Set(given).size).toBe(1);
+    await expect(page.locator('#contact a.button')).toHaveText(given[0].replace('mailto:', ''));
+    expect(await (await request.get('/portfolio-archive.html')).text()).toContain(`href="${given[0]}"`);
+  });
+
   test('the contact button writes an email and the résumé is a PDF', async ({ page }) => {
     await page.goto('/#contact');
     await expect(page.locator('#contact a.button[href^="mailto:"]')).toBeVisible();
