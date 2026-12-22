@@ -148,6 +148,13 @@ test('nothing moves for people who ask for less motion', async ({ page }) => {
     await page.waitForTimeout(150);
     expect(await moving()).toEqual([]);
   }
+  // In the reader too: no part of a study waits lower down to move up later.
+  await page.goto('/');
+  await openStudy(page, 'mathscan');
+  const parts = reader(page).locator('.part,.onward');
+  expect(await parts.count()).toBeGreaterThan(5);
+  expect(await parts.evaluateAll(list => list.map(el => new DOMMatrix(getComputedStyle(el).transform).m42).filter(Boolean))).toEqual([]);
+
   await page.goto('/');
   await sceneOf(page);
   const frames = await page.evaluate(async () => {

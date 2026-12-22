@@ -27,6 +27,24 @@ test.describe('chapters', () => {
     }
   });
 
+  test('a link to a section shows its words, and the first project with its picture finished', async ({ page, isMobile }) => {
+    await page.goto('/');
+    for (const [width, height] of isMobile ? [[320, 568], [390, 664], [390, 844], [667, 375], [844, 390]] : [[1024, 768], [1280, 633], [1366, 657], [1440, 900], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      for (const hash of ['#projects', '#research', '#contributions', '#experience']) {
+        await page.evaluate(hash => { scrollTo({ top: 0, behavior: 'instant' }); location.hash = ''; location.hash = hash; }, hash);
+        await landed(page, hash);
+        const { y, height: tall } = await page.locator(`${hash} h2`).first().boundingBox();
+        expect((y + tall) / height, `${hash} at ${width}×${height}`).toBeLessThan(.65);
+        if (hash !== '#projects') continue;
+        const picture = page.locator('.plate-mathscan'), box = await picture.boundingBox();
+        if (height - box.y < box.height * .64) continue; // it has only begun to come in
+        await expect(picture.locator('.ms-answer'), `${width}×${height}`).toHaveCSS('opacity', '1');
+        expect(await picture.locator('.ms-slab').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(0);
+      }
+    }
+  });
+
   test('the progress line matches how far the page has been read', async ({ page }) => {
     await page.goto('/');
     const line = page.locator('.progress');

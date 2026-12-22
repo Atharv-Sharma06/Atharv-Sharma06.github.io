@@ -296,6 +296,24 @@ test.describe('a case study over the homepage', () => {
     }
   });
 
+  test('the contents never mark a part that has left the window', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones have no list of contents');
+    await page.goto(STUDIES.cascadebench[0]);
+    const wrong = await page.evaluate(async () => {
+      const out = [], { height } = document.querySelector('.bar').getBoundingClientRect(), words = document.createRange();
+      for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 35) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const mark = document.querySelector('.rail a[aria-current]');
+        if (!mark) continue;
+        words.selectNodeContents(document.querySelector(mark.hash));
+        if (words.getBoundingClientRect().bottom < height) out.push(`${y}: ${mark.textContent}`);
+      }
+      return out;
+    });
+    expect(wrong).toEqual([]);
+  });
+
   test('keeps focus inside and the page behind still', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard');
     await page.goto('/');
@@ -464,6 +482,44 @@ test.describe('a case study over the homepage', () => {
     }
   });
 
+  test('two steps back at once lead to where the page was two steps ago', async ({ page }) => {
+    const ways = {
+      'pressed twice in a hurry': async () => { await page.evaluate(() => history.back()); await page.waitForTimeout(150); await page.evaluate(() => history.back()); },
+      'picked from the browser’s list': () => page.evaluate(() => history.go(-2)),
+    };
+    for (const [how, back] of Object.entries(ways)) {
+      await page.goto('/404.html');
+      await page.goto('/');
+      await sceneOf(page);
+      await page.evaluate(() => { scrollTo({ top: 1300, behavior: 'instant' }); location.hash = 'research'; });
+      await bring(page, 'earnings-calls');
+      const before = await scrolled(page);
+      await openStudy(page, 'earnings-calls');
+      await settled(title(page));
+      await back();
+      await readerClosed(page);
+      await expect(page, how).toHaveURL('/');
+      await expect.poll(() => scrolled(page), how).toBe(1300);
+      await page.waitForTimeout(400);
+      expect(await scrolled(page), how).toBe(1300);
+      // The place in between isn't lost either.
+      await page.goForward();
+      await expect(page, how).toHaveURL('/#research');
+      await expect.poll(() => scrolled(page), how).toBe(before);
+    }
+  });
+
+  test('one press closes it, also after its address was changed by hand', async ({ page }) => {
+    await page.goto('/');
+    await openStudy(page, 'vex');
+    await page.evaluate(() => { location.hash = 'job'; });
+    await next(page).evaluate(link => link.click());
+    await expect(title(page)).toHaveText('QuantifyAI');
+    await shut(page).click();
+    await readerClosed(page);
+    await expect(page).toHaveURL('/');
+  });
+
   test('Forward after a reload finds the study again, contents links included', async ({ page }) => {
     await page.goto('/');
     await openStudy(page, 'vex');
@@ -507,10 +563,14 @@ test.describe('a case study over the homepage', () => {
   });
 
   test('a reload stays on the study and starts at its top, and Back still finds the homepage’s place', async ({ page }) => {
-    for (const lower of [false, true]) {
+    // The homepage's place can be where the study's own page has its footer, which looks the same on both.
+    await page.goto(STUDIES.cascadebench[0]);
+    const footer = await page.locator('footer').evaluate(el => Math.round(el.getBoundingClientRect().top + scrollY));
+    for (const place of ['top', 'study', 'footer']) {
       await page.goto('/404.html');
       await page.goto('/');
-      if (lower) await bring(page, 'cascadebench');
+      if (place === 'study') await bring(page, 'cascadebench');
+      if (place === 'footer') await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), footer - 40);
       const before = await scrolled(page);
       await studyLink(page, 'cascadebench').evaluate(link => link.click());
       await expect(page).toHaveURL('/research/cascadebench/');
@@ -524,7 +584,8 @@ test.describe('a case study over the homepage', () => {
       await expect(page).toHaveURL('/');
       await expect(page.getByRole('heading', { level: 1 })).toContainText('Atharv');
       await page.waitForTimeout(300);
-      expect(await scrolled(page)).toBe(before);
+      // The browser may look for the place before the typeface has arrived. That makes the page above it a line of text shorter.
+      expect(Math.abs(await scrolled(page) - before), place).toBeLessThan(30);
     }
   });
 
@@ -575,6 +636,15 @@ test.describe('the demos', () => {
       await check.click();
       await expect(view.getByRole('button', { name: 'x = 4' })).toBeVisible();
       expect((await view.locator('.vis.ms .btn, .vis.ms button').first().boundingBox()).y).toBeCloseTo(before.y, 0); // it doesn't jump away from under the pointer
+      const tangled = await view.locator('.ms-photo').evaluate(paper => {
+        const corners = [...paper.querySelectorAll('.ms-corners i')].map(el => el.getBoundingClientRect()), words = document.createRange();
+        return [...paper.querySelectorAll('.ms-note')].filter(note => {
+          words.selectNodeContents(note);
+          const r = words.getBoundingClientRect();
+          return corners.some(c => Math.min(r.right, c.right) - Math.max(r.left, c.left) > -3 && Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top) > -3);
+        }).map(note => note.textContent);
+      });
+      expect(tangled, 'marks on the lines keep clear of the corners').toEqual([]);
       await view.getByRole('button', { name: 'x = 4' }).click();
       await expect(view.locator('.ms-proof')).toContainText('Try again');
       await view.getByRole('button', { name: 'x = 5' }).click();
@@ -616,8 +686,38 @@ test.describe('the demos', () => {
       const after = await dot();
       expect(after.x).toBeGreaterThan(before.x + 100);
       expect(after.y).toBeLessThan(before.y - 50);
+      // The point on the chart stands right above the handle of the slider.
+      const heights = new Set();
+      for (let day = 1; day <= 20; day++) {
+        await slider.fill(String(day));
+        await expect(demo.locator('.market-head').first()).toContainText(`Day ${day} of 20`);
+        const [point, track, card] = await Promise.all([demo.locator('circle'), slider, demo].map(part => part.boundingBox()));
+        expect(point.x + point.width / 2, `day ${day}`).toBeCloseTo(track.x + 14 + (track.width - 28) * (day - 1) / 19, 0);
+        heights.add(Math.round(card.height));
+      }
+      expect([...heights], 'the page below stays put while the handle moves').toHaveLength(1);
     });
   }
+
+  test('the pin between the two drums is never cut off and never touches the words', async ({ page, isMobile }) => {
+    for (const [width, height] of isMobile ? [[320, 640], [390, 844], [768, 1024]] : [[1024, 768], [1160, 800], [1260, 800], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(STUDIES.vex[0]);
+      const wrong = await page.locator('.nip').evaluate(async box => {
+        const out = [], pin = box.querySelector('.nip-pin'), words = [...box.closest('.part').querySelectorAll('h2,p')];
+        for (let i = 2; i <= 18; i++) {
+          const r = box.getBoundingClientRect();
+          scrollTo({ top: scrollY + r.top - innerHeight + (innerHeight + r.height) * i / 20, behavior: 'instant' });
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const p = pin.getBoundingClientRect(), edge = getComputedStyle(pin.ownerSVGElement).overflow === 'visible' ? 0 : pin.ownerSVGElement.getBoundingClientRect().left;
+          if (p.left < edge) out.push(`cut by ${Math.round(edge - p.left)} at ${i * 5}%`);
+          for (const el of words) { const w = el.getBoundingClientRect(); if (Math.min(p.right, w.right) - Math.max(p.left, w.left) > -8 && Math.min(p.bottom, w.bottom) > Math.max(p.top, w.top)) out.push(`touches the words at ${i * 5}%`); }
+        }
+        return out;
+      });
+      expect(wrong, `${width}×${height}`).toEqual([]);
+    }
+  });
 
   test('the homepage buttons open straight into them', async ({ page }) => {
     await page.goto('/');

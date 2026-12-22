@@ -111,11 +111,52 @@ test('nothing moves sideways when a study takes the scrollbar away', async ({ pa
 
 test('no button of the page looks out from behind an open study', async ({ page, isMobile }) => {
   test.skip(isMobile, 'its bar has no filled button there');
+  for (const [width, height] of [[1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await studyLink(page, 'mathscan').evaluate(link => link.click());
+    const sheet = reader(page).locator('.sheet-back');
+    await settled(sheet);
+    const [{ x, y }, words, button] = await Promise.all([sheet, page.locator('.hero-body'), page.locator('.bar .mail')].map(part => part.boundingBox()));
+    expect(y).toBeLessThanOrEqual(button.y);
+    expect(x, 'no slivers of the words down the side either').toBeLessThanOrEqual(words.x);
+  }
+});
+
+test('the glass on the MathScan picture shows the line under it whole, and crosses the lines in view', async ({ page }) => {
   await page.goto('/');
-  await studyLink(page, 'mathscan').evaluate(link => link.click());
-  const sheet = reader(page).locator('.sheet-back');
-  await settled(sheet);
-  expect((await sheet.boundingBox()).y).toBeLessThanOrEqual((await page.locator('.bar .mail').boundingBox()).y);
+  const { line, rim } = await page.locator('.plate-mathscan').evaluate(plate => {
+    const words = plate.querySelector('.ms-under').getBBox(), glass = plate.querySelector('.ms-slab rect[stroke]').getBBox();
+    return { line: words.x + words.width, rim: glass.x + glass.width - 1.5 };
+  });
+  expect(line).toBeLessThan(rim - 4);
+  const seen = await page.evaluate(async () => {
+    const plate = document.querySelector('.plate-mathscan'), glass = plate.querySelector('.ms-slab'), top = plate.getBoundingClientRect().top + scrollY;
+    let steps = 0;
+    for (let i = 0; i < 60; i++) {
+      scrollTo({ top: top - innerHeight + i * 12, behavior: 'instant' });
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const box = glass.getBoundingClientRect(), { m42 } = new DOMMatrix(getComputedStyle(glass).transform);
+      if (m42 < 0 && m42 > -262 && (box.top + box.bottom) / 2 < innerHeight) steps++;
+    }
+    return steps;
+  });
+  expect(seen, 'steps of 12px in which the glass moves and shows').toBeGreaterThan(15);
+});
+
+test('the name of every study fits the bar of the reader on a small phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await openStudy(page, 'mathscan');
+  const name = reader(page).locator('.reader-name'), seen = new Set();
+  while (seen.size < Object.keys(STUDIES).length) {
+    seen.add(await name.textContent());
+    expect(await name.evaluate(el => el.scrollWidth - el.clientWidth), await name.textContent()).toBeLessThanOrEqual(0);
+    const next = reader(page).locator('a[data-next]').last(), study = STUDIES[await next.getAttribute('data-next')][1];
+    await next.evaluate(link => link.click());
+    await expect(reader(page).locator('#article-title').last()).toHaveText(study);
+  }
 });
 
 for (const [width, height] of [[320, 640], [390, 844], [667, 375], [844, 390], [768, 1024], [1440, 900]]) test(`the layers can be inspected at ${width}×${height}, and every label stays on screen`, async ({ page, isMobile }) => {

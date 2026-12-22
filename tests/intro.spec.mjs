@@ -226,6 +226,17 @@ test.describe('a fresh visit', () => {
     for (const control of ['#theme', '#menu-open', '#inspect', '#replay']) await expect(page.locator(control)).toBeHidden();
   });
 
+  test('leaves the still pictures, and nothing running, when the graphics driver refuses the scene', async ({ page }) => {
+    await page.addInitScript(() => {
+      const gl = WebGLRenderingContext.prototype, { getProgramParameter } = gl;
+      gl.getProgramParameter = function (program, name) { return name === this.LINK_STATUS ? false : getProgramParameter.call(this, program, name); };
+    });
+    await page.goto('/');
+    await readable(page);
+    expect(await still(page, 'hero')).toMatch(/^\/assets\/stage\/hero-/);
+    for (let i = 0; i < 4; i++) { await page.evaluate(() => scrollBy({ top: 300, behavior: 'instant' })); await page.waitForTimeout(60); } // an error here fails the test
+  });
+
   test('keeps the page readable when drawing stops halfway', async ({ page }) => {
     await page.goto('/');
     await playing(page);
@@ -266,6 +277,8 @@ test('a browser that blocks storage still gets the opening, the page and both th
   await playing(page);
   await readable(page);
   await page.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }); // back out of the browser's memory
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
   await page.goto('/projects/yare/');
   await page.getByRole('button', { name: 'Dark mode' }).click();
