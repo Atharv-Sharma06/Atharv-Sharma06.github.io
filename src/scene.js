@@ -2,6 +2,7 @@
    position, plays the opening, and asks the stage for a frame only when
    something has changed. */
 
+import { springValue } from 'motion';
 import { createStage, LAYERS } from './stage.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -9,6 +10,10 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const glide = t => { t = clamp(t); return t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2; };
 const easeOut = t => 1 - (1 - clamp(t)) ** 3;
+/* A heavy thing being carried: it gathers speed gently, is fastest a third of the way and spends the rest
+   of the time slowing down. Neither end has a jolt, not even in the acceleration. `speed` is its slope, from 0 to 1. */
+const carry = t => { t = clamp(t); return t ** 3 * (35 + t * (-105 + t * (126 + t * (-70 + 15 * t)))); };
+const speed = t => { t = clamp(t); return 45.5625 * t * t * (1 - t) ** 4; };
 /* Step response of a damped spring, in closed form, so the opening can be
    evaluated at any time and fast-forwarded without simulating frames. */
 const spring = (t, hz, damping) => {
@@ -18,6 +23,10 @@ const spring = (t, hz, damping) => {
 };
 
 export const INTRO = { length: 3.1, reveal: 1.85 };
+/* Scrolling pushes the spiral, and it turns like the heavy glass it is: it takes a moment to get going, and
+   runs on for a moment once the page has stopped. Where it comes to rest depends only on the page's place. */
+const TURN = .0042, WEIGHT = { stiffness: 62, damping: 14.5, mass: 1 };
+const CARRY = { from: 1.18, for: 1.87 }; // when the signature leaves the middle of the opening, and how long it travels
 const SPINE_COIL = .56; // the ribbon in the margin is wound more loosely than the large ones
 const ABOVE = 24, BELOW = 48; // below the wide layout, how far the first loop reaches out of its slot, and the shadow
 const DROP = [ // start time, height it travels from, twist it arrives with
@@ -38,7 +47,8 @@ export async function createScene(canvas, { dark, still }) {
   let light = dark ? 1 : 0, lightTo = light;
   let open = 0, openTo = 0;
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
-  let intro = null, queued = 0, last = 0, active = null, seated = 0;
+  const aim = () => 3.6 + scroll * TURN, spin = still ? null : springValue(aim(), WEIGHT);
+  let intro = null, queued = 0, last = 0, active = null, seated = 0, drawn = true;
   const listeners = new Set();
 
   const measure = () => {
@@ -72,6 +82,8 @@ export async function createScene(canvas, { dark, still }) {
       active = null; // re-seated on the next frame
     }
   };
+  // A slot can begin between two pixels. The canvas doesn't, or everything on it would shift by a hair when the opening hands over.
+  const seatOf = p => Math.round((p.top - ABOVE) * devicePixelRatio) / devicePixelRatio;
   // Below the wide layout the canvas belongs to whichever slot is on screen and scrolls with it.
   // It is moved with a transform, which browsers don't count as the page jumping.
   const seatAt = (top, height) => {
@@ -93,7 +105,7 @@ export async function createScene(canvas, { dark, still }) {
     }
     if (best && best !== active) {
       active = best;
-      seatAt(places[best].top - ABOVE, places[best].h + ABOVE + BELOW);
+      seatAt(seatOf(places[best]), Math.ceil(places[best].h) + ABOVE + BELOW);
     }
     return near < H * .55; // from a little before its first line of pixels scrolls in
   };
@@ -101,9 +113,9 @@ export async function createScene(canvas, { dark, still }) {
   const stackLayers = spread => LAYERS.map((l, i) => ({ ...l, y: l.rest + (i - 1.5) * spread, twist: 0, alpha: 1, size: 1 }));
 
   const pose = () => {
-    const s = shown;
-    const base = { dark: light, exposure: 1, sweep: lean.x * .22 };
-    const turn = still ? 3.6 : 3.6 + s * .0042;
+    const s = shown, turn = still ? 3.6 : spin.get();
+    // The light trails behind while the glass picks up speed, and is back in its place when it stops.
+    const base = { dark: light, exposure: 1, sweep: lean.x * .22 + (still ? 0 : .24 * Math.tanh((aim() - turn) * .5)) };
     let spiral, stack;
 
     if (wide.matches) {
@@ -145,7 +157,7 @@ export async function createScene(canvas, { dark, still }) {
     } else {
       // A short slot that spans the page (every slot on an upright phone) gets the spiral laid across the screen.
       const p = places[active] || places.hero, home = p === places.hero, bare = active === 'research', across = p.w > p.h * 1.05 && p.w > W * .9;
-      const y = ABOVE + p.h * (across && home ? .455 : .5);
+      const y = p.top - seatOf(p) + p.h * (across && home ? .455 : .5);
       const u = bare ? p.h * .36 : Math.min(p.w * (across ? .215 : .25), p.h * (across ? (home ? .385 : .30) : .235));
       const half = across ? W / 2 / u + .8 : p.h / 2 / u + (home ? .1 : -.4);
       spiral = {
@@ -169,37 +181,41 @@ export async function createScene(canvas, { dark, still }) {
   };
 
   /* The opening is the hero, assembled. It ends on the hero pose, so there is
-     nothing to cross-fade and nothing to hide when it finishes. */
+     nothing to cross-fade and nothing to hide when it finishes. The signature is
+     carried there in one move: spiral, light, shadow and layers all follow that
+     move, and all come to rest with it. */
   const direct = (s, t) => {
-    const go = glide((t - 1.30) / 1.15);
+    const trip = (t - CARRY.from) / CARRY.for, go = carry(trip), pace = speed(trip);
     const { stack, spiral } = s;
-    if (!wide.matches) { const top = places.hero.top - ABOVE - seated; stack.y += top; spiral.y += top; } // from the slot to the window, which the opening fills
-    stack.x = mix(W / 2, stack.x, go);
-    spiral.x = mix(W / 2, spiral.x, go);
-    stack.y = mix(H * .48, stack.y, go);
-    spiral.y = mix(H * .48, spiral.y, go);
+    if (!wide.matches) { const top = seatOf(places.hero) - seated; stack.y += top; spiral.y += top; } // from the slot to the window, which the opening fills
+    // Not a straight line: it swings out a little to one side, up on a wide screen.
+    const dx = stack.x - W / 2, dy = stack.y - H * .48, bow = .13 * pace;
+    stack.x = W / 2 + dx * go + dy * bow;
+    stack.y = H * .48 + dy * go - dx * bow;
+    spiral.x = mix(W / 2, spiral.x, go) + dy * bow;
+    spiral.y = mix(H * .48, spiral.y, go) - dx * bow;
     stack.unit *= mix(1.22, 1, go);
     spiral.unit *= mix(1.16, 1, go);
     stack.layers = stack.layers.map((l, i) => {
       const [start, from, twist] = DROP[i], k = spring(t - start, 1.55, .82); // any looser and the plates sink into each other
-      return { ...l, y: l.y + from * (1 - k), twist: twist * (1 - spring(t - start, 1.1, .84)), alpha: smooth((t - start) / .2) };
+      // On the way the layers lift off each other by a hair, and close again as it lands.
+      return { ...l, y: l.y + from * (1 - k) + (i - 1.5) * .085 * pace, twist: twist * (1 - spring(t - start, 1.1, .84)) + (i - 1.5) * .035 * pace, alpha: smooth((t - start) / .2) };
     });
-    stack.pitch += .16 * (1 - go);
-    stack.yaw -= .30 * (1 - glide(t / 2.4));
-    stack.shadow *= smooth((t - .3) / .9);
+    stack.pitch += .16 * (1 - go) - .05 * pace;
+    stack.yaw += .13 * pace - .30 * (1 - glide(t / 2.4)); // it leans into the move
+    stack.shadow *= smooth((t - .3) / .9) * (1 - .3 * pace);
     stack.ink = smooth((t - 1.05) / .55);
-    s.sweep += -2.0 * (1 - glide((t - .35) / 1.9));
+    s.sweep += .42 * pace - 2.0 * (1 - glide((t - .35) / 1.9));
     s.exposure = mix(.78, 1, smooth(t / 1.3));
-    const g = easeOut((t - 1.02) / 1.5);
-    spiral.grow = g;
-    spiral.phase -= 2.7 * (1 - easeOut((t - 1.02) / 2.0));
+    spiral.grow = easeOut((t - 1.02) / 1.75);
+    spiral.phase -= 2.7 * (1 - easeOut((t - 1.02) / (CARRY.from + CARRY.for - 1.02)));
     return s;
   };
 
-  /* Draws this moment. Nothing is drawn while the artwork is off screen, unless asked. */
+  /* Draws this moment and tells whether it did: nothing is drawn while the artwork is off screen, unless asked. */
   const paint = (dt, always) => {
     const visible = wide.matches || seat();
-    if (!visible && !intro && !always) return;
+    if (!visible && !intro && !always) return false;
     let s = pose();
     if (intro) {
       intro.t += dt / 1000 * intro.rate;
@@ -209,6 +225,7 @@ export async function createScene(canvas, { dark, still }) {
     }
     stage.render(s);
     for (const f of listeners) f(s);
+    return true;
   };
 
   /* If the machine can't keep up, draw fewer pixels rather than fewer frames. That is kept only if it
@@ -240,8 +257,13 @@ export async function createScene(canvas, { dark, still }) {
     light += (lightTo - light) * ease(120); if (Math.abs(lightTo - light) < .004) light = lightTo;
     open += (openTo - open) * ease(110); if (Math.abs(openTo - open) < .002) open = openTo;
 
-    paint(dt);
-    const moving = (intro && intro.rate) || shown !== scroll || light !== lightTo || open !== openTo
+    drawn = paint(dt);
+    if (!drawn) { // out of sight, as for most of the page on a phone: nothing has to be worked out frame by frame
+      shown = scroll; light = lightTo; open = openTo; last = 0;
+      spin?.jump(aim());
+      return;
+    }
+    const moving = (intro && intro.rate) || shown !== scroll || spin?.isAnimating() || light !== lightTo || open !== openTo
       || Math.abs(lean.tx - lean.x) + Math.abs(lean.ty - lean.y) > .004;
     if (moving) request(); else last = 0;
   };
@@ -249,7 +271,9 @@ export async function createScene(canvas, { dark, still }) {
 
   const onScroll = () => {
     scroll = scrollY;
-    if (Math.abs(scroll - shown) > H * 1.5) shown = scroll; // a jump, not a scroll: go straight there
+    const leap = Math.abs(scroll - shown) > H * 1.5; // a jump, not a scroll: go straight there
+    if (leap) shown = scroll;
+    if (leap || !drawn) spin?.jump(aim()); else spin?.set(aim());
     request();
   };
   const onPointer = e => {
@@ -260,6 +284,7 @@ export async function createScene(canvas, { dark, still }) {
   // This draws once, so a shader failure surfaces here, where the caller can fall back, and before anything listens.
   measure();
 
+  spin?.on('change', request);
   addEventListener('scroll', onScroll, { passive: true });
   if (!still) addEventListener('pointermove', onPointer, { passive: true });
   const watcher = new ResizeObserver(measure);

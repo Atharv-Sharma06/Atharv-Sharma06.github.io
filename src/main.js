@@ -8,6 +8,7 @@ import { cornerOf } from './stage.js';
 import { pose } from './intake.js';
 import { setMenu } from './menu.js';
 import { setTheme } from './theme.js';
+import { tilt } from './tilt.js';
 
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -15,7 +16,6 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Named, not passed in: with storage blocked, just mentioning `localStorage` throws.
 const store = (area, key, value) => { try { if (value === undefined) return window[area].getItem(key); window[area].setItem(key, value); } catch { return null; } };
-const SPRING = { type: spring, bounce: .18, duration: .55 };
 
 /* ── the stage ── */
 let scene = null;
@@ -146,11 +146,27 @@ const drive = () => {
   if (across > 0 && across < 1) pose(robot, Math.min(1, Math.max(0, (across - .32) / .42)), across * 1.6);
 };
 if (!calm) robot.drive = drive; // the reader asks for it after it has moved the page
-const place = (a, first) => {
-  const x = a.offsetLeft + parseFloat(getComputedStyle(a).paddingLeft), w = a.offsetWidth - 2 * parseFloat(getComputedStyle(a).paddingLeft);
-  const to = `translateX(${x}px) scaleX(${w / 100})`;
-  if (first || calm) mark.style.transform = to; else animate(mark, { transform: to }, SPRING);
+/* The line under a chapter's name. On its way to another one the edge in front runs ahead and the one behind
+   catches up, so it stretches and closes again. Both edges start from wherever they are at that moment. */
+const RUN = .62, front = spring({ keyframes: [0, 1], bounce: .12, duration: 400 }), rear = spring({ keyframes: [0, 1], bounce: .06, duration: 620 });
+const line = (left, right) => `translateX(${left.toFixed(2)}px) scaleX(${((right - left) / 100).toFixed(4)})`; // it is 100px long
+const place = (el, a, first) => {
+  const pad = parseFloat(getComputedStyle(a).paddingLeft), left = a.offsetLeft + pad, right = a.offsetLeft + a.offsetWidth - pad;
+  if (first || calm) { el.slide?.cancel(); el.style.transform = line(left, right); return; }
+  const now = new DOMMatrix(getComputedStyle(el).transform), from = now.e, to = now.e + now.a * 100, onward = left + right > from + to, path = [];
+  for (let i = 0; i <= 36; i++) {
+    const t = i / 36 * RUN * 1000, [l, r] = onward ? [rear, front] : [front, rear];
+    path.push(line(from + (left - from) * l.next(t).value, to + (right - to) * r.next(t).value));
+  }
+  el.slide = animate(el, { transform: path }, { duration: RUN, ease: 'linear' });
 };
+/* A fainter line shows where a press would lead. */
+const hint = Object.assign(document.createElement('span'), { className: 'chapter-mark chapter-hint' });
+hint.setAttribute('aria-hidden', 'true');
+mark.before(hint);
+const point = a => { place(hint, a, hint.style.opacity !== '1'); hint.style.opacity = 1; };
+for (const a of links) a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') point(a); }, { passive: true });
+mark.parentElement.addEventListener('pointerleave', () => { hint.style.opacity = 0; }, { passive: true });
 const read = () => {
   const y = scrollY, end = root.scrollHeight - innerHeight;
   bar.classList.toggle('lifted', y > 12);
@@ -163,7 +179,7 @@ const read = () => {
   current = now;
   for (const set of [links, menuLinks]) set.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
   mark.style.opacity = now < 0 ? 0 : 1;
-  if (now >= 0 && links[now].offsetWidth) place(links[now], first);
+  if (now >= 0 && links[now].offsetWidth) place(mark, links[now], first);
 };
 let reading = 0;
 addEventListener('scroll', () => { if (!reading) reading = requestAnimationFrame(() => { reading = 0; read(); if (!calm) drive(); }); }, { passive: true });
@@ -183,29 +199,54 @@ const setOrder = () => {
 setOrder();
 column.addEventListener('change', setOrder);
 
-/* ── entrances: things settle into place as they arrive; nothing is ever hidden ── */
+/* ── the projects' pictures lean toward the pointer ── */
+if (!calm) for (const card of $$('.work .frame')) tilt(card);
+
+/* ── entrances: a chapter settles into place as it arrives, its title first, then its words and its buttons, one after the other ── */
 if (!calm && 'IntersectionObserver' in window) {
-  const groups = ['.frame', '.chapter-head>*', '.pulls li', '.timeline li', '.plate-yare tbody tr', '.scale', '.trials-model', '.cascade'];
+  const TITLES = '.chapter-head h2,.research-open h2,.contact h2';
+  const WORDS = '.chapter-head p,.research-open .lead,.work-text :is(h3,.work-lead,.work-fact),.study :is(.study-name,h3),.study-text>:not(.actions),.pulls li,.timeline li,.about>:not(.resume)';
+  const CONTROLS = '.work-text .actions,.study-text .actions,.oss>.actions,.resume,.contact-text>:not(h2)';
+  const THINGS = '.frame,.plate-yare tbody tr,.scale,.trials-model,.cascade';
+  const waiting = new Set(), OUT = [.2, .75, .2, 1];
+  const moves = {
+    // Like the name at the top of the page, a title rises from behind an edge.
+    title: delay => [{ transform: ['translateY(100%)', 'none'], clipPath: ['inset(0 -10% 100%)', 'inset(-20% -10% -25%)'] }, { duration: .9, ease: OUT, delay }],
+    words: delay => [{ transform: ['var(--from)', 'none'], opacity: [0, 1] }, { type: spring, bounce: .1, duration: .8, delay, opacity: { duration: .4, ease: 'ease-out', delay } }],
+    // What can be pressed comes into view where it stands. Nobody has to aim at something that is still moving.
+    controls: delay => [{ opacity: [0, 1] }, { duration: .45, ease: 'ease-out', delay }],
+    thing: (delay, big) => [{ transform: ['var(--from)', 'none'] }, { type: spring, bounce: big ? .12 : .2, duration: big ? .95 : .7, delay }],
+  };
+  const drop = el => { waiting.delete(el); seen.unobserve(el); };
+  const show = el => { drop(el); el.classList.remove('arriving'); };
   const seen = new IntersectionObserver(entries => {
     let n = 0;
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      seen.unobserve(e.target);
-      if (!e.target.classList.contains('arriving')) continue; // closing a study has already put it in place
-      const big = e.target.matches('.frame');
-      e.target.classList.add('seen');
-      animate(e.target, { transform: ['var(--from)', 'none'] }, { type: spring, bounce: big ? .12 : .2, duration: big ? .95 : .7, delay: Math.min(n++, 6) * .055 })
-        .then?.(() => { e.target.style.transform = ''; e.target.classList.remove('arriving'); });
+    for (const { isIntersecting, target: el } of entries) {
+      if (!isIntersecting) continue;
+      drop(el);
+      if (!el.classList.contains('arriving')) continue; // closing a study has already put it in place
+      const { arrives } = el.dataset, [to, how] = moves[arrives](Math.min(n++, 6) * .055, el.matches('.frame'));
+      el.classList.add('seen');
+      if (arrives !== 'thing') el.classList.remove('arriving'); // from here on the animation holds it
+      animate(el, to, how).then?.(() => { for (const name in to) el.style[name] = ''; el.classList.remove('arriving'); });
     }
-  }, { rootMargin: '0px 0px -6% 0px' });
+    // What was jumped over is simply there for whoever scrolls back up.
+    if (n) for (const el of waiting) if (el.getBoundingClientRect().bottom < 0) show(el);
+  }, { rootMargin: '0px 0px -7% 0px' });
   const arm = () => {
-    for (const el of $$(groups.join(','))) {
-      if (el.getBoundingClientRect().top < innerHeight) continue;
+    const found = $$([TITLES, WORDS, CONTROLS, THINGS].join()).filter(el => el.getBoundingClientRect().top >= innerHeight);
+    for (const el of found) {
+      el.dataset.arrives = el.matches(TITLES) ? 'title' : el.matches(WORDS) ? 'words' : el.matches(CONTROLS) ? 'controls' : 'thing';
       el.classList.add('arriving');
+      waiting.add(el);
       seen.observe(el);
     }
   };
   requestAnimationFrame(arm);
+  // The keyboard can reach a link that has only just come into the window. It shows at once, before it would have arrived.
+  addEventListener('focusin', ({ target }) => { const el = target.closest?.('.arriving:not([data-arrives=thing])'); if (el) show(el); });
+  // Whoever asks for less motion with the page already open gets the rest of it as it is.
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { for (const el of waiting) show(el); });
 }
 
 /* ── case studies open over the page; the address is the real page's address ── */

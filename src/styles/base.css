@@ -11,7 +11,7 @@
   --bg:#eceeea;--bg-deep:#e0e4e0;--raise:#f6f7f3;
   --ink:#142022;--ink-2:#475658;--line:#c4ccc9;--line-soft:#d6dcd8;--mark:#717d7b;
   --copper:#964728;--copper-line:#b8623f;--on-ink:#f3f5f1;
-  --button:#17282b;--button-hover:#24403f;
+  --button:#17282b;--button-hover:#24403f;--shine:rgb(255 255 255/.2);
   --glass:rgb(236 238 234/.87);--edge:rgb(255 255 255/.7);
   --steel-1:#fbfcfb;--steel-2:#cbd5d4;--steel-3:#9aa9aa;--art-line:#2c3f42;
   --rubber-1:#4e6063;--rubber-2:#152123;--drum:#152123;--band:#7f9193;--band-end:#2f4043;
@@ -31,7 +31,7 @@
   --bg:#0f1516;--bg-deep:#0a0f10;--raise:#182123;
   --ink:#e8edea;--ink-2:#a5b3b3;--line:#334043;--line-soft:#232e30;--mark:#607071;
   --copper:#f0b599;--copper-line:#d98860;--on-ink:#0f1516;
-  --button:#e4eae7;--button-hover:#fff;
+  --button:#e4eae7;--button-hover:#fff;--shine:rgb(118 150 152/.34);
   --glass:rgb(15 21 22/.8);--edge:rgb(255 255 255/.09);
   --steel-1:#7f9092;--steel-2:#4b5a5d;--steel-3:#2c383a;--art-line:#b9c8c8;
   --rubber-1:#5c6d70;--rubber-2:#0b1213;--drum:#26363a;--band:#6f8487;--band-end:#8fa3a5;
@@ -69,8 +69,16 @@ main:focus{outline:0}
 .link{display:inline-flex;align-items:center;min-height:44px;font-weight:550;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.34em;transition:text-decoration-color .2s,color .2s}
 .link:hover{color:var(--copper);text-decoration-color:var(--copper-line)}
 /* A press shows at once and springs back. It stays down while what it opened is still being prepared. */
-:is(button,.button,.mail){-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,box-shadow .2s,scale var(--spring)}
-:is(button,.button,.mail):is(:active,[aria-busy=true]){scale:.965;transition-duration:.2s,.2s,.2s,.08s}
+:is(button,.button,.mail){-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,box-shadow .3s,scale var(--spring),transform .35s var(--out)}
+:is(button,.button,.mail):is(:active,[aria-busy=true]){scale:.965;transition-duration:.2s,.2s,.3s,.08s,.35s}
+/* Under a pointer a button comes up a little, and the light crosses a filled one once. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.button,.mail,.try,.inspect):hover{transform:translateY(-1.5px)}
+  :is(.button,.mail){position:relative;overflow:clip}
+  :is(.button,.mail)::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 32%,var(--shine) 50%,transparent 68%);transform:translateX(-101%);pointer-events:none}
+  :is(.button,.mail):hover{box-shadow:0 9px 18px -11px rgb(10 30 32/.7)}
+  :is(.button,.mail):hover::before{transform:translateX(101%);transition:transform .75s var(--out)}
+}
 .link:is(:active,[aria-busy=true]){color:var(--copper)}
 .ext::after{content:"";width:.62em;height:.62em;margin-left:.38em;flex:none;background:currentColor;mask:var(--out-arrow);transition:transform .3s var(--out)}
 .ext:hover::after{transform:translate(2px,-2px)}
@@ -80,6 +88,7 @@ main:focus{outline:0}
 .icon-button{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
 .icon-button:hover{background:rgb(120 140 140/.16)}
 .sun,:root[data-theme=dark] .moon{display:none}
+:is(.sun,.moon){transform-box:fill-box;transform-origin:50% 50%}
 :root[data-theme=dark] .sun{display:block}
 html:not(.js) #theme{display:none}
 
