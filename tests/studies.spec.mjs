@@ -404,6 +404,22 @@ test.describe('the case-study pages', () => {
     });
   }
 
+  /* If one of these fails because the work has moved on, change the claim first and the test second. */
+  test('unfinished work says so wherever it is shown', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'one browser is enough');
+    const SAYS = {
+      '/': [['#study-earnings', 'Inconclusive.'], ['#study-earnings', 'its figures aren’t published yet'], ['#study-injection', 'There are no results to report yet.'], ['#cascadebench', 'No paid or frontier model has been scored yet.'], ['#case-yare', 'An unreleased Mac app']],
+      '/research/earnings-calls/': [['main', 'This study can’t tell.'], ['main', 'not accepted'], ['main', 'the numbers on this page come from the first version']],
+      '/research/prompt-injection/': [['main', 'no results to report yet'], ['main', 'no published results']],
+      '/research/cascadebench/': [['main', 'No paid or frontier model has been scored yet.'], ['main', 'The paid pilot hasn’t been run']],
+      '/projects/yare/': [['main', 'It isn’t released.'], ['main', 'we haven’t measured a speed-up']],
+    };
+    for (const [path, claims] of Object.entries(SAYS)) {
+      await page.goto(path);
+      for (const [where, words] of claims) await expect(page.locator(where), `${path} ${where}`).toContainText(words);
+    }
+  });
+
   test('images load and none is stretched', async ({ page }) => {
     for (const path of ['/', '/projects/quantifyai/']) {
       await page.goto(path);

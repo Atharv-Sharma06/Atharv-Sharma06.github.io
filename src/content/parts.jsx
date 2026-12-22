@@ -146,6 +146,26 @@ export const Ancestry = () => (
   </figure>
 );
 
+/* ── Yare: agent work steps aside while you build ── */
+const LANES = [
+  ['You', 'Xcode build', [['lane-yours', 34, 70, 'Your build']]],
+  ['Claude Code', 'cargo build', [['lane-runs', 0, 34, 'Runs'], ['lane-waits', 34, 70, 'Paused'], ['lane-runs', 70, 92, 'Runs']]],
+  ['Codex', 'pytest', [['lane-waits', 48, 70, 'Waits'], ['lane-runs', 70, 100, 'Runs']]],
+];
+export const Yielding = () => (
+  <figure className="yielding">
+    <div className="lanes" role="img" aria-label="A timeline. Claude Code is running a build when you start your own. Its build pauses, and a test run from Codex waits. When your build finishes, both go on.">
+      {LANES.map(([who, what, spans]) => (
+        <div key={who} className="lane">
+          <p><b>{who}</b> <span>{what}</span></p>
+          <div>{spans.map(([kind, from, to, label]) => <span key={from} className={kind} style={{ '--from': from, '--to': to }}>{label}</span>)}</div>
+        </div>
+      ))}
+    </div>
+    <figcaption>The intended behavior, drawn after the illustration on Yare’s site. It isn’t a recording or a benchmark.</figcaption>
+  </figure>
+);
+
 /* ── Earnings calls: what is compared with what ── */
 const Q = [0, 1, 2, 3, 4, 5, 6, 7], qx = i => 44 + i * 78;
 export const YearOnYear = () => (
@@ -158,6 +178,28 @@ export const YearOnYear = () => (
       <text x={(qx(4) + qx(7)) / 2} y="238" textAnchor="middle" className="year">The next</text>
     </svg>
     <figcaption>Each call is measured against the same company’s call one year earlier.</figcaption>
+  </figure>
+);
+
+/* ── Earnings calls: how small an effect a test can detect, and after how long ──
+   The paper's formula with the first version's volatility: 2.8 × 16.7% ÷ √months. */
+const detectable = years => 2.8 * 16.7 / Math.sqrt(12 * years);
+const YEARS = 120, TOP = 8, START = (2.8 * 16.7 / TOP) ** 2 / 12;
+const spot = (years, v) => ({ '--x': +(years / YEARS * 100).toFixed(2), '--y': +(v / TOP * 100).toFixed(2) });
+const CURVE = Array.from({ length: 48 }, (_, i) => START * (YEARS / START) ** (i / 47)).map(y => [+(y / YEARS * 100).toFixed(2), +(100 - detectable(y) / TOP * 100).toFixed(2)]);
+export const PowerCurve = () => (
+  <figure className="power">
+    <div className="power-plot" role="img" aria-label="Curve of the smallest monthly effect a test like this can reliably detect, by years of data. With the study’s 5 years it is 6 percent. The first estimate, 1.27 percent, lies far below the curve. An effect that small would take 113 years of data.">
+      <span className="power-blind" style={{ clipPath: `polygon(0 0,${CURVE.map(([x, y]) => `${x}% ${y}%`).join(',')},100% 100%,0 100%)` }} />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path vectorEffect="non-scaling-stroke" d={`M${CURVE.map(p => p.join(' ')).join('L')}`} /></svg>
+      {[2, 4, 6, 8].map(v => <i key={v} className="power-y" style={spot(0, v)}>{v}%</i>)}
+      {[0, 25, 50, 75, 100].map(y => <i key={y} className="power-x" style={spot(y, 0)}>{y}{y === 100 && ' years'}</i>)}
+      <span className="power-run" />
+      <span className="power-dot" style={spot(5, detectable(5))} /><span className="power-note" style={spot(5, detectable(5))}><b>6%</b> after 5 years</span>
+      <span className="power-dot on" style={spot(5, 1.27)} /><span className="power-note on" style={spot(5, 1.27)}><b>1.27%</b> first estimate</span>
+      <span className="power-dot" style={spot(113.4, 1.27)} /><span className="power-note end" style={spot(113.4, 1.27)}><b>113 years</b></span>
+    </div>
+    <figcaption>The smallest monthly effect a test like this can reliably detect, by years of data. Anything in the shaded area is too small. “Reliably” means an 80% chance at the 5% significance level. Calculated as in the paper, from the first version’s returns.</figcaption>
   </figure>
 );
 

@@ -2,11 +2,11 @@
    public code, its README or the site's earlier copy. Where something hasn't
    been measured or published, the page says so. */
 
-import { Ancestry, Demo, keep, Nip, Pipeline, Points, Record, ScoreRules, Shortcut, Steps, Terms, YearOnYear } from './parts.jsx';
+import { Ancestry, Demo, keep, Nip, Pipeline, Points, PowerCurve, Record, ScoreRules, Shortcut, Steps, Terms, YearOnYear, Yielding } from './parts.jsx';
 
 const APP_STORE = 'https://apps.apple.com/us/app/mathscan-checker/id6756082984';
 const ONSHAPE = 'https://cad.onshape.com/documents/4364b8ee2a4e39a6e95e1ddc/w/2f383d06d295422c8dde923e/e/a4f5572ab46818ae01dbeaca';
-const PREPRINT = 'https://doi.org/10.5281/zenodo.21875292';
+const PREPRINT = /* every version; opens the newest */ 'https://doi.org/10.5281/zenodo.21875291';
 const GITHUB = 'https://github.com/Atharv-Sharma06/';
 
 export const ORDER = ['mathscan', 'vex', 'quantifyai', 'yare', 'earnings-calls', 'prompt-injection', 'cascadebench'];
@@ -17,7 +17,7 @@ export const studies = {
     about: 'How MathScan AI turns a photo of handwritten algebra into a graded explanation: the request it makes, the record it gets back, and what it can still get wrong.',
     lead: 'An iOS app that reads a photo of handwritten math and explains where the solution went wrong.',
     links: [['App Store', APP_STORE]],
-    facts: [['My part', 'I built the app'], ['Status', 'On the App Store'], ['Recognition', '2nd place, science fair'], ['Built with', 'React Native, TypeScript, GPT-4o mini']],
+    facts: [['My part', 'I built the app'], ['Status', 'On the App Store as MathScan Checker. Free, for iPhone and iPad'], ['Recognition', '2nd place, science fair'], ['Built with', 'React Native, TypeScript, GPT-4o mini']],
     plateNote: 'An illustration of what the app does, not a picture of its screen.',
     parts: [
       ['problem', 'The problem', <p className="big">A grade tells a student that an answer is wrong. It doesn’t say why. MathScan works the problem out itself, compares its answer with the one on the page and explains the mistake.</p>, 'statement'],
@@ -39,7 +39,8 @@ export const studies = {
         <Demo name="mathscan" />
       </>, 'wide'],
       ['results', 'Results and limits', <>
-        <p>MathScan is on the App Store and won 2nd place at a science fair. It also writes practice worksheets for a topic, grade and difficulty that you choose.</p>
+        <p>MathScan is on the App Store and won 2nd place at a science fair.</p>
+        <p>Its version history lists five releases in a month, from 1.0 on December 29, 2025 to version 2 on January 27, 2026. They fixed a bug in the checking, changed the look and added a worksheet maker, which writes practice problems for a topic, grade and difficulty that you choose.</p>
         <p>I haven’t published an accuracy figure for handwriting. The confidence number on each result comes from the model itself, so read it as a hint, and treat the grade as a second opinion.</p>
       </>],
     ],
@@ -99,18 +100,27 @@ export const studies = {
 
   yare: {
     name: 'Yare', kind: 'projects', layout: 'beside',
-    about: 'Yare is an early, unreleased Mac tool for people who run several coding agents at once. Its open-source script, yare-doctor, shows which agent started each process.',
-    lead: 'An early, unreleased Mac tool for people who run several coding agents at once.',
-    links: [['yare-doctor on GitHub', 'https://github.com/yare-org/yare-doctor']],
-    facts: [['My part', keep('Co-founder. The commits in yare-doctor are my co-founder’s')], ['Status', 'Prototype, not released'], ['Public so far', 'yare-doctor 0.3.1, MIT license'], ['Install it', <code>brew install <span className="nb">yare-org/tap/</span><wbr /><span className="nb">yare-doctor</span></code>]],
+    about: 'Yare is an unreleased Mac app meant to keep coding agents’ builds and tests out of your way. Its open-source script, yare-doctor, shows which agent started each process.',
+    lead: 'An unreleased Mac app that’s meant to keep coding agents’ builds and tests out of your way while you work.',
+    links: [['Yare’s site', 'https://meetyare.dev'], ['yare-doctor on GitHub', 'https://github.com/yare-org/yare-doctor']],
+    facts: [['My part', keep('Co-founder. The commits in yare-doctor are my co-founder’s')], ['Status', 'In development, not released'], ['Public so far', 'yare-doctor 0.3.1, MIT license'], ['Install it', <code>brew install <span className="nb">yare-org/tap/</span><wbr /><span className="nb">yare-doctor</span></code>]],
     plateNote: 'Sample output published in yare-doctor’s README.',
     parts: [
       ['problem', 'The problem', <p className="big">Every coding agent starts its own builds, dev servers and helpers. Activity Monitor lists them one by one, so when a Mac slows down you can’t tell which agent to close.</p>, 'statement'],
-      ['how', 'How it finds the owner', <>
+      ['plan', 'What Yare is meant to do', <>
+        <p>When you start something heavy, agent work that can wait steps aside and picks up again afterwards. This is the design. It isn’t released.</p>
+        <Yielding />
+        <Steps items={[
+          ['Observe', 'How busy the Mac is, what you’re working on and what each connected agent is about to run.'],
+          ['Decide', 'Policies weigh priority, spare capacity and which jobs depend on others.'],
+          ['Coordinate', 'Work that can wait is paced through integrations with the agents and the system’s own controls.'],
+        ]} />
+      </>, 'wide'],
+      ['how', keep('What works today: yare-doctor'), <>
         <p>{keep('Each process on a Mac records which process started it. yare-doctor follows that chain upward until it reaches one of the 25 coding agents it recognizes, then counts everything below as that agent’s.')}</p>
         <Ancestry />
       </>, 'wide'],
-      ['decisions', 'Design decisions', <Points items={[
+      ['decisions', 'Decisions in the script', <Points items={[
         ['Say “detached”, don’t guess', 'When the chain is broken, the script reports the process on its own and suggests a command that looks closer.'],
         ['Measure CPU twice', 'The built-in macOS figure is an average that lags. The script takes two snapshots of each process’s CPU time and works out the load between them.'],
         ['Read-only', 'It never stops or changes anything. For leftovers it prints a command and leaves the choice to you. Nothing is sent unless you press the key that shares a card.'],
@@ -127,27 +137,34 @@ export const studies = {
     name: 'Earnings calls and stock returns', short: 'Earnings calls', kind: 'research', layout: 'ask',
     about: 'A pilot study of whether a change in a company’s earnings-call language predicts its stock returns. The result is inconclusive, and this page explains why.',
     ask: 'When a company changes how it talks about its business, does its stock behave differently?',
-    lead: 'This study can’t tell. The estimate is 1.27% a month, and a sample this size could only detect an effect of about 6% or more.',
+    lead: 'This study can’t tell. The first estimate is 1.27% a month, and a sample this size could only detect an effect of about 6% or more.',
     links: [['Preprint on Zenodo', PREPRINT]],
-    facts: [['My part', 'Sole author'], ['Status', 'Preprint, August 2026. Major revision requested at the National High School Journal of Science (NHSJS), not accepted'], ['Sample', '24 firms, 358 firm-quarters, 2018 to 2024']],
+    facts: [['My part', 'Sole author. AI helped build the data pipeline'], ['Status', 'Preprint, revised October 2026. Major revision requested at the National High School Journal of Science (NHSJS), not accepted'], ['Sample', '24 firms, 358 firm-quarters, 2018 to 2024']],
     parts: [
+      ['idea', 'Where the idea comes from', <p className="big">Earlier research found that when companies rewrite their annual and quarterly reports, their stocks tend to do worse in the months that follow. As far as I know, nobody had tested earnings calls the same way on public data.</p>, 'statement'],
       ['method', 'How the test works', <>
-        <p>The study reads word-for-word earnings-call transcripts that companies filed with the SEC as Exhibit 99.</p>
+        <p>The study reads word-for-word transcripts that 24 companies attached to their SEC filings, 454 calls in all. Each one needs a call from a year earlier to compare with, which leaves 358.</p>
         <YearOnYear />
         <Steps items={[
           ['Weigh the words', 'Each call becomes a list of word weights (TF-IDF). A word counts for more when it’s common in that call and rare in the others.'],
-          ['Measure the change', 'Cosine similarity gives the distance between a call and the same company’s call a year earlier.'],
-          ['Build a portfolio', 'A long-short portfolio is formed on that distance.'],
-          ['Remove known effects', 'Its returns are tested against the five Fama-French factors and momentum, so anything those already explain doesn’t count.'],
+          ['Measure the change', 'Cosine similarity gives the distance between a call and the same company’s call a year earlier. 0 means the same words in the same proportions, 1 means none in common.'],
+          ['Build a portfolio', 'In a month with at least eight new calls, the companies are sorted into three groups. The portfolio buys the group that changed least, sells short the group that changed most and holds both for six months.'],
+          ['Remove known effects', 'Its 60 monthly returns are tested against the five Fama-French factors and momentum, so anything those already explain doesn’t count.'],
         ]} />
       </>, 'wide'],
       ['meaning', 'What the result means', <>
-        <p>The estimate is 1.27% a month with t = 0.88. That’s a large number in money terms and still indistinguishable from zero here.</p>
+        <p>The first estimate is 1.27% a month with t = 0.88. That’s a large number in money terms and still indistinguishable from zero here. With only three to eight small companies on each side, the portfolio’s return swings widely from month to month, by a standard deviation of 16.7%. That hides any effect smaller than about 6%.</p>
+        <PowerCurve />
         <p>It’s a limit of the test. It doesn’t show that language has no effect, and it isn’t evidence of a trading strategy.</p>
+      </>, 'wide'],
+      ['review', 'What the review changed', <>
+        <p>The first version said it compared only the prepared remarks. The reviewer noticed that this didn’t fit the rest of the paper. I checked, and the code had used the whole transcript for most calls and only a part for the others.</p>
+        <p>The revision uses the whole transcript every time. It also narrows the claim, adds a sentiment score to compare against and grows the list to 30 references. Its new figures aren’t published yet, so the numbers on this page come from the first version.</p>
       </>],
-      ['paper', 'The paper and its review', <>
-        <p><cite>Does Deviation from Prior Earnings-Call Language Predict Stock Returns? A <span className="nb">TF-IDF</span> Pilot Study on SEC EDGAR Transcripts.</cite> Zenodo, August 2026.</p>
-        <p>After the review I narrowed the claim, added a sentiment benchmark to compare against and expanded the list to 30 verified references.</p>
+      ['limits', 'Limits of the sample', <p>Most of these are small and mid-size companies that chose to file transcripts, so they don’t stand for the market. The free price data leave out the final losses of companies that were delisted. Transcripts include the analysts’ questions, so a change in who asks counts as a change too.</p>],
+      ['paper', 'The paper', <>
+        <p><cite>Does Deviation from Prior Earnings-Call Language Predict Stock Returns? A <span className="nb">TF-IDF</span> Pilot Study on SEC EDGAR Transcripts.</cite> Zenodo, October 2026, CC BY 4.0.</p>
+        <p>Zenodo lists it under its first title, <cite>Beyond Sentiment: LLM-Extracted Linguistic Features from Earnings Calls and the Cross-Section of Stock Returns.</cite> I changed the title because the measure is based on word counts. No language model extracts anything.</p>
       </>],
     ],
   },

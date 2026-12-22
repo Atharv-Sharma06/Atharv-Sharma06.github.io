@@ -71,7 +71,8 @@ test.describe('links', () => {
     /^https:\/\/apps\.apple\.com\/us\/app\/mathscan-checker\/id6756082984$/,
     /^https:\/\/cad\.onshape\.com\/documents\/4364b8ee2a4e39a6e95e1ddc\//,
     /^https:\/\/quantifyai-by-as\.netlify\.app\/?$/,
-    /^https:\/\/doi\.org\/10\.5281\/zenodo\.21875292$/,
+    /^https:\/\/doi\.org\/10\.5281\/zenodo\.21875291$/, // every version of the paper, not the first one: its file is closed
+    /^https:\/\/meetyare\.dev\/?$/,
     /^https:\/\/github\.com\/(Atharv-Sharma06|yare-org\/yare-doctor|generalaction\/emdash\/pulls?)(\/|\?|$)/,
     /^https:\/\/www\.linkedin\.com\/in\/atharv-sharma-150232408$/,
     /^https:\/\/score\.motion\.dev\/site\/atharv-sharma06\.github\.io$/,

@@ -87,8 +87,8 @@ html:not(.js) #theme{display:none}
 /* Contrast themes take backgrounds and shadows away. Controls get an outline back, and drawings made of backgrounds keep theirs. */
 @media (forced-colors:active){
   .button,.btn,.mail,.answers button,.menu-button,.reader-close,.inspect,.try,.opening-skip,.icon-button{border:1px solid}
-  .article input[type=range],.scale-plot,.cells,.rules td span,.shortcut td,.procs,.mem,.rail-mark,.chapter-mark,.progress,.reader-progress,.layer-key li,.cascade-key li{forced-color-adjust:none}
-  .scale-plot :is(b,i,span),.rules td span,.shortcut td b,.layer-key li,.cascade-key li{color:CanvasText}
+  .article input[type=range],.scale-plot,.power-plot,.lanes,.cells,.rules td span,.shortcut td,.procs,.mem,.rail-mark,.chapter-mark,.progress,.reader-progress,.layer-key li,.cascade-key li{forced-color-adjust:none}
+  .scale-plot :is(b,i,span),.power-plot :is(b,i,span),.lanes :is(b,p,span),.rules td span,.shortcut td b,.layer-key li,.cascade-key li{color:CanvasText}
   .article input[type=range]{--rail:CanvasText}
   .ext::after{forced-color-adjust:none;background:LinkText}
   .chapters a[aria-current],.rail a[aria-current],.menu a[aria-current],.intake-stages .now b{text-decoration:underline}
