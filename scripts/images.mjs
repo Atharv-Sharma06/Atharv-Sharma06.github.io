@@ -16,6 +16,7 @@ const open = async options => {
   await page.addInitScript(drawInSoftware);
   await page.route(url => url.origin !== new URL(home).origin && url.protocol.startsWith('http'), route => route.abort());
   await page.goto(home);
+  await page.addStyleTag({ content: 'html{scrollbar-gutter:auto!important}' }); // the pictures go right to the edge
   await page.waitForFunction(() => document.querySelector('#stage').scene);
   return page;
 };
