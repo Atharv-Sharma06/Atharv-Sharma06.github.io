@@ -39,7 +39,7 @@
 }}
 /* On paper: no controls, buttons in outline, and drawings with their own colours, which browsers would otherwise leave out. */
 @page{margin:14mm 12mm}
-@media print{.skip,.bar{display:none!important}h1,h2,h3,h4{break-after:avoid}figure,.frame,.plate,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
+@media print{.skip,.bar{display:none!important}h2,h3,h4{break-after:avoid}figure,.frame,.plate,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
 /* The gutter is always kept, so the page doesn't move when a study or the menu takes the scrollbar away. */

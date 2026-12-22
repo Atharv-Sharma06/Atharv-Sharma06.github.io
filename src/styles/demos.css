@@ -63,9 +63,9 @@
 .vis.market{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3cqw,48px);align-items:center}
 .terminal{--copper:#f0b599;padding:clamp(18px,2.6cqw,34px);border-radius:24px;color:#e6edeb;background:linear-gradient(165deg,#24373a,#152225 45%,#101a1c);box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255/.16)}
 .market-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:.9375rem;color:#a9baba}
-.market-head strong{min-width:6em;text-align:right;color:#e6edeb}
+.market-head strong{margin-left:auto;min-width:6em;text-align:right;color:#e6edeb}
 .quote{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:10px 0 14px}
-.quote output{min-width:3.7em;font-size:clamp(2.25rem,4.4cqw,3.5rem);font-weight:600;font-stretch:110%;letter-spacing:-.045em;line-height:1}
+.quote output{min-width:3.7em;font-size:min(clamp(2.25rem,4.4cqw,3.5rem),20cqw);font-weight:600;font-stretch:110%;letter-spacing:-.045em;line-height:1}
 .quote span{flex:0 1 8.2em;color:#f0b599}
 /* The first and the last day stand over the middle of the slider's handle, which is 28 pixels wide, at either end. */
 .terminal svg{width:calc((100% - 28px)*500/484);max-width:none;height:auto;margin-left:calc(14px - (100% - 28px)*8/484);overflow:visible}
@@ -120,4 +120,5 @@ html:not(.js) .intake-run{display:none}
   /* The handwriting can't wrap, so with large text the sheet takes the full width. */
   .vis.ms{grid-template-columns:repeat(auto-fit,minmax(max(50% - 10px,min(100%,14rem)),1fr))}
   .vis.market .insight{font-size:1.0625rem}
+  .quote output{font-size:min(clamp(2.25rem,4.4cqw,3.5rem),9.6cqw)}
 }

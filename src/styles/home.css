@@ -43,7 +43,8 @@ h1 i{font-style:normal;color:var(--copper-line)}
 .hero .lead{max-width:35rem}
 .lead{font-size:clamp(1.1875rem,1.65vw,1.5rem);line-height:1.42;letter-spacing:-.012em}
 .hero-body .actions{margin-top:clamp(16px,2.6vh,28px)}
-.proof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;max-width:44rem;margin-top:var(--gap)}
+/* Two and two, as long as the longest name in them has room. */
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(5.75rem,50% - 21px)),1fr));gap:0 40px;max-width:44rem;margin-top:var(--gap)}
 .proof a{display:block;padding:11px 0;line-height:1.35;text-decoration:none}
 .proof b{font-size:clamp(1.0625rem,1.4vw,1.5rem);letter-spacing:-.012em;font-weight:600;background:linear-gradient(var(--copper-line),var(--copper-line)) 0 100%/0 1.5px no-repeat;padding-bottom:2px;transition:color .2s,background-size .45s var(--out)}
 .proof a:is(:hover,:focus-visible) b{color:var(--copper);background-size:100% 1.5px}
@@ -296,6 +297,8 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .work-yare .frame{order:0}
   .plate-vex{width:min(100%,(100svh - 84px)*1.895);margin-inline:auto}
   .contact .stage-slot{left:54%}
+  .contact h2{font-size:min(clamp(2.25rem,4vw,4.25rem),10.5vw)}
+  @media (max-width:900px){.work-mathscan{--fit:8.2vw}}
   /* The smallest of them: what is printed in the drawings grows, so it can still be read. */
   @media (max-width:820px){
     .work .ms-print:not(.strong){font-size:37px}
