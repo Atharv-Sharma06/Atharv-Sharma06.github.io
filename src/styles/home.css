@@ -321,10 +321,11 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
   .scale-blind{transform-origin:0 50%;transition:transform 1s var(--out) .15s}
   .scale.arriving:not(.seen) .scale-blind{transform:scaleX(.02)}
   @supports (animation-timeline:view()) and (offset-path:path("M0 0L1 1")){
-    .plate-mathscan{view-timeline:--sheet block}
-    .work :is(.ms-slab,.ms-under,.ms-answer){animation:ms-slab linear both;animation-timeline:--sheet;animation-range:cover 18% cover 48%}
+    /* The glass crosses the lines while they are in view, and is done before a link to Projects comes to rest. */
+    .plate-mathscan{view-timeline:--sheet block;--done:max(62%,100svh - 26rem)}
+    .work :is(.ms-slab,.ms-under,.ms-answer){animation:ms-slab linear both;animation-timeline:--sheet;animation-range:entry 40% entry var(--done)}
     .work .ms-under{animation-name:ms-under}
-    .work .ms-answer{animation-name:ms-answer;animation-range:cover 46% cover 52%}
+    .work .ms-answer{animation-name:ms-answer;animation-range:entry calc(var(--done) - 2rem) entry calc(var(--done) + .5rem)}
     @keyframes ms-slab{from{transform:translateY(-262px)}to{transform:none}}
     @keyframes ms-under{from{transform:translateY(314.4px)}to{transform:none}}
     @keyframes ms-answer{from{opacity:0}to{opacity:1}}
