@@ -314,4 +314,4 @@
   .title{font-size:clamp(2.5rem,7cqw,4rem)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
-@media print{.bar,.foot,.rail,.onward{display:none!important}}
+@media print{.bar,.foot,.rail,.onward{display:none!important}.columns{grid-template-columns:minmax(0,1fr)}}
