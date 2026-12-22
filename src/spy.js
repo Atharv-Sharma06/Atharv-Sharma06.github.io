@@ -1,11 +1,23 @@
-/* Reports which of an article's parts is being read. Returns a stop function. */
-export function spy(parts, root, tell) {
-  const near = new Set();
-  const watch = new IntersectionObserver(entries => {
-    for (const e of entries) near[e.isIntersecting ? 'add' : 'delete'](e.target);
-    const now = parts.find(p => near.has(p));
-    if (now) tell(now.id);
-  }, { root, rootMargin: '-18% 0px -60% 0px' });
-  for (const p of parts) watch.observe(p);
-  return () => watch.disconnect();
+/* Reports which of an article's parts is being read: the last one that has passed a line below the bar.
+   Nothing is reported before the first. Returns a stop function. */
+const LINE = 120; // a part comes to rest 88 pixels down
+
+export function spy(parts, box, tell) {
+  const scroller = box || document.documentElement, target = box || window;
+  let queued = 0, now = null, asked = location.hash.slice(1);
+  const read = () => {
+    queued = 0;
+    const edge = (box ? box.getBoundingClientRect().top : 0) + LINE, below = p => p.getBoundingClientRect().top > edge;
+    let at = parts.findLast(p => !below(p));
+    // The last parts can be too short to get that far up. At the end of the page it's the one that was asked for, or else the last.
+    if (scroller.scrollTop > 0 && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 2) at = parts.find(p => p.id === asked && below(p)) || parts.at(-1);
+    if (at !== now) tell((now = at)?.id);
+  };
+  const request = () => { queued ||= requestAnimationFrame(read); };
+  const ask = e => { const link = e.target.closest?.('.rail a'); if (link) { asked = link.hash.slice(1); request(); } };
+  const forget = () => { asked = ''; };
+  const heard = [[target, 'scroll', request], [window, 'resize', request], [document, 'click', ask], [target, 'wheel', forget], [target, 'touchmove', forget]];
+  for (const [on, type, f] of heard) on.addEventListener(type, f, { passive: true });
+  read();
+  return () => { cancelAnimationFrame(queued); for (const [on, type, f] of heard) on.removeEventListener(type, f); };
 }

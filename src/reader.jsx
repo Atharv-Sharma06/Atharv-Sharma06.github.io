@@ -22,7 +22,7 @@ const LEAVE = { duration: .32, ease: [.4, 0, .2, 1] };
 const progress = motionValue(0), lift = motionValue(0); // how far it has been read, how far it has been dragged down
 const homeTitle = document.title, homePath = location.pathname;
 
-let dialog, root, view = null, opener = null, leaving = false, moved = false, goal = null, endDemo = null;
+let dialog, root, view = null, opener = null, leaving = false, moved = false, goal = null, before = 0, endDemo = null;
 
 const $ = s => dialog.querySelector(s);
 const live = v => v === view && !leaving; // false once a study is on its way out
@@ -31,6 +31,7 @@ const buttonOf = id => document.querySelector(`.button[data-open="${id}"]`);
 const rect = el => el.getBoundingClientRect();
 const UNDER = 88; // where a part comes to rest: below the bar, with some air
 const onScreen = r => r.width > 0 && r.bottom > 90 && r.top < innerHeight - 90;
+const inWindow = r => r.width > 0 && r.bottom > 0 && r.top < innerHeight;
 // While a drawing is in flight its original is hidden, so there is only ever one of it.
 let away = null;
 const hide = plate => { if (away) away.style.visibility = ''; away = plate && (plate.closest('.frame') || plate); if (away) away.style.visibility = 'hidden'; };
@@ -43,7 +44,7 @@ const TAGS = { div: motion.div, dl: motion.dl, nav: motion.nav, p: motion.p };
 function Part({ as = 'div', order, ...rest }) {
   const { scroller, hold } = useContext(Kit), Tag = TAGS[as];
   if (order === undefined) return <Tag initial={{ y: 44 }} whileInView={{ y: 0 }} viewport={{ root: scroller, once: true, margin: '0px 0px -8% 0px' }} {...rest} />;
-  const delay = hold + order * .06;
+  const delay = calm ? 0 : hold + order * .06;
   return <Tag initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay, opacity: { duration: .28, delay } }} {...rest} />;
 }
 
@@ -84,11 +85,19 @@ const landOn = (plate, link) => {
 
 /* ── movement ── */
 
+/* On its way in or out a drawing can be larger than the sheet, or start above it. For that long the scroll box
+   reaches to the edges of the window, with padding that keeps everything in its place, so nothing is cut off. */
+const unclip = box => {
+  reclip(box);
+  const all = rect(dialog), at = rect(box), left = at.left - all.left, right = all.right - at.right, top = at.top - all.top;
+  Object.assign(box.style, { inset: `${-top}px ${-right}px 0 ${-left}px`, padding: `${parseFloat(getComputedStyle(box).paddingTop) + top}px ${right}px 0 ${left}px`, borderRadius: 0 });
+};
+const reclip = box => { for (const p of ['inset', 'padding', 'borderRadius']) box.style[p] = ''; };
 /* Starts an element where something else was and springs it into its own place. */
 const flyIn = (el, from, scale) => {
   const to = rect(el);
   el.style.transformOrigin = '0 0';
-  animate(el, { x: [from.left - to.left, 0], y: [from.top - to.top, 0], scale: [scale, 1] }, FLIGHT);
+  return animate(el, { x: [from.left - to.left, 0], y: [from.top - to.top, 0], scale: [scale, 1] }, FLIGHT);
 };
 /* A drawing that hasn't been scrolled to yet waits a little low. It has to be in its place before anything can land on it. */
 const settle = plate => {
@@ -116,8 +125,8 @@ const slideLens = (landing, id, opening) => {
 };
 const linesOf = el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
 
-const arrive = (box, view) => {
-  const { id, part, plateFrom, nameFrom } = view;
+const arrive = (box, mine) => {
+  const { id, part, plateFrom, nameFrom } = mine;
   const title = box.querySelector('.title'), target = part && box.querySelector(`#${CSS.escape(part)}`), next = box.querySelector('a[data-next]');
   // Pressing Back right after Next brings back the same page before it has finished leaving.
   box.scrollTop = 0;
@@ -132,13 +141,16 @@ const arrive = (box, view) => {
   } else title.focus({ preventScroll: true });
   if (calm) return;
   const landing = box.querySelector('.landing'), appear = delay => ({ ...SPRING, delay, opacity: { duration: .3, delay } });
-  animate(box.querySelectorAll('.columns,.onward,.plate-note,.intake-run,.intake-stages'), { opacity: [0, 1] }, { duration: .3, delay: nameFrom ? .36 : .2 });
+  animate(box.querySelectorAll('.columns,.onward,.plate-note,.intake-run,.intake-stages'), { opacity: [0, 1] }, { duration: .3, delay: nameFrom ? .28 : .2 });
   if (plateFrom && onScreen(rect(landing))) {
-    view.flies = true;
-    flyIn(landing, plateFrom, plateFrom.width / rect(landing).width);
+    mine.flies = true;
+    const r = rect(box), cut = plateFrom.top < r.top || plateFrom.left < r.left || plateFrom.right > r.right;
+    if (cut) unclip(box);
+    const flight = flyIn(landing, plateFrom, plateFrom.width / rect(landing).width);
+    if (cut) flight.then(() => { if (live(mine)) reclip(box); });
     dissolve(landing, id, plateFrom, true);
     slideLens(landing, id, true);
-  } else animate(landing, { opacity: [0, 1], y: [40, 0] }, appear(nameFrom ? .26 : .14));
+  } else animate(landing, { opacity: [0, 1], y: [40, 0] }, appear(nameFrom ? .16 : .14));
   // The name travels only if it breaks into the same lines in both places.
   if (nameFrom?.lines === linesOf(title)) flyIn(title, nameFrom, nameFrom.size / parseFloat(getComputedStyle(title).fontSize));
   else animate(title, { opacity: [0, 1], y: [26, 0] }, appear(.08));
@@ -156,7 +168,7 @@ const raise = () => {
 function Page({ view }) {
   const scroller = useRef(null);
   const plate = useMemo(() => ({ __html: copyPlate(view.id) }), [view.id]);
-  const kit = useMemo(() => ({ level: 2, Part, Rail, scroller, hold: view.nameFrom ? .3 : .12, mount: (box, name) => endDemo = mount(box, name, view.pinAt) }), [view]);
+  const kit = useMemo(() => ({ level: 2, Part, Rail, scroller, hold: view.nameFrom ? .24 : .12, mount: (box, name) => endDemo = mount(box, name, view.pinAt) }), [view]);
   useLayoutEffect(() => { arrive(scroller.current, view); }, [view]);
   useEffect(() => {
     const box = scroller.current, bar = $('.reader-bar');
@@ -206,13 +218,14 @@ function Reader({ view }) {
       <div className="scrim" onClick={close} />
       <motion.div className="sheet" style={{ y: lift }} drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .7 }} onDragEnd={letGo}>
         <div className="sheet-back" />
-        <AnimatePresence><Page key={view.id} view={view} /></AnimatePresence>
+        {/* Before the page, so that Close is the first thing the keyboard and a screen reader come to. */}
         <div className="reader-bar" onPointerDown={e => { if (e.pointerType !== 'mouse' && !e.target.closest('button')) drag.start(e); }}>
           <span className="grab" aria-hidden="true" />
           <span className="reader-name" aria-hidden="true">{studies[view.id].name}</span>
           <button type="button" className="reader-close" onClick={close}>Close</button>
           <motion.span className="reader-progress" style={{ scaleX: progress }} aria-hidden="true" />
         </div>
+        <AnimatePresence><Page key={view.id} view={view} /></AnimatePresence>
       </motion.div>
     </MotionConfig>
   );
@@ -283,9 +296,13 @@ async function leave() {
   // Right after "Next" the previous study is still on its way out, so ask for this one by name.
   const mine = view, { id } = view, plate = plateOf(id), box = $(`.scroller[data-study="${id}"]`), landing = box.querySelector('.landing');
   settle(plate);
+  // The page stays where it was, unless another study was opened since or the window has changed shape.
+  if (opener?.id !== id || !inWindow(rect(plate)) && !inWindow(rect(opener.link))) landOn(plate, linkFor(id));
+  plate.drive?.(); // the pin stands where this scroll position puts it, even if the page hasn't had a frame since it moved
+  before = scrollY;
   if (goal) document.querySelector(goal).scrollIntoView({ behavior: 'instant' });
-  else if (opener?.id !== id || !onScreen(rect(opener.link))) landOn(plate, linkFor(id)); // another study, or the window has changed shape
   if (!calm) {
+    unclip(box);
     const now = rect(landing), there = rect(plate), down = narrow.matches ? { y: innerHeight } : { y: 70, opacity: 0 };
     const moves = [animate($('.scrim'), { opacity: 0 }, LEAVE), animate($('.reader-bar'), { opacity: 0 }, { duration: .14 }), animate($('.sheet-back'), down, LEAVE)];
     if (!goal && onScreen(now) && onScreen(there)) {
@@ -322,8 +339,14 @@ function finish() {
   page.classList.remove('reading');
   document.title = homeTitle;
   if (goal) {
-    // The address of the page underneath is back once the history has caught up.
-    const part = goal, go = () => { location.hash = part; };
+    // The address of the page underneath is back once the history has caught up. The browser remembers
+    // where the page was when it left that address, so Back returns to the project.
+    const part = goal, from = before, go = () => setTimeout(() => {
+      history.scrollRestoration = 'auto';
+      scrollTo({ top: from, behavior: 'instant' });
+      location.hash = part;
+      document.querySelector(part).scrollIntoView({ behavior: 'instant' });
+    }, 60);
     goal = null;
     if (location.pathname === homePath) go(); else addEventListener('popstate', go, { once: true });
   } else link?.focus({ preventScroll: true });

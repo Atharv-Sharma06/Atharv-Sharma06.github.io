@@ -57,6 +57,7 @@ const skip = $('#skip-intro');
 const SKIPS = ['wheel', 'touchmove', 'keydown', 'click', 'scroll'];
 const skipIntro = e => {
   if (!scene?.playing || e?.key === 'Tab' || e?.key === 'Shift') return;
+  if (e?.key === ' ' || e?.key === 'PageDown') e.preventDefault(); // these would also scroll the page
   scene.skip();
   if (root.dataset.intro === 'play') revealHero();
   stopWaiting();
@@ -66,7 +67,7 @@ function playIntro() {
   store('sessionStorage', 'portfolio-intro', '1');
   store('localStorage', 'portfolio-intro', String(Date.now()));
   root.dataset.intro = 'play';
-  for (const t of SKIPS) addEventListener(t, skipIntro, { passive: true });
+  for (const t of SKIPS) addEventListener(t, skipIntro, { passive: t !== 'keydown' });
   scene.play(revealHero, stopWaiting);
   // Whatever happens to the drawing, the page is readable a moment after the opening should have ended.
   clearTimeout(timer);
@@ -74,6 +75,7 @@ function playIntro() {
 }
 // Nobody is watching once the tab is hidden. The page is simply there when they come back.
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && scene && !scene.playing && root.dataset.intro === 'wait') return playIntro(); // first looked at just now
   if (!document.hidden || !scene?.playing) return;
   scene.skip(.01);
   stopWaiting();
@@ -84,6 +86,7 @@ $('#replay').hidden = calm; // there is no opening to replay
 $('#replay').addEventListener('click', e => {
   if (!scene || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
+  if ($('#inspect').getAttribute('aria-expanded') === 'true') { $('#inspect').click(); $('#layer-key').hidden = true; }
   clearTimeout(timer);
   root.dataset.intro = 'wait';
   scrollTo({ top: 0, behavior: 'instant' });
@@ -137,6 +140,7 @@ const drive = () => {
   const across = (scrollY + innerHeight - robotAt.top) / (innerHeight + robotAt.height);
   if (across > 0 && across < 1) pose(robot, Math.min(1, Math.max(0, (across - .32) / .42)), across * 1.6);
 };
+if (!calm) robot.drive = drive; // the reader asks for it after it has moved the page
 const place = (a, first) => {
   const x = a.offsetLeft + parseFloat(getComputedStyle(a).paddingLeft), w = a.offsetWidth - 2 * parseFloat(getComputedStyle(a).paddingLeft);
   const to = `translateX(${x}px) scaleX(${w / 100})`;
@@ -225,9 +229,9 @@ if (!navigator.connection?.saveData) {
 const OLD = { mathscan: 'mathscan', vex: 'vex', quantifyai: 'quantifyai', yare: 'yare', 'earnings-study': 'earnings-calls', 'injection-sok': 'prompt-injection' };
 const MOVED = { builds: 'projects', papers: 'research', 'research-dossier': 'research', work: 'projects' };
 const followHash = () => {
-  const h = location.hash.slice(1), id = OLD[h];
+  const h = location.hash.slice(1), id = Object.hasOwn(OLD, h) && OLD[h];
   if (id) openStudy(id, null, false).catch(() => location.replace($(`.button[data-open="${id}"]`).href));
-  else if (MOVED[h]) $('#' + MOVED[h]).scrollIntoView();
+  else if (Object.hasOwn(MOVED, h)) $('#' + MOVED[h]).scrollIntoView();
 };
 addEventListener('hashchange', followHash);
 
@@ -238,3 +242,4 @@ if (root.dataset.intro === 'wait') setStage();
 else requestAnimationFrame(() => setTimeout(setStage, 0));
 followHash();
 document.fonts?.ready.then(() => { measure(); scene?.measure(); });
+root.ready = true; // checked by the script in the page's head

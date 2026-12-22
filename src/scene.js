@@ -30,6 +30,7 @@ export async function createScene(canvas, { dark, still }) {
 
   const wide = matchMedia('(min-width: 1180px)');
   const slots = [...document.querySelectorAll('[data-stage]')];
+  const beside = document.querySelector('.research-open + .study .study-text'); // the first words set on the right, under the large spiral
   let W = 0, H = 0, places = {}, page = 0, dpr = 1, quality = 1;
   let scroll = scrollY, shown = scrollY;
   let light = dark ? 1 : 0, lightTo = light;
@@ -47,6 +48,8 @@ export async function createScene(canvas, { dark, still }) {
       const r = s.getBoundingClientRect();
       places[s.dataset.stage] = { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height, top: r.top + scrollY };
     }
+    const words = beside.getBoundingClientRect();
+    Object.assign(places.research, { floor: words.top + scrollY - 30, edge: words.right });
     fit();
     // Sizing a canvas wipes it, so it is drawn again before anyone sees it empty.
     paint(0, true);
@@ -119,12 +122,15 @@ export async function createScene(canvas, { dark, still }) {
         const kEnd = smooth((s + H * .95 - end.y) / (H * .5));
         const big = Math.max(kHero, kRes, kEnd);
         const at = big === kHero ? hero : big === kRes ? res : end;
-        const u = mix(spine, size(at), big), half = Math.max(3.9, H / 2 / u + 1.1);
+        const x = mix(spineX, at.x, big), u = mix(spine, size(at), big), half = Math.max(3.9, H / 2 / u + 1.1);
         // Between openings the ribbon runs down the margin as far as you have read.
         const behind = clamp((s - H * .7) / (end.top - H * 1.7)), tip = (H * .5 - mix(H * .24, H * 1.12, behind)) / u;
+        // The research spiral is still wide when the first study comes up beside it, so it ends above that study's text until it has moved clear.
+        const stop = at === res ? Math.max(-half - 2, (H * .5 - (res.floor - s)) / u) : -half - 2;
+        const crowded = at === res && middle > res.y ? 1 - smooth((x - u * 1.04 - res.edge - 6) / 30) : 0;
         spiral = {
-          x: mix(spineX, at.x, big), y: H * .5, unit: u, phase: turn, tilt: mix(.10, .24, big), roll: 0,
-          half, turns: half * mix(SPINE_COIL, .9487, big), grow: 1, tip: mix(tip, -half - 2, smooth(big * 1.6)), alpha: mix(.9, 1, big), fade: mix(.5, .9, big),
+          x, y: H * .5, unit: u, phase: turn, tilt: mix(.10, .24, big), roll: 0,
+          half, turns: half * mix(SPINE_COIL, .9487, big), grow: 1, tip: mix(tip, stop, Math.max(smooth(big * 1.6), crowded)), alpha: mix(.9, 1, big), fade: mix(.5, .9, big),
         };
       }
       const last = s > (page - H) * .5, p = last ? end : hero;
@@ -141,11 +147,12 @@ export async function createScene(canvas, { dark, still }) {
       spiral = {
         // Laid across the hero it starts a little earlier, or the tip of one turn pokes out from behind the plates.
         x: p.x, y, unit: u * (across && !bare ? .92 : 1), phase: across && home ? turn - .3 : turn, tilt: across ? -.16 : .24,
-        roll: across ? (bare ? 1.5708 : 1.44) : 0, half, turns: half * .9487, grow: 1, alpha: across ? 1 - .85 * open : 1, fade: across ? .4 : home ? [.05, 1.6] : [1.2, 1.2],
+        roll: across ? (bare ? 1.5708 : 1.44) : 0, half, turns: half * .9487, grow: 1, alpha: across || home ? 1 - .85 * open : 1, fade: across ? .4 : home ? [.05, 1.6] : [1.2, 1.2],
       };
       const away = still ? 0 : active === 'contact' ? 1 - smooth((s + H - p.top - p.h * .4) / (H * .5)) : smooth((s - p.h * .25) / (p.h * .9)) * .5;
-      // On a phone it stands clear of its button. Opened up, it moves over to leave room for its labels, and the ribbon behind them steps back.
-      stack = { x: p.x + (across && home ? u * mix(.24, -.3, open) : 0), y: y + (across ? p.h * .03 * open : 0), unit: u * .77 * (across ? 1 - .24 * open : 1), pitch: .86, yaw: -.52, spread: .42 * away, shadow: 1, ink: 1, alpha: bare ? 0 : 1 };
+      // On a phone it stands clear of its button. Opened up, it moves over to leave room for its labels, and the spiral behind them steps back.
+      const aside = !home ? 0 : across ? mix(.24, -.3, open) : -(.35 + .5 * clamp((400 - p.w) / 60)) * open;
+      stack = { x: p.x + u * aside, y: y + (across ? p.h * .03 * open : 0), unit: u * .77 * (across || home ? 1 - .24 * open : 1), pitch: .86, yaw: -.52, spread: .42 * away, shadow: 1, ink: 1, alpha: bare ? 0 : 1 };
     }
 
     stack.spread = mix(stack.spread, .43, open);

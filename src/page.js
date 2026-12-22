@@ -19,3 +19,5 @@ const root = document.documentElement;
 if (!CSS.supports('animation-timeline: scroll()')) addEventListener('scroll', () => {
   root.style.setProperty('--read', (scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4));
 }, { passive: true });
+
+root.ready = true; // checked by the script in the page's head

@@ -230,7 +230,8 @@ void main(){
       col = mix(col, cu, art.g * uInk);
     }
   }
-  float side = 1. - smoothstep(.30, .80, vUp);
+  // Along the far edge the wall turns away; what little of it still lands in an edge pixel would show as a dark speck.
+  float side = (1. - smoothstep(.30, .80, vUp)) * smoothstep(0., .1, normalize(vN).z);
   if (side > 0.) {
     float v = wall(atan(vRim.x, vRim.y) + .9 * atan(vL.x, vL.z) + uSweep * .5) * mix(1., .82, uDark);
     vec3 edge = uKind > 1.5

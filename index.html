@@ -28,31 +28,42 @@
   /* Forward, after a reload, can lead to a study with no reader here yet to open it. The server has that page too. */
   var here=location.pathname;
   addEventListener('popstate',function(){if(!r.reader&&location.pathname!==here)location.reload()});
-  /* If the main script never arrives, the page falls back to what works without it. */
-  addEventListener('error',function(e){if(e.target.type==='module'){r.classList.remove('js');delete r.dataset.intro}},true);
+  /* If the main script never arrives, or stops halfway, the page falls back to what works without it. */
+  var plain=function(){r.classList.remove('js');delete r.dataset.intro};
+  addEventListener('error',function(e){if(e.target.type==='module')plain()},true);
+  document.addEventListener('load',function(e){if(e.target.type==='module'&&!r.ready)plain()},true);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var nav=(performance.getEntriesByType('navigation')[0]||{}).type,inside=document.referrer.indexOf(location.origin+'/')===0;
   var asked=/[?&]intro=play/.test(location.search);
-  if(asked||(!location.hash&&nav==='navigate'&&!inside&&!seen&&!document.hidden&&Date.now()-last>18e5)){
+  var fresh=function(){return asked||Date.now()-last>18e5};
+  var begin=function(){
     r.dataset.intro='wait';
     setTimeout(function(){if(r.dataset.intro==='wait')delete r.dataset.intro},2500);
     /* Skipping works from the first moment, before the rest of the script has arrived. */
     var skips=['click','keydown','wheel','touchmove'];
     var end=function(e){
       if(e.key==='Tab'||e.key==='Shift')return;
+      if(e.key===' '||e.key==='PageDown')e.preventDefault(); /* these would also scroll */
       skips.forEach(function(t){removeEventListener(t,end,true)});
       if(r.dataset.intro!=='wait')return;
       delete r.dataset.intro;
       try{sessionStorage.setItem('portfolio-intro','1');localStorage.setItem('portfolio-intro',Date.now())}catch(e){}
     };
-    skips.forEach(function(t){addEventListener(t,end,{capture:true,passive:true})});
-  }
+    skips.forEach(function(t){addEventListener(t,end,{capture:true,passive:t!=='keydown'})});
+  };
+  if(!asked&&(location.hash||nav!=='navigate'||inside||seen||!fresh()))return;
+  if(!document.hidden)return begin();
+  /* In a background tab it waits until someone looks. Another tab may have shown it by then. */
+  document.addEventListener('visibilitychange',function(){
+    try{last=+localStorage.getItem('portfolio-intro')||0}catch(e){}
+    if(fresh())begin();
+  },{once:true});
 })();
 </script>
 <link rel="preload" href="/assets/fonts/as-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=b1e594ac">
-<link rel="modulepreload" href="/assets/site.js?v=e64d1398">
-<script type="module" src="/assets/site.js?v=e64d1398"></script>
+<link rel="stylesheet" href="/assets/site.css?v=6cd94a82">
+<link rel="modulepreload" href="/assets/site.js?v=755aed33">
+<script type="module" src="/assets/site.js?v=755aed33"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfilePage","url":"https://atharv-sharma06.github.io/","mainEntity":{"@type":"Person","name":"Atharv Sharma","url":"https://atharv-sharma06.github.io/","description":"Student researcher and software engineer","sameAs":["https://github.com/Atharv-Sharma06","https://www.linkedin.com/in/atharv-sharma-150232408"]}}
 </script>
