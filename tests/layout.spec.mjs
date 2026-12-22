@@ -109,6 +109,15 @@ test('nothing moves sideways when a study takes the scrollbar away', async ({ pa
   expect(await places()).toEqual(before);
 });
 
+test('no button of the page looks out from behind an open study', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'its bar has no filled button there');
+  await page.goto('/');
+  await studyLink(page, 'mathscan').evaluate(link => link.click());
+  const sheet = reader(page).locator('.sheet-back');
+  await settled(sheet);
+  expect((await sheet.boundingBox()).y).toBeLessThanOrEqual((await page.locator('.bar .mail').boundingBox()).y);
+});
+
 for (const [width, height] of [[320, 640], [390, 844], [667, 375], [844, 390], [768, 1024], [1440, 900]]) test(`the layers can be inspected at ${width}×${height}, and every label stays on screen`, async ({ page, isMobile }) => {
   test.skip(isMobile === width > 900, 'covered by the other browser');
   await page.setViewportSize({ width, height });

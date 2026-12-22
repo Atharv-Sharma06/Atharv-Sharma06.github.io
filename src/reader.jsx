@@ -262,7 +262,7 @@ function show(next) {
     if (next.fly && onScreen(from)) next.plateFrom = from;
     lift.set(0);
     place = null;
-    page.classList.toggle('strip', innerWidth > page.clientWidth);
+    page.classList.toggle('strip', innerWidth > document.body.offsetWidth);
     page.classList.add('reading');
     dialog.showModal();
   }
