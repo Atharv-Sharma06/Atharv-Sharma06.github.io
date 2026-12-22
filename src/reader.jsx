@@ -23,6 +23,8 @@ const progress = motionValue(0), lift = motionValue(0); // how far it has been r
 const homeTitle = document.title, homePath = location.pathname;
 
 let dialog, root, view = null, opener = null, leaving = false, moved = false, goal = null, before = 0, endDemo = null;
+/* The history entries of one visit to the reader carry the same number, from the homepage's entry it began at upwards. Depth counts the steps from there. */
+let trip = 0, depth = 0;
 
 const $ = s => dialog.querySelector(s);
 const live = v => v === view && !leaving; // false once a study is on its way out
@@ -277,8 +279,10 @@ export function open({ id, part, from, push }) {
   opener = from ? { id, link: from.matches('.cover') ? buttonOf(id) : from } : null;
   history.scrollRestoration = 'manual';
   // The homepage always lies underneath, also for someone who came by an old address. It keeps its place, which is lost if the study is reloaded.
-  history.replaceState({ y: Math.round(scrollY) }, '', push ? null : homePath);
-  history.pushState({ reader: id, depth: 1 }, '', pathOf(id) + (part ? `#${part}` : ''));
+  trip = Date.now();
+  depth = 1;
+  history.replaceState({ y: Math.round(scrollY), trip }, '', push ? null : homePath);
+  history.pushState({ reader: id, depth, trip }, '', pathOf(id) + (part ? `#${part}` : ''));
   // The intake picks up where the pin was on the homepage, unless it was asked to run from the start.
   show({ id, part, fly: true, pinAt: part ? 0 : Number(plateOf(id).dataset.at || 0) });
 }
@@ -293,13 +297,12 @@ async function moveOn(link) {
   const name = link.querySelector('b'), { left, top } = rect(name);
   name.style.visibility = 'hidden'; // it carries on as the next title
   history.replaceState({ ...history.state, top: link.closest('.scroller').scrollTop }, '');
-  history.pushState({ reader: link.dataset.next, depth: (history.state.depth || 0) + 1 }, '', link.href);
+  history.pushState({ reader: link.dataset.next, depth: ++depth, trip }, '', link.href);
   show({ id: link.dataset.next, nameFrom: { left, top, lines: linesOf(name), size: parseFloat(getComputedStyle(name).fontSize) } });
 }
 
 function close() {
   if (!view || leaving) return;
-  const depth = history.state?.depth || 0;
   leave();
   if (depth) history.go(-depth);
   else history.replaceState(null, '', homePath);
@@ -388,6 +391,17 @@ const handBack = () => setTimeout(() => {
 /* Back and Forward. While a study is closing they are remembered and followed afterwards. */
 function follow() {
   const id = ORDER.find(id => pathOf(id) === location.pathname), part = location.hash.slice(1);
+  if (id) {
+    // Editing the end of the address by hand adds an entry on top of this one, without a mark.
+    if (!history.state) history.replaceState({ reader: id, depth: view ? depth + 1 : 0, trip }, '');
+    ({ trip, depth = 0 } = history.state);
+  } else {
+    const { state } = history;
+    // Further back than where the study was opened: a second press of Back, or a jump in the browser's list. The study goes at once, and the browser finds the older place.
+    if (view && state?.trip !== trip) { goal = place = null; moved = false; finish(); }
+    // An entry passed through in a hurry was never handed back to the browser, so its place is found here.
+    if (!view && history.scrollRestoration === 'manual' && state?.y >= 0) scrollTo({ top: state.y, behavior: 'instant' });
+  }
   moved = leaving && !!id;
   if (leaving) return;
   if (!id) { leave(); handBack(); }
