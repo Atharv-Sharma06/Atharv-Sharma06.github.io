@@ -81,7 +81,7 @@ const behind = (page, words) => page.evaluate(words => new Promise(done => {
   });
 }), words);
 
-for (const [width, height, text = 100] of [[1180, 820], [1440, 900], [1440, 900, 200], [1920, 1080], [2560, 1440]]) test(`the artwork keeps clear of the words at ${width}×${height}${text > 100 ? ', at twice the text size' : ''}`, async ({ page, isMobile }) => {
+for (const [width, height, text = 100] of [[1180, 820], [1180, 820, 125], [1280, 720, 150], [1440, 900], [1440, 900, 200], [1920, 1080], [2560, 1440]]) test(`the artwork keeps clear of the words at ${width}×${height}${text > 100 ? `, with text at ${text}%` : ''}`, async ({ page, isMobile }) => {
   test.skip(isMobile, 'below this width it has places of its own');
   test.setTimeout(90_000);
   await page.setViewportSize({ width, height });
@@ -90,7 +90,7 @@ for (const [width, height, text = 100] of [[1180, 820], [1440, 900], [1440, 900,
   await sceneOf(page);
   await posed(page, 0);
   expect(await behind(page, '.role,h1,.hero-body>*,.proof li'), 'at the top').toBe(0);
-  for (const words of ['.work-mathscan .work-text>*', '.research-open + .study .study-text>*', '.about p']) {
+  for (const words of ['.work-mathscan .work-text>*', '.research-open .lead', '.research-open + .study .study-name', '.research-open + .study .study-text>*', '.about p']) {
     const top = await page.locator(words).first().evaluate(el => el.getBoundingClientRect().top + scrollY);
     for (const share of [.95, .75, .55, .35, .15]) {
       await posed(page, Math.round(top - height * share));

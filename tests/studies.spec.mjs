@@ -610,13 +610,26 @@ test.describe('a case study over the homepage', () => {
   test('works without motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await openStudy(page, 'quantifyai');
+    await openStudy(page, 'mathscan');
     await expect(title(page)).toBeFocused();
-    await reader(page).locator('a[data-next]').last().click();
-    await expect(title(page)).toHaveText('Yare');
+    for (const name of ['VEX Robotics', 'QuantifyAI']) {
+      await reader(page).locator('a[data-next]').last().click();
+      await expect(title(page)).toHaveText(name);
+    }
     await page.keyboard.press('Escape');
     await readerClosed(page);
     await expect(page).toHaveURL('/');
+    // The page has moved on to the study that was read last.
+    await expect(studyLink(page, 'quantifyai')).toBeFocused();
+    await settled(studyLink(page, 'quantifyai'));
+    await expect(studyLink(page, 'quantifyai')).toBeInViewport({ ratio: 1 });
+    // A chapter is shown at once, without a look at the old place on the way.
+    await openStudy(page, 'mathscan');
+    await page.evaluate(() => { window.places = [scrollY]; addEventListener('scroll', () => { if (places.at(-1) !== scrollY) places.push(scrollY); }); });
+    await reader(page).locator('a[href="/#contact"]').last().click();
+    await expect(page).toHaveURL('/#contact');
+    await expect(page.locator('#contact h2')).toBeInViewport();
+    expect(await page.evaluate(() => places)).toHaveLength(2);
   });
 });
 
@@ -698,6 +711,39 @@ test.describe('the demos', () => {
       expect([...heights], 'the page below stays put while the handle moves').toHaveLength(1);
     });
   }
+
+  test('the slider card keeps its height whatever it says', async ({ page, isMobile }) => {
+    await page.goto(STUDIES.quantifyai[0]);
+    await expect(page.locator('.vis.market')).toBeVisible();
+    for (const width of isMobile ? [320, 344, 360, 390, 430] : [1000, 1020, 1084, 1280, 1440]) for (const text of [100, 130, 200]) {
+      await page.setViewportSize({ width, height: 800 });
+      const heights = await page.evaluate(text => {
+        document.documentElement.style.fontSize = `${text}%`;
+        const card = document.querySelector('.vis.market'), slider = card.querySelector('input'), seen = new Set();
+        for (let day = 1; day <= 20; day++) {
+          slider.value = day;
+          slider.dispatchEvent(new Event('input'));
+          seen.add(Math.round(card.getBoundingClientRect().height));
+        }
+        return [...seen];
+      }, text);
+      expect(heights, `${width} pixels wide, text at ${text}%`).toHaveLength(1);
+    }
+  });
+
+  test('the handwriting stays on its sheet when the text is enlarged', async ({ page, isMobile }) => {
+    await page.goto(STUDIES.mathscan[0]);
+    await expect(page.locator('.vis.ms')).toBeVisible();
+    for (const [width, height] of isMobile ? [[320, 640], [390, 844], [568, 320], [667, 375], [844, 390]] : [[1024, 768], [1440, 900]]) for (const text of [100, 125, 150, 200]) {
+      await page.setViewportSize({ width, height });
+      const room = await page.evaluate(text => {
+        document.documentElement.style.fontSize = `${text}%`;
+        const sheet = document.querySelector('.ms-photo'), words = document.createRange();
+        return Math.min(...[...sheet.querySelectorAll('.hand')].map(line => { words.selectNodeContents(line); return sheet.getBoundingClientRect().right - words.getBoundingClientRect().right; }));
+      }, text);
+      expect(room, `${width}×${height}, text at ${text}%`).toBeGreaterThan(6);
+    }
+  });
 
   test('the pin between the two drums is never cut off and never touches the words', async ({ page, isMobile }) => {
     for (const [width, height] of isMobile ? [[320, 640], [390, 844], [768, 1024]] : [[1024, 768], [1160, 800], [1260, 800], [1440, 900]]) {

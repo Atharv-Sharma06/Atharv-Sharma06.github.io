@@ -198,6 +198,33 @@ for (const width of [320, 390, 768, 1280]) test(`text can grow to twice its size
   }
 });
 
+test('no word is broken in two when the text is enlarged', async ({ page, isMobile }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of PAGES) {
+    await page.goto(path);
+    for (const [width, ...sizes] of isMobile ? [[320, 100, 125, 150], [390, 125, 150, 200], [768, 150, 200]] : [[1024, 100, 125, 150, 200], [1280, 125, 150, 200], [1440, 125, 150, 200], [1920, 150, 200]]) for (const size of sizes) {
+      await page.setViewportSize({ width, height: 900 });
+      const broken = await page.evaluate(size => {
+        document.documentElement.style.fontSize = `${size}%`;
+        const out = [], range = document.createRange();
+        for (const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); walk.nextNode();) {
+          const { currentNode: node } = walk;
+          if (!node.parentElement.checkVisibility({ visibilityProperty: true }) || node.parentElement.closest('svg,script,noscript')) continue;
+          for (const word of node.data.matchAll(/[\p{L}\d]{4,}/gu)) {
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            const tops = [...range.getClientRects()].filter(r => r.width > 1).map(r => r.top);
+            if (Math.max(...tops) - Math.min(...tops) > 8) out.push(word[0]);
+          }
+        }
+        return out;
+      }, size);
+      expect(broken, `${path}, ${width} pixels wide, text at ${size}%`).toEqual([]);
+    }
+  }
+});
+
 test('text can be spaced out without losing anything', async ({ page }) => {
   for (const path of ['/', '/projects/mathscan/', '/projects/yare/', '/research/cascadebench/']) {
     await page.goto(path);
