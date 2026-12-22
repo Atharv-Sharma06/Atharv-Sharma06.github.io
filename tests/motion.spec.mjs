@@ -162,6 +162,44 @@ for (const [width, height] of [[1440, 900], [1920, 1080]]) test(`every link the 
   expect(hidden).toEqual([]);
 });
 
+/* Brings the list of pull requests in from below and holds its last row partway through its entrance. The row before it has the focus. */
+const partway = page => page.evaluate(async () => {
+  document.documentElement.style.scrollBehavior = 'auto';
+  const rows = [...document.querySelectorAll('.pulls li')], last = rows.at(-1);
+  rows.at(-2).querySelector('a').focus({ preventScroll: true });
+  scrollBy({ top: rows[0].getBoundingClientRect().top - 200, behavior: 'instant' });
+  while (!last.getAnimations().length) await new Promise(requestAnimationFrame);
+  for (const run of last.getAnimations()) { run.pause(); run.currentTime = run.effect.getTiming().delay + 100; }
+});
+const look = row => row.evaluate(el => { const { opacity, transform } = getComputedStyle(el); return { opacity: Number(opacity), moved: new DOMMatrix(transform).m42 }; });
+
+test('a link the keyboard reaches while it is still arriving is there at once', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard');
+  await page.goto('/');
+  await page.waitForTimeout(200);
+  const last = page.locator('.pulls li').last();
+  await partway(page);
+  expect((await look(last)).opacity).toBeLessThan(1);
+  await page.keyboard.press('Tab');
+  await expect(last.locator('a')).toBeFocused();
+  expect(await look(last)).toEqual({ opacity: 1, moved: 0 });
+  await expect.poll(() => last.evaluate(el => el.style.cssText)).toBe(''); // and nothing of the movement stays on it
+});
+
+test('a link pressed while it is still arriving does not slip away from the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse');
+  await page.goto('/');
+  await page.waitForTimeout(200);
+  const last = page.locator('.pulls li').last();
+  await partway(page);
+  const before = await look(last), { x, y, height } = await last.boundingBox();
+  expect(before.moved).toBeGreaterThan(1);
+  await page.mouse.move(x + 60, y + height / 2);
+  await page.mouse.down();
+  await expect(last.locator('a')).toBeFocused();
+  expect(await look(last)).toEqual(before);
+});
+
 test('none of it happens for people who ask for less motion', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
