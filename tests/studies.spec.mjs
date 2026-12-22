@@ -715,19 +715,26 @@ test.describe('the demos', () => {
   test('the slider card keeps its height whatever it says', async ({ page, isMobile }) => {
     await page.goto(STUDIES.quantifyai[0]);
     await expect(page.locator('.vis.market')).toBeVisible();
-    for (const width of isMobile ? [320, 344, 360, 390, 430] : [1000, 1020, 1084, 1280, 1440]) for (const text of [100, 130, 200]) {
-      await page.setViewportSize({ width, height: 800 });
-      const heights = await page.evaluate(text => {
+    for (const [width, height] of isMobile ? [[320, 800], [344, 800], [360, 800], [390, 800], [430, 800], [568, 320]] : [[1000, 800], [1020, 800], [1084, 800], [1280, 800], [1440, 800]]) for (const text of [100, 130, 150, 200]) {
+      await page.setViewportSize({ width, height });
+      const { heights, spill, shift } = await page.evaluate(text => {
         document.documentElement.style.fontSize = `${text}%`;
-        const card = document.querySelector('.vis.market'), slider = card.querySelector('input'), seen = new Set();
+        const card = document.querySelector('.vis.market'), slider = card.querySelector('input'), seen = new Set(), words = document.createRange();
+        const head = card.querySelector('.market-head'), right = el => { words.selectNodeContents(el); return head.getBoundingClientRect().right - words.getBoundingClientRect().right; };
+        let spill = 0, shift = 0;
         for (let day = 1; day <= 20; day++) {
           slider.value = day;
           slider.dispatchEvent(new Event('input'));
           seen.add(Math.round(card.getBoundingClientRect().height));
+          spill = Math.max(spill, -right(card.querySelector('output')));
+          shift = Math.max(shift, Math.abs(right(head.querySelector('strong'))));
         }
-        return [...seen];
+        return { heights: [...seen], spill, shift };
       }, text);
-      expect(heights, `${width} pixels wide, text at ${text}%`).toHaveLength(1);
+      const where = `${width}×${height} pixels, text at ${text}%`;
+      expect(heights, where).toHaveLength(1);
+      expect(spill, `the price stays on the card, ${where}`).toBeLessThanOrEqual(1);
+      expect(shift, `the day keeps to the edge of the card, ${where}`).toBeLessThanOrEqual(1);
     }
   });
 

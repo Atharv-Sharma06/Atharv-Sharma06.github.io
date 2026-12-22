@@ -181,10 +181,10 @@ test('the scene rests when nothing is happening', async ({ page }) => {
   expect(frames).toBeLessThanOrEqual(1);
 });
 
-for (const width of [320, 390, 768, 1280]) test(`text can grow to twice its size without losing anything, ${width} pixels wide`, async ({ page, isMobile }) => {
+for (const [width, height] of [[320, 900], [360, 740], [390, 900], [568, 320], [768, 900], [1280, 900]]) test(`text can grow to twice its size without losing anything, ${width}×${height} pixels`, async ({ page, isMobile }) => {
   test.skip(isMobile !== width < 900, 'covered by the other browser');
   test.setTimeout(60_000);
-  await page.setViewportSize({ width, height: 900 });
+  await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
   for (const path of PAGES) {
@@ -203,8 +203,10 @@ test('no word is broken in two when the text is enlarged', async ({ page, isMobi
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of PAGES) {
     await page.goto(path);
-    for (const [width, ...sizes] of isMobile ? [[320, 100, 125, 150], [390, 125, 150, 200], [768, 150, 200]] : [[1024, 100, 125, 150, 200], [1280, 125, 150, 200], [1440, 125, 150, 200], [1920, 150, 200]]) for (const size of sizes) {
-      await page.setViewportSize({ width, height: 900 });
+    for (const [width, height, ...sizes] of isMobile
+      ? [[320, 900, 100, 125, 150], [390, 900, 125, 150, 200], [768, 900, 150, 200], [568, 320, 125, 150, 200], [667, 375, 150, 175, 200], [932, 430, 150, 200]]
+      : [[1024, 900, 100, 125, 150, 200], [1280, 900, 125, 150, 200], [1440, 900, 125, 150, 200], [1920, 900, 150, 200]]) for (const size of sizes) {
+      await page.setViewportSize({ width, height });
       const broken = await page.evaluate(size => {
         document.documentElement.style.fontSize = `${size}%`;
         const out = [], range = document.createRange();
@@ -220,7 +222,7 @@ test('no word is broken in two when the text is enlarged', async ({ page, isMobi
         }
         return out;
       }, size);
-      expect(broken, `${path}, ${width} pixels wide, text at ${size}%`).toEqual([]);
+      expect(broken, `${path}, ${width}×${height} pixels, text at ${size}%`).toEqual([]);
     }
   }
 });
@@ -293,8 +295,8 @@ test('an open case study prints whole, and without the page under it', async ({ 
 });
 
 test('the pages print as plain documents', async ({ page }) => {
-  await page.setViewportSize({ width: 718, height: 1000 }); // A4 between its margins
   for (const path of ['/', '/projects/vex/']) {
+    await page.setViewportSize({ width: 718, height: 1000 }); // A4 between its margins
     await page.goto(path);
     await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
     const { ink, extras, unseen, moving } = await page.evaluate(() => {
@@ -311,6 +313,9 @@ test('the pages print as plain documents', async ({ page }) => {
     expect(extras, path).toBe(0);
     expect(unseen, path).toEqual([]);
     expect(moving, path).toBe(0);
+    // On its side the paper is wide enough for the list of parts, which isn't printed: the text takes that room too.
+    await page.setViewportSize({ width: 1062, height: 700 });
+    for (const parts of await page.locator('.parts').all()) expect(await parts.evaluate(el => el.offsetWidth / el.parentElement.offsetWidth), path).toBeGreaterThan(.85);
     await page.emulateMedia({ media: 'screen' });
   }
 });

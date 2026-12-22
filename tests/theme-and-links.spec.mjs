@@ -123,6 +123,7 @@ test.describe('links', () => {
     expect(given.length).toBeGreaterThan(2);
     expect(new Set(given).size).toBe(1);
     await expect(page.locator('#contact a.button')).toHaveText(given[0].replace('mailto:', ''));
+    await expect(page.locator('#contact a.button')).toHaveAccessibleName(given[0].replace('mailto:', '')); // no space where the line may break
     expect(await (await request.get('/portfolio-archive.html')).text()).toContain(`href="${given[0]}"`);
   });
 
