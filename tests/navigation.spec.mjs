@@ -1,4 +1,4 @@
-import { expect, reader, settled, STUDIES, test } from './site.mjs';
+import { expect, reader, sceneOf, settled, STUDIES, test } from './site.mjs';
 
 const CHAPTERS = { Projects: '#projects', Research: '#research', 'Open source': '#contributions', Experience: '#experience', Contact: '#contact' };
 /* The section's heading ends up on screen and clear of the bar. */
@@ -46,7 +46,20 @@ test.describe('chapters', () => {
     await page.keyboard.press('Enter');
     await landed(page, '#projects');
     await page.keyboard.press('Tab');
-    await expect(page.locator(':focus')).toHaveText(/^Read the case study/);
+    expect(await page.evaluate(() => document.querySelector('#projects').contains(document.activeElement))).toBe(true);
+  });
+
+  test('the mark follows when the window changes shape', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a resizable window');
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await page.goto('/');
+    await sceneOf(page);
+    await page.evaluate(() => scrollTo({ top: document.querySelector('#projects').getBoundingClientRect().top + scrollY - innerHeight * .38 + 6, behavior: 'instant' }));
+    const mark = page.locator('.chapters a[aria-current]');
+    await expect(mark).toHaveText('Projects');
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await expect(mark).toHaveCount(0);
+    await expect.poll(async () => (await page.locator('#stage').boundingBox()).height).toBe(1000);
   });
 });
 
@@ -65,6 +78,19 @@ test.describe('the menu', () => {
     await expect(menu).toBeHidden();
     await expect(opener).toBeFocused();
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden');
+  });
+
+  test('works the same on a case study, and marks the one being read', async ({ page }) => {
+    await page.goto('/projects/vex/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await expect(menu.locator('a[aria-current=page]')).toHaveText('VEX Robotics');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await menu.getByRole('link', { name: 'Contact' }).click();
+    await expect(page).toHaveURL('/#contact');
+    await landed(page, '#contact');
   });
 
   test('goes straight to a project', async ({ page }) => {
@@ -97,6 +123,19 @@ test.describe('addresses from earlier versions still work', () => {
       await expect.poll(() => page.evaluate(t => document.querySelector(t).getBoundingClientRect().top < innerHeight * .8, target)).toBe(true);
     });
   }
+
+  test('one that means nothing is ignored', async ({ page }) => {
+    await page.goto('/#%E0%A4%A');
+    await sceneOf(page);
+    await expect(reader(page)).toHaveCount(0);
+  });
+
+  test('one from before still leads to its study when the reader cannot load', async ({ page }) => {
+    await page.route('**/assets/reader.js*', route => route.abort());
+    await page.goto('/#injection-sok');
+    await expect(page).toHaveURL('/research/prompt-injection/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prompt injection in language models');
+  });
 
   test('work.html, /projects/ and /research/ lead to the right section', async ({ page }) => {
     for (const [from, to] of [['/work.html', '/#research'], ['/work.html#experience', '/#experience'], ['/projects/', '/#projects'], ['/research/', '/#research']]) {

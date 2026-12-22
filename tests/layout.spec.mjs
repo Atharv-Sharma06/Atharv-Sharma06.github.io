@@ -1,6 +1,6 @@
-import { expect, openStudy, PAGES, reader, settled, test } from './site.mjs';
+import { expect, openStudy, PAGES, posed, reader, sceneOf, settled, STUDIES, test } from './site.mjs';
 
-const SIZES = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+const SIZES = [[320, 640], [375, 667], [390, 844], [430, 932], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 
 /* Everything a layout can get wrong that a script can see. Returns a list of problems. */
 const faults = scope => {
@@ -35,7 +35,8 @@ const faults = scope => {
   }
 
   // Targets: 24px at least, or enough space around them (WCAG 2.2, 2.5.8). Links inside a sentence are exempt.
-  const boxes = [...view.querySelectorAll('a[href],button,input,summary,[tabindex="0"]')].filter(shown).map(el => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width);
+  // The pictures are links too, for a mouse; their buttons lie on top of them on purpose.
+  const boxes = [...view.querySelectorAll('a[href]:not(.cover),button,input,summary,[tabindex="0"]')].filter(shown).map(el => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width);
   for (const { el, r } of boxes) {
     if (r.width >= 24 && r.height >= 24) continue;
     if (el.matches('p a, li a') && getComputedStyle(el).display === 'inline' && el.parentElement.textContent.trim().length > el.textContent.trim().length + 12) continue;
@@ -50,7 +51,7 @@ const faults = scope => {
 };
 
 for (const [width, height] of SIZES) {
-  test.describe(`${width}px`, () => {
+  test.describe(`${width}×${height}`, () => {
     test.use({ viewport: { width, height } });
     test.skip(({ isMobile }) => isMobile !== width < 900, 'phones and tablets run as touch devices, the rest as desktops');
 
@@ -81,10 +82,11 @@ for (const [width, height] of SIZES) {
       for (const text of [page.getByRole('heading', { level: 1 }), page.locator('.hero-body p').first(), page.getByRole('link', { name: 'See projects' }), page.locator('.hero-body').getByRole('link', { name: 'Research' })]) {
         await expect(text).toBeInViewport({ ratio: 1 });
       }
-      if (height > 700) await expect(page.locator('.proof li').first()).toBeInViewport({ ratio: 1 });
+      if (height > 660) await expect(page.locator('.proof li').first()).toBeInViewport({ ratio: 1 });
     });
 
     test('case studies and the menu fit too', async ({ page, isMobile }) => {
+      test.setTimeout(60_000);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
       if (width <= 900) {
@@ -95,7 +97,7 @@ for (const [width, height] of SIZES) {
         await page.getByRole('button', { name: 'Close', exact: true }).click();
       }
       const found = {};
-      for (const id of ['mathscan', 'vex', 'quantifyai', 'cascadebench']) {
+      for (const id of Object.keys(STUDIES)) {
         await openStudy(page, id);
         await settled(reader(page).locator('#article-title'));
         const list = await page.evaluate(faults, 'dialog.reader .scroller');
@@ -112,19 +114,24 @@ test('the layers can be inspected and every label stays on screen', async ({ pag
   for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
+    await sceneOf(page);
     const button = page.locator('#inspect');
     await expect(button).toHaveText('Inspect layers');
+    const closed = (await posed(page)).spread;
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
-    const labels = page.locator('#layer-key li');
-    for (const label of await labels.all()) {
+    let above = 60;
+    for (const label of await page.locator('#layer-key li').all()) {
       await settled(label);
       const box = await label.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
-      expect(box.y).toBeGreaterThanOrEqual(60);
+      expect(box.y).toBeGreaterThanOrEqual(above); // below the bar, and below the label before it
+      above = box.y + box.height - 2;
     }
+    expect((await posed(page)).spread).toBeGreaterThan(closed + .3);
     await button.click();
     await expect(page.locator('#layer-key')).toBeHidden();
+    expect((await posed(page)).spread).toBeCloseTo(closed, 2);
   }
 });

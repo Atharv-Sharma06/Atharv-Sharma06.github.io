@@ -1,7 +1,25 @@
-import { expect, openStudy, reader, readerClosed, settled, STUDIES, studyLink, test } from './site.mjs';
+import { expect, openStudy, reader, readerClosed, sceneOf, settled, STUDIES, studyLink, test, touch } from './site.mjs';
 
 const title = page => reader(page).locator('#article-title').last();
 const scroller = page => reader(page).locator('.scroller').last();
+const plate = (page, id) => page.locator(`[data-plate="${id}"]`);
+/* Follows the drawing while a study closes, and tells how far from its place on the homepage it was when that took over. */
+const landing = async (page, id, leave) => {
+  await page.evaluate(id => {
+    const home = document.querySelector(`[data-plate="${id}"]`);
+    const follow = () => {
+      const flying = [...document.querySelectorAll('dialog.reader .landing')].at(-1);
+      if (!flying) return;
+      const a = flying.getBoundingClientRect(), b = home.getBoundingClientRect();
+      if (a.width) window.off = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top)); // it measures nothing once the window has shut
+      requestAnimationFrame(follow);
+    };
+    follow();
+  }, id);
+  await leave();
+  await readerClosed(page);
+  return page.evaluate(() => window.off);
+};
 
 test.describe('a case study over the homepage', () => {
   for (const [id, [path, name]] of Object.entries(STUDIES)) {
@@ -19,9 +37,25 @@ test.describe('a case study over the homepage', () => {
       await expect(page).toHaveURL('/');
       await expect(page).toHaveTitle(home);
       await expect(studyLink(page, id)).toBeFocused();
-      await expect(page.locator(`[data-plate="${id}"]`)).toHaveCSS('visibility', 'visible');
+      if (await plate(page, id).isVisible()) await expect(plate(page, id)).toHaveCSS('visibility', 'visible');
+      expect(await page.evaluate(() => [...document.querySelectorAll('.frame,.plate')].filter(el => el.style.visibility).length)).toBe(0);
     });
   }
+
+  test('a title and a picture open it too, and focus comes back to its button', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('heading', { name: 'QuantifyAI' }).locator('a').click();
+    await expect(title(page)).toHaveText('QuantifyAI');
+    await page.keyboard.press('Escape');
+    await readerClosed(page);
+    const picture = page.locator('.cover[data-open="mathscan"]');
+    await picture.scrollIntoViewIfNeeded();
+    await picture.click({ position: { x: 40, y: 40 } });
+    await expect(title(page)).toHaveText('MathScan AI');
+    await page.keyboard.press('Escape');
+    await readerClosed(page);
+    await expect(studyLink(page, 'mathscan')).toBeFocused();
+  });
 
   test('Escape, the dimmed page and Back all close it', async ({ page, isMobile }) => {
     await page.goto('/');
@@ -37,6 +71,47 @@ test.describe('a case study over the homepage', () => {
       await expect(page).toHaveURL('/');
       expect(await at()).toBe(before);
     }
+  });
+
+  test('Escape pressed twice closes it once, and what is opened next stays open', async ({ page }) => {
+    await page.goto('/');
+    await openStudy(page, 'vex');
+    await settled(title(page));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(60);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    await studyLink(page, 'quantifyai').evaluate(link => link.click());
+    await expect(title(page)).toHaveText('QuantifyAI');
+    await page.waitForTimeout(1200);
+    await expect(reader(page)).toBeVisible();
+    await expect(page).toHaveURL('/projects/quantifyai/');
+  });
+
+  test('dragging it down closes it, and its drawing lands where it belongs', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch');
+    await page.goto('/');
+    await studyLink(page, 'vex').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await openStudy(page, 'vex');
+    await settled(title(page));
+    const bar = await reader(page).locator('.reader-bar').boundingBox(), finger = await touch(page), at = { x: 120, y: bar.y + 20 };
+    const off = await landing(page, 'vex', async () => {
+      await finger.down(at);
+      for (let i = 1; i <= 8; i++) { await finger.move({ x: at.x, y: at.y + i * 28 }); await page.waitForTimeout(16); }
+      await finger.up();
+    });
+    expect(off).toBeLessThan(3);
+    await expect(page).toHaveURL('/');
+    await expect(studyLink(page, 'vex')).toBeFocused();
+  });
+
+  test('a link to Contact closes it and goes there', async ({ page }) => {
+    await page.goto('/');
+    await openStudy(page, 'earnings-calls');
+    await reader(page).getByRole('link', { name: 'Get in touch' }).last().click();
+    await readerClosed(page);
+    await expect(page).toHaveURL('/#contact');
+    await expect(page.locator('#contact h2')).toBeInViewport({ ratio: 1 });
   });
 
   test('keeps focus inside and the page behind still', async ({ page, isMobile }) => {
@@ -61,6 +136,7 @@ test.describe('a case study over the homepage', () => {
     await expect(page).toHaveURL('/projects/vex/');
     await expect(title(page)).toHaveText('VEX Robotics');
     await expect(title(page)).toBeFocused();
+    await expect(reader(page).locator('.scroller')).toHaveCount(1, { timeout: 1000 });
     expect(await scroller(page).evaluate(el => el.scrollTop)).toBe(0);
     await page.goBack();
     await expect(page).toHaveURL('/projects/mathscan/');
@@ -75,17 +151,20 @@ test.describe('a case study over the homepage', () => {
   });
 
   test('closing after Next lands on the study that was read, with its button in view', async ({ page }) => {
+    test.setTimeout(60_000);
     const ids = Object.keys(STUDIES);
     await page.goto('/');
     await openStudy(page, ids[0]);
     for (const id of [...ids.slice(1), ids[0]]) {
       await reader(page).locator('a[data-next]').last().click();
       await expect(title(page)).toHaveText(STUDIES[id][1]);
-      await reader(page).getByRole('button', { name: 'Close' }).click();
-      await readerClosed(page);
+      await settled(title(page));
+      const drawn = await plate(page, id).evaluate(el => el.getBoundingClientRect().width > 0); // phones leave two diagrams to their studies
+      const off = await landing(page, id, () => reader(page).getByRole('button', { name: 'Close' }).click());
+      if (drawn) expect(off, id).toBeLessThan(3);
       await expect(studyLink(page, id)).toBeFocused();
       await expect(studyLink(page, id)).toBeInViewport({ ratio: 1 });
-      await expect(page.locator(`[data-plate="${id}"]`)).toBeInViewport({ ratio: .6 });
+      if (drawn) await expect(plate(page, id)).toBeInViewport({ ratio: .6 });
       await studyLink(page, id).press('Enter');
       await expect(title(page)).toHaveText(STUDIES[id][1]);
     }
@@ -123,6 +202,66 @@ test.describe('a case study over the homepage', () => {
       await readerClosed(page);
       await expect(page).toHaveURL('/');
     }
+  });
+
+  test('after closing, Back still returns to the same place on the homepage', async ({ page }) => {
+    await page.goto('/');
+    await sceneOf(page);
+    const at = () => page.evaluate(() => Math.round(scrollY));
+    for (const leave of [() => reader(page).getByRole('button', { name: 'Close' }).click(), () => page.keyboard.press('Escape'), () => page.goBack()]) {
+      await studyLink(page, 'vex').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const before = await at();
+      await openStudy(page, 'vex');
+      await settled(title(page));
+      await leave();
+      await readerClosed(page);
+      await page.evaluate(() => { location.hash = 'contact'; });
+      await expect.poll(at).toBeGreaterThan(before + 2000);
+      await page.goBack();
+      await expect.poll(at).toBe(before);
+    }
+  });
+
+  test('Forward after a reload finds the study again, contents links included', async ({ page }) => {
+    await page.goto('/');
+    await openStudy(page, 'vex');
+    await page.reload();
+    const heading = page.getByRole('heading', { level: 1 });
+    await page.evaluate(() => { location.hash = 'demo'; });
+    await expect(page).toHaveURL('/projects/vex/#demo');
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL('/');
+    await expect(heading).toContainText('Atharv');
+    for (const path of ['/projects/vex/', '/projects/vex/#demo']) {
+      await page.goForward();
+      await expect(page).toHaveURL(path);
+      await expect(heading).toHaveText('VEX Robotics');
+    }
+  });
+
+  test('Forward still finds it when the homepage has hardly begun to load', async ({ page }) => {
+    await page.goto('/');
+    await openStudy(page, 'vex');
+    await page.reload();
+    await page.route('**/assets/site.js*', async route => { await new Promise(done => setTimeout(done, 1500)); await route.continue(); });
+    await page.goBack({ waitUntil: 'commit' });
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toContainText('Atharv');
+    await page.goForward({ waitUntil: 'commit' });
+    await expect(heading).toHaveText('VEX Robotics');
+    await expect(page).toHaveURL('/projects/vex/');
+  });
+
+  test('turning the phone while reading still leads back to the study’s place', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phones turn');
+    await page.goto('/');
+    await studyLink(page, 'vex').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await openStudy(page, 'vex');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await reader(page).getByRole('button', { name: 'Close' }).click();
+    await readerClosed(page);
+    await expect(studyLink(page, 'vex')).toBeInViewport({ ratio: 1 });
   });
 
   test('a reload stays on the study, and Back still returns to the homepage', async ({ page }) => {
@@ -176,7 +315,13 @@ test.describe('the demos', () => {
     test(`MathScan worksheet, ${where}`, async ({ page }) => {
       const view = await open(page, 'mathscan');
       await expect(view.getByText('built-in answer key')).toBeVisible();
-      await view.getByRole('button', { name: 'Check the work' }).click();
+      const check = view.getByRole('button', { name: 'Check the work' });
+      await check.scrollIntoViewIfNeeded();
+      await settled(check);
+      const before = await check.boundingBox();
+      await check.click();
+      await expect(view.getByRole('button', { name: 'x = 4' })).toBeVisible();
+      expect((await view.locator('.vis.ms .btn, .vis.ms button').first().boundingBox()).y).toBeCloseTo(before.y, 0); // it doesn't jump away from under the pointer
       await view.getByRole('button', { name: 'x = 4' }).click();
       await expect(view.locator('.ms-proof')).toContainText('Try again');
       await view.getByRole('button', { name: 'x = 5' }).click();
@@ -188,7 +333,7 @@ test.describe('the demos', () => {
 
     test(`VEX intake, ${where}`, async ({ page }) => {
       const view = await open(page, 'vex');
-      const pin = view.locator('.vd-pin'), slider = view.getByRole('slider', { name: 'Pin position' });
+      const pin = view.locator('.landing > :first-child .vd-pin'), slider = view.getByRole('slider', { name: 'Pin position' });
       const where0 = await pin.evaluate(el => el.style.transform);
       await slider.fill('60');
       await expect(slider).toHaveAttribute('aria-valuetext', /^60%, /);
@@ -198,6 +343,8 @@ test.describe('the demos', () => {
       await expect(view.getByRole('button', { name: 'Pause' })).toBeVisible();
       await expect(view.getByRole('button', { name: 'Replay intake' })).toBeVisible();
       await expect(slider).toHaveValue('100');
+      await expect(view.locator('.intake-stages li').last()).toHaveAttribute('aria-current', 'step');
+      await expect(view.locator('.intake-run').getByRole('status')).toHaveText('4 of 4: Scoring mechanism');
     });
 
     test(`QuantifyAI risk demo, ${where}`, async ({ page }) => {
@@ -230,8 +377,12 @@ test.describe('the demos', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/projects/vex/');
     const next = page.getByRole('button', { name: 'Next stage' });
-    for (const at of ['30', '62']) { await next.click(); await expect(page.getByRole('slider')).toHaveValue(at); }
-    await next.click();
+    for (const [i, at] of ['28', '60', '100'].entries()) {
+      await next.click();
+      await expect(page.getByRole('slider')).toHaveValue(at);
+      await expect(page.locator('.intake-stages .now')).toHaveCount(1);
+      await expect(page.locator('.intake-stages li').nth(i + 1)).toHaveClass(/now/);
+    }
     await expect(page.getByRole('button', { name: 'Start again' })).toBeVisible();
   });
 });
@@ -256,7 +407,7 @@ test.describe('the case-study pages', () => {
   test('images load and none is stretched', async ({ page }) => {
     for (const path of ['/', '/projects/quantifyai/']) {
       await page.goto(path);
-      for (const image of await page.locator('main img:not(.stage-poster)').all()) {
+      for (const image of await page.locator('main img:visible').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
         const off = await image.evaluate(i => getComputedStyle(i).objectFit === 'cover' ? 0 : Math.abs(i.clientWidth / i.clientHeight / (i.naturalWidth / i.naturalHeight) - 1));

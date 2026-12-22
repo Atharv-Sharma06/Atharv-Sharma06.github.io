@@ -1,4 +1,4 @@
-import { expect, openStudy, PAGES, reader, STUDIES, test } from './site.mjs';
+import { expect, openStudy, PAGES, reader, sceneOf, STUDIES, test } from './site.mjs';
 
 const theme = page => page.locator('html');
 const toggle = page => page.getByRole('button', { name: 'Dark mode' });
@@ -32,17 +32,34 @@ test.describe('themes', () => {
     }
   });
 
+  test('chosen on one page are there when an earlier one comes back from the browser’s memory', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    for (const path of ['/', '/projects/vex/']) {
+      await page.goto(path);
+      await expect(theme(page)).toHaveAttribute('data-theme', 'light');
+      await page.evaluate(() => { localStorage.setItem('portfolio-theme', 'dark'); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      await expect(theme(page)).toHaveAttribute('data-theme', 'dark');
+      await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+      await page.evaluate(() => localStorage.removeItem('portfolio-theme'));
+    }
+  });
+
   test('also change the scene and an open case study', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    const shade = () => page.locator('#stage').evaluate(c => new Promise(done => {
-      c.scene.onFrame(() => { const g = c.getContext('webgl'), px = new Uint8Array(4); g.readPixels(g.drawingBufferWidth * .74, g.drawingBufferHeight / 2, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); done([...px].join()); });
-      dispatchEvent(new Event('scroll'));
+    // How bright the metal of the signature is, from 0 to 255.
+    const shine = async () => (await sceneOf(page)).evaluate(c => new Promise(done => {
+      c.scene.onFrame(({ stack }) => {
+        const g = c.getContext('webgl'), k = g.drawingBufferWidth / c.clientWidth, px = new Uint8Array(4);
+        g.readPixels((stack.x + stack.unit * .4) * k, g.drawingBufferHeight - (stack.y - stack.unit * .8) * k, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); // clear of the letters
+        done((px[0] + px[1] + px[2]) / 3);
+      });
       c.scene.measure();
     }));
-    const light = await shade();
+    const light = await shine();
+    expect(light).toBeGreaterThan(150);
     await toggle(page).click();
-    await expect.poll(shade).not.toBe(light);
+    await expect.poll(shine).toBeLessThan(light - 20);
     await openStudy(page, 'yare');
     await expect.poll(() => reader(page).locator('.sheet-back').evaluate(el => getComputedStyle(el).backgroundColor)).toBe(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor));
   });
@@ -91,7 +108,9 @@ test.describe('links', () => {
         seen.add(a.href);
         expect(OUTSIDE.some(o => o.test(a.href)), a.href).toBe(true);
         expect(a.name, a.href).toBeTruthy();
-        if (a.target === '_blank') expect(a.rel, a.href).toContain('noopener');
+        if (a.target !== '_blank') continue;
+        expect(a.rel, a.href).toContain('noopener');
+        expect(a.name, a.href).toContain('(new tab)');
       }
     }
     expect(seen.size).toBeGreaterThan(14);

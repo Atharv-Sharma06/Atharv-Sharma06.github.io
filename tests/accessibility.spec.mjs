@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { expect, openStudy, PAGES, reader, settled, test } from './site.mjs';
+import { expect, openStudy, PAGES, posed, reader, sceneOf, settled, test } from './site.mjs';
 
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -52,30 +52,56 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
-test('every keyboard stop is visible, clear of the bar and marked', async ({ page, isMobile }) => {
+/* Goes through every stop with the keyboard, there and back, and lists what is wrong with any of them. */
+const walk = async (page, count) => {
+  const problems = [];
+  for (const [key, steps] of [['Tab', count], ['Shift+Tab', count - 1]]) {
+    for (let i = 0; i < steps; i++) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(20);
+      const problem = await page.evaluate(() => {
+        const el = document.activeElement, r = el.getBoundingClientRect(), s = getComputedStyle(el), open = el.closest('dialog');
+        if (el === document.body) return 'focus was lost';
+        const name = `${el.tagName} "${el.textContent.trim().slice(0, 30)}"`, bar = (open || document).querySelector(open ? '.reader-bar' : '.bar');
+        if (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) < 2) return `no focus ring: ${name}`;
+        if (r.bottom < 1 || r.top > innerHeight - 1) return `off screen: ${name}`;
+        if (el.closest('.bar,.skip,.reader-bar,.scroller') === el || el.closest('.bar,.skip,.reader-bar')) return '';
+        return r.top < bar.getBoundingClientRect().bottom - 1 ? `behind the bar: ${name}` : '';
+      });
+      if (problem) problems.push(`${key}: ${problem}`);
+    }
+  }
+  return problems;
+};
+const STOPS = 'a[href]:not([tabindex="-1"]),button,input';
+
+test('every keyboard stop is visible, clear of the bar and marked, in both directions', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard');
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no waiting for smooth scrolling
   for (const path of ['/', '/projects/mathscan/', '/research/cascadebench/']) {
     await page.goto(path);
-    const stops = await page.evaluate(() => [...document.querySelectorAll('a[href],button,input')].filter(el => el.checkVisibility({ visibilityProperty: true }) && !el.closest('dialog')).length);
-    const problems = [];
-    for (let i = 0; i < stops; i++) {
-      await page.keyboard.press('Tab');
-      await page.waitForTimeout(20);
-      const problem = await page.evaluate(() => {
-        const el = document.activeElement, r = el.getBoundingClientRect(), s = getComputedStyle(el);
-        if (el === document.body) return 'focus was lost';
-        const name = `${el.tagName} "${el.textContent.trim().slice(0, 30)}"`;
-        if (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) < 2) return `no focus ring: ${name}`;
-        if (r.bottom < 1 || r.top > innerHeight - 1) return `off screen: ${name}`;
-        if (!el.closest('.bar,.skip') && r.bottom <= document.querySelector('.bar').getBoundingClientRect().bottom) return `behind the bar: ${name}`;
-        return '';
-      });
-      if (problem) problems.push(problem);
-    }
-    expect(problems, path).toEqual([]);
+    await expect(page.locator('html')).not.toHaveAttribute('data-intro');
+    const stops = await page.evaluate(stops => [...document.querySelectorAll(stops)].filter(el => el.checkVisibility({ visibilityProperty: true }) && !el.closest('dialog')).length, STOPS);
+    expect(await walk(page, stops), path).toEqual([]);
   }
+  await page.goto('/');
+  await openStudy(page, 'vex');
+  await settled(reader(page).locator('#article-title'));
+  const stops = await reader(page).locator(STOPS).filter({ visible: true }).count();
+  expect(await walk(page, stops - 1), 'the reader').toEqual([]);
+});
+
+test('scrolling turns the spiral, unless less motion is asked for', async ({ page }) => {
+  await page.goto('/');
+  await sceneOf(page);
+  await posed(page);
+  const turn = async () => { const a = await posed(page, 0), b = await posed(page, 160); return Math.abs(b.phase - a.phase) + Math.abs(b.spread - a.spread); };
+  expect(await turn()).toBeGreaterThan(.01);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await sceneOf(page);
+  expect(await turn()).toBe(0);
 });
 
 test('nothing moves for people who ask for less motion', async ({ page }) => {
@@ -123,4 +149,80 @@ test('text can grow to twice its size without losing anything', async ({ page, i
     const cut = await page.evaluate(() => [...document.querySelectorAll('main :is(h1,h2,h3,p,li,a,button,dd,dt)')].filter(el => el.checkVisibility() && getComputedStyle(el).overflow === 'hidden' && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)).map(el => el.textContent.trim().slice(0, 40)));
     expect(cut, path).toEqual([]);
   }
+});
+
+test('text can be spaced out without losing anything', async ({ page }) => {
+  for (const path of ['/', '/projects/mathscan/', '/projects/yare/', '/research/cascadebench/']) {
+    await page.goto(path);
+    await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' });
+    const { width } = page.viewportSize();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+    const cut = await page.evaluate(width => [...document.querySelectorAll('main :is(h1,h2,h3,p,li,a,button,dd,dt,th,td),.bar :is(a,button)')]
+      .filter(el => el.checkVisibility({ visibilityProperty: true }) && !el.closest('svg'))
+      .filter(el => { for (let n = el; n; n = n.parentElement) if (getComputedStyle(n).clipPath === 'inset(50%)') return false; return true; }) // for screen readers only
+      .filter(el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 1 && (r.right > width + 1 || r.left < -1 || s.overflow === 'hidden' && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)); })
+      .map(el => `${el.tagName} ${el.textContent.trim().slice(0, 40)}`), width);
+    expect(cut, path).toEqual([]);
+  }
+});
+
+test('nothing disappears in a high-contrast mode', async ({ page, isMobile }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.goto('/');
+  await sceneOf(page);
+  const look = await page.evaluate(() => {
+    const style = (el, part) => getComputedStyle(el, part), shown = (el, part) => { const s = style(el, part); return s.maskImage === 'none' || s.backgroundColor !== style(document.body).backgroundColor; };
+    return {
+      arrows: [...document.querySelectorAll('.ext')].filter(el => !shown(el, '::after')).length,
+      buttons: [...document.querySelectorAll('.button,.try,#inspect')].filter(el => !parseFloat(style(el).borderTopWidth)).map(el => el.textContent),
+    };
+  });
+  expect(look).toEqual({ arrows: 0, buttons: [] });
+  if (isMobile) return;
+  await page.locator('#research').scrollIntoViewIfNeeded();
+  const now = page.locator('.chapters a[aria-current]');
+  await expect(now).toHaveCount(1);
+  const [current, other] = await Promise.all([now, page.locator('.chapters a:not([aria-current])').first()].map(l => l.evaluate(el => { const s = getComputedStyle(el), m = getComputedStyle(el, '::after'); return [s.color, s.textDecorationLine, s.borderBottomWidth, m.content, m.backgroundColor, m.opacity, m.transform].join(); })));
+  expect(current).not.toBe(other);
+});
+
+test('the pages print as plain documents', async ({ page }) => {
+  for (const path of ['/', '/projects/vex/']) {
+    await page.goto(path);
+    await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+    const { ink, extras, unseen } = await page.evaluate(() => {
+      const shade = getComputedStyle(document.querySelector('main p')).color.match(/[\d.]+/g).slice(0, 3).reduce((a, b) => a + Number(b), 0) / 3;
+      const visible = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      return {
+        ink: shade,
+        extras: [...document.querySelectorAll('.skip,.bar,.try,#stage,.opening')].filter(visible).length,
+        unseen: [...document.querySelectorAll('main :is(h1,h2,h3,p,dt,dd)')].filter(el => !el.closest('[hidden],.demo,.sr,.inspect,.onward') && !visible(el)).map(el => el.textContent.trim().slice(0, 40)),
+      };
+    });
+    expect(ink, path).toBeLessThan(120); // dark ink, whatever the theme
+    expect(extras, path).toBe(0);
+    expect(unseen, path).toEqual([]);
+    await page.emulateMedia({ media: 'screen' });
+  }
+});
+
+test('works in browsers without scroll-driven animation', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete window.ViewTimeline;
+    delete window.ScrollTimeline;
+    const { supports } = CSS;
+    CSS.supports = (...query) => !/timeline/.test(query.join()) && supports.apply(CSS, query);
+  });
+  await page.route(/\.(css|js)(\?.*)?$/, async route => {
+    if (!route.request().url().includes('/assets/')) return route.fallback();
+    const response = await route.fetch(), body = await response.text();
+    await route.fulfill({ response, body: body.replaceAll('animation-timeline', 'animation-tempo').replaceAll('view-timeline', 'view-tempo') });
+  });
+  await page.goto('/');
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(done => setTimeout(done, 60)); } });
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.plate,.frame,main :is(h2,h3,p)')].filter(el => !el.closest('[hidden],.sr') && el.checkVisibility() && (parseFloat(getComputedStyle(el).opacity) < .99)).map(el => el.className || el.textContent.trim().slice(0, 30)))).toEqual([]);
+  await openStudy(page, 'mathscan');
+  await reader(page).getByRole('button', { name: 'Close' }).click();
+  await expect(reader(page)).toBeHidden();
 });
