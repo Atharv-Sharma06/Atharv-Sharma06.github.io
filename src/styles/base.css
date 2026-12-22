@@ -38,7 +38,7 @@
   --shadow:0 1px 1px rgb(0 0 0/.3),0 24px 50px -20px rgb(0 0 0/.7);
 }}
 /* On paper: no controls, buttons in outline, and drawings with their own colours, which browsers would otherwise leave out. */
-@media print{.skip,.bar{display:none!important}figure,.frame,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
+@media print{.skip,.bar{display:none!important}h1,h2,h3,h4{break-after:avoid}figure,.frame,.demo{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.button,.btn{background:none!important;color:inherit!important;box-shadow:none!important;border:1px solid}}
 [hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--bar) + 28px);-webkit-text-size-adjust:100%;text-size-adjust:100%}

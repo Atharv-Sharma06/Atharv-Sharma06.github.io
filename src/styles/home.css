@@ -129,6 +129,9 @@ h1 span+span{--i:1}.hero-body .lead{--i:3}.hero-body .actions{--i:4}.proof li{--
 .study-injection header{grid-column:1/8}
 .study-injection .study-text{grid-column:8/-1;padding-top:44px}
 .study-injection .trials{grid-column:1/-1}
+/* the links beside a study keep to one line */
+@media (min-width:901px) and (max-width:1060px){.study-earnings .scale{grid-column:1/8}.study-earnings .study-text{grid-column:8/-1}}
+@media (min-width:901px) and (max-width:1000px){.study-injection header{grid-column:1/7}.study-injection .study-text{grid-column:7/-1}.study-injection .study-name span{display:block;margin:2px 0 0}}
 
 .study-cascade{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(32px,5vw,96px);align-items:center}
 .study-cascade .study-text{margin-top:26px}
