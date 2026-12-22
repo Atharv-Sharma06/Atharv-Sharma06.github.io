@@ -1,4 +1,4 @@
-import { drawInSoftware, expect, reader, sceneOf, stayInside, still, test, touch } from './site.mjs';
+import { BROKEN, drawInSoftware, expect, reader, sceneOf, stayInside, still, test, touch } from './site.mjs';
 
 const html = page => page.locator('html');
 const heading = page => page.getByRole('heading', { level: 1 });
@@ -72,14 +72,50 @@ test.describe('a fresh visit', () => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 
-  test('can be skipped before it has begun, and then never begins', async ({ page }) => {
+  for (const [when, reached] of Object.entries({
+    'while the page settles in': page => expect(html(page)).toHaveAttribute('data-intro', 'reveal'),
+    'once it has ended by itself': readable,
+  })) test(`leaves the first press of Space to the page ${when}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'keyboard');
+    await page.goto('/');
+    await playing(page);
+    await reached(page);
+    await page.keyboard.press('Space');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  });
+
+  for (const how of ['the button', 'Space']) test(`can be skipped with ${how} before it has begun, and then never begins`, async ({ page, isMobile }) => {
+    test.skip(isMobile && how === 'Space', 'keyboard');
     await page.route('**/assets/site.js*', async route => { await new Promise(done => setTimeout(done, 1500)); await route.continue(); });
     await page.goto('/', { waitUntil: 'commit' });
-    await page.getByRole('button', { name: 'Skip intro' }).click();
+    const button = page.getByRole('button', { name: 'Skip intro' });
+    await expect(button).toBeVisible();
+    await (how === 'Space' ? page.keyboard.press('Space') : button.click());
     await expect(html(page)).not.toHaveAttribute('data-intro', /.*/, { timeout: 300 });
     await sceneOf(page);
     await readable(page);
     expect(await states(page)).toEqual(['wait']);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('hands over to the page without a jump when a swipe ends it', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch');
+    await page.goto('/');
+    await playing(page);
+    // How far below the top of its place the signature is drawn, during the opening and after it.
+    await page.evaluate(() => {
+      const canvas = document.querySelector('#stage'), top = el => el.getBoundingClientRect().top;
+      window.seats = [];
+      canvas.scene.onFrame(({ stack }) => window.seats.push([canvas.scene.playing, top(canvas) + stack.y - top(document.querySelector('[data-stage=hero]'))]));
+    });
+    const finger = await touch(page);
+    await finger.down({ x: 200, y: 600 });
+    for (let i = 1; i <= 6; i++) { await finger.move({ x: 200, y: 600 - i * 40 }); await page.waitForTimeout(30); }
+    await finger.up();
+    await over(page);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(40);
+    const [last, first] = await page.evaluate(() => { const at = window.seats.findIndex(([playing]) => !playing); return [window.seats[at - 1][1], window.seats[at][1]]; });
+    expect(Math.abs(first - last)).toBeLessThan(3);
   });
 
   test('is the second stop for a keyboard, and Tab alone does not end it', async ({ page, isMobile }) => {
@@ -92,6 +128,9 @@ test.describe('a fresh visit', () => {
     await expect(html(page)).toHaveAttribute('data-intro', 'play');
     await page.keyboard.press('Enter');
     await over(page);
+    await expect(heading(page)).toBeFocused(); // the button is gone, and the page begins here
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.hero :focus')).toHaveText('Inspect layers');
   });
 
   test('keeps the keyboard to itself while it plays', async ({ page, isMobile }) => {
@@ -178,10 +217,7 @@ test.describe('a fresh visit', () => {
     for (const place of ['hero', 'research', 'contact']) expect((await request.get(await still(page, place))).headers()['content-type']).toBe('image/webp');
   });
 
-  for (const [what, serve] of Object.entries({
-    'fails to load': route => route.abort(),
-    'stops halfway': route => route.fulfill({ contentType: 'text/javascript', body: 'export {};' }),
-  })) test(`never blocks the page when the script ${what}, and offers nothing that needs it`, async ({ page }) => {
+  for (const [what, serve] of Object.entries(BROKEN)) test(`never blocks the page when the script ${what}, and offers nothing that needs it`, async ({ page }) => {
     await page.route('**/assets/site.js*', serve);
     await page.goto('/');
     await expect(html(page)).not.toHaveAttribute('data-intro', /.*/, { timeout: 1000 });

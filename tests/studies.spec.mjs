@@ -1,9 +1,20 @@
-import { expect, openStudy, reader, readerClosed, sceneOf, settled, STUDIES, studyLink, test, touch } from './site.mjs';
+import { BROKEN, expect, openStudy, reader, readerClosed, sceneOf, settled, STUDIES, studyLink, test, touch } from './site.mjs';
 
 const title = page => reader(page).locator('#article-title').last();
 const scroller = page => reader(page).locator('.scroller').last();
 const plate = (page, id) => page.locator(`[data-plate="${id}"]`);
 const scrolled = page => page.evaluate(() => Math.round(scrollY));
+const next = page => reader(page).locator('a[data-next]').last();
+const shut = page => reader(page).getByRole('button', { name: 'Close' });
+/* Scrolls the homepage until a study's button is halfway down the window. */
+const bring = (page, id) => studyLink(page, id).evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+/* The sheet, its bar and the dimmed page are all there, and nothing is left of an earlier flight. */
+const whole = async page => {
+  await expect(reader(page).locator('.scroller')).toHaveCount(1);
+  for (const part of ['.scrim', '.sheet-back', '.reader-bar', '.scroller']) await expect(reader(page).locator(part), part).toHaveCSS('opacity', '1');
+  await expect.poll(() => reader(page).locator('.sheet-back').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42)).toBe(0);
+  await expect.poll(() => scroller(page).evaluate(el => el.style.inset + el.style.clipPath)).toBe('');
+};
 /* Follows the drawing while a study closes. Tells how far from its place on the homepage it was when that took over,
    and how much of it was ever cut off by the edge of the scrolling part. */
 const landing = async (page, id, leave) => {
@@ -25,6 +36,14 @@ const landing = async (page, id, leave) => {
   await leave();
   await readerClosed(page);
   return page.evaluate(() => ({ off: window.off, cut: window.cut }));
+};
+
+/* Pulls the sheet down by its bar, far enough to close it. */
+const pull = async page => {
+  const bar = await reader(page).locator('.reader-bar').boundingBox(), finger = await touch(page), at = { x: 120, y: bar.y + 20 };
+  await finger.down(at);
+  for (let i = 1; i <= 8; i++) { await finger.move({ x: at.x, y: at.y + i * 28 }); await page.waitForTimeout(16); }
+  await finger.up();
 };
 
 test.describe('a case study over the homepage', () => {
@@ -97,19 +116,61 @@ test.describe('a case study over the homepage', () => {
   test('dragging it down closes it, and its drawing lands where it belongs', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'touch');
     await page.goto('/');
-    await studyLink(page, 'vex').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await bring(page, 'vex');
     await openStudy(page, 'vex');
     await settled(title(page));
-    const bar = await reader(page).locator('.reader-bar').boundingBox(), finger = await touch(page), at = { x: 120, y: bar.y + 20 };
-    const { off, cut } = await landing(page, 'vex', async () => {
-      await finger.down(at);
-      for (let i = 1; i <= 8; i++) { await finger.move({ x: at.x, y: at.y + i * 28 }); await page.waitForTimeout(16); }
-      await finger.up();
-    });
+    const { off, cut } = await landing(page, 'vex', () => pull(page));
     expect(off).toBeLessThan(3);
     expect(cut).toBeLessThan(1);
     await expect(page).toHaveURL('/');
     await expect(studyLink(page, 'vex')).toBeFocused();
+  });
+
+  for (const [far, edge] of Object.entries({ 170: '.reader-bar', 1500: '.sheet' })) test(`dragged away after ${far} pixels of reading, it keeps the words that were scrolled past out of sight`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch');
+    await page.goto('/');
+    await bring(page, 'vex');
+    await openStudy(page, 'vex');
+    await settled(title(page));
+    await scroller(page).evaluate((el, far) => { el.scrollTop = far; }, Number(far));
+    // How far any words reach above the edge they went behind, from the moment it is let go.
+    await page.evaluate(edge => {
+      window.above = 0;
+      const rect = el => el.getBoundingClientRect(), cut = el => parseFloat(getComputedStyle(el).clipPath.match(/inset\(([\d.]+)px/)?.[1] || 0);
+      const follow = () => {
+        const box = document.querySelector('dialog.reader .scroller'), at = box && rect(document.querySelector(`dialog.reader ${edge}`));
+        if (!box?.clientHeight) return;
+        if (document.documentElement.matches('.leaving')) for (const el of box.querySelectorAll('.opener>:not(.opener-plate),.columns')) {
+          const top = Math.max(rect(el).top + cut(el), rect(box).top + cut(box));
+          if (getComputedStyle(el).opacity > .05 && rect(el).bottom > top) window.above = Math.max(window.above, (edge === '.sheet' ? at.top : at.bottom) - top);
+        }
+        requestAnimationFrame(follow);
+      };
+      follow();
+    }, edge);
+    await pull(page);
+    await readerClosed(page);
+    expect(await page.evaluate(() => window.above)).toBeLessThan(2);
+  });
+
+  test('its drawing passes behind the bar of the page, not in front of it', async ({ page }) => {
+    await page.goto('/');
+    await plate(page, 'quantifyai').evaluate(el => scrollBy({ top: el.getBoundingClientRect().top + 60, behavior: 'instant' })); // its upper edge is out of sight
+    await page.evaluate(() => {
+      Object.assign(window, { behind: 0, before: 0 });
+      const follow = () => {
+        const drawing = document.querySelector('dialog.reader .landing'), r = drawing?.getBoundingClientRect();
+        if (r && r.top < 20 && r.bottom > 90) window[drawing.contains(document.elementFromPoint(innerWidth / 2, 20)) ? 'before' : 'behind']++;
+        requestAnimationFrame(follow);
+      };
+      follow();
+    });
+    await studyLink(page, 'quantifyai').evaluate(link => link.click());
+    await expect(title(page)).toHaveText('QuantifyAI');
+    await settled(title(page));
+    const { behind, before } = await page.evaluate(() => ({ behind: window.behind, before: window.before }));
+    expect(behind).toBeGreaterThan(0);
+    expect(before).toBe(0);
   });
 
   test('closing leaves the page exactly where it was', async ({ page }) => {
@@ -137,7 +198,7 @@ test.describe('a case study over the homepage', () => {
   for (const reducedMotion of ['no-preference', 'reduce']) test(`a link to Contact closes it and goes there, and Back returns to the study’s place (motion: ${reducedMotion})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     await page.goto('/');
-    await studyLink(page, 'earnings-calls').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await bring(page, 'earnings-calls');
     const before = await scrolled(page);
     await openStudy(page, 'earnings-calls');
     await reader(page).getByRole('link', { name: 'Get in touch' }).last().click();
@@ -147,6 +208,50 @@ test.describe('a case study over the homepage', () => {
     await page.goBack();
     await expect(page).toHaveURL('/');
     await expect.poll(() => scrolled(page)).toBe(before);
+  });
+
+  test('that link takes the keyboard along, also when the address names Contact already', async ({ page }) => {
+    await page.goto('/#contact');
+    await bring(page, 'yare');
+    await openStudy(page, 'yare');
+    await reader(page).getByRole('link', { name: 'Get in touch' }).last().click();
+    await readerClosed(page);
+    await expect(page).toHaveURL('/#contact');
+    await expect(page.locator('#contact h2')).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.querySelector('#contact').contains(document.activeElement))).toBe(true);
+  });
+
+  for (const reducedMotion of ['no-preference', 'reduce']) test(`closing keeps the page’s place when the address names a chapter (motion: ${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    for (const leave of [() => page.goBack(), () => page.keyboard.press('Escape')]) {
+      await page.goto('/404.html'); // so that the next address loads the page afresh
+      await page.goto('/#projects');
+      await bring(page, 'yare');
+      const before = await scrolled(page);
+      await openStudy(page, 'yare');
+      await settled(title(page));
+      await leave();
+      await readerClosed(page);
+      await page.waitForTimeout(300); // the browser would have gone to the chapter by now
+      expect(await scrolled(page)).toBe(before);
+    }
+  });
+
+  test('from an old address too, one press leads to the homepage or to Contact', async ({ page }) => {
+    for (const [press, url] of [[shut, '/'], [page => reader(page).getByRole('link', { name: 'Get in touch' }).last(), '/#contact']]) {
+      await page.goto('/404.html');
+      await page.goto('/#vex');
+      await expect(title(page)).toHaveText('VEX Robotics');
+      await settled(title(page));
+      await next(page).click();
+      await expect(title(page)).toHaveText('QuantifyAI');
+      await settled(title(page));
+      await press(page).click();
+      await readerClosed(page);
+      await expect(page).toHaveURL(url);
+    }
+    await expect(page.locator('#contact h2')).toBeInViewport({ ratio: 1 });
   });
 
   test('the pin is where the homepage has it when the drawing gets there', async ({ page }) => {
@@ -169,7 +274,7 @@ test.describe('a case study over the homepage', () => {
 
   test('the contents mark the part that was asked for, even when it can’t reach the top', async ({ page, isMobile }) => {
     test.skip(isMobile, 'phones have no list of contents');
-    await page.setViewportSize({ width: 1920, height: 1200 });
+    test.setTimeout(90_000);
     const follow = async view => {
       for (const link of await view.locator('.rail a').all()) {
         await link.click();
@@ -177,12 +282,15 @@ test.describe('a case study over the homepage', () => {
         await expect(view.locator('.rail a[aria-current]')).toHaveText(await link.innerText());
       }
     };
-    await page.goto(STUDIES['earnings-calls'][0]);
-    await follow(page.locator('main'));
-    await page.goto('/');
-    await openStudy(page, 'earnings-calls');
-    await settled(title(page));
-    await follow(reader(page));
+    for (const [width, height] of [[1920, 1200], [2560, 1440]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(STUDIES['earnings-calls'][0]);
+      await follow(page.locator('main'));
+      await page.goto('/');
+      await openStudy(page, 'earnings-calls');
+      await settled(title(page));
+      await follow(reader(page));
+    }
   });
 
   test('keeps focus inside and the page behind still', async ({ page, isMobile }) => {
@@ -219,6 +327,64 @@ test.describe('a case study over the homepage', () => {
     await readerClosed(page);
     await expect(page).toHaveURL('/');
     for (const id of ['mathscan', 'vex']) await expect(page.locator(`[data-plate="${id}"]`)).toHaveCSS('visibility', 'visible');
+  });
+
+  test('Back from the next study returns to where the reading stopped', async ({ page }) => {
+    await page.goto('/');
+    await openStudy(page, 'mathscan');
+    await settled(title(page));
+    await next(page).evaluate(link => link.scrollIntoView({ behavior: 'instant' }));
+    await settled(next(page));
+    const read = () => scroller(page).evaluate(el => Math.round(el.scrollTop)), before = await read();
+    expect(before).toBeGreaterThan(1000);
+    await next(page).evaluate(link => link.click());
+    await expect(title(page)).toHaveText('VEX Robotics');
+    await settled(title(page));
+    expect(await read()).toBe(0);
+    await page.goBack();
+    await expect(title(page)).toHaveText('MathScan AI');
+    await expect.poll(read).toBe(before);
+    await expect(next(page)).toBeFocused();
+  });
+
+  test('one that Forward brought back closes onto its place, and the page stays there', async ({ page }) => {
+    await page.goto('/');
+    await sceneOf(page);
+    for (const moveOn of [false, true]) {
+      await openStudy(page, 'vex');
+      await settled(title(page));
+      await page.goBack();
+      await readerClosed(page);
+      await page.goForward();
+      await expect(title(page)).toHaveText('VEX Robotics');
+      await settled(title(page));
+      if (moveOn) {
+        await next(page).click();
+        await expect(title(page)).toHaveText('QuantifyAI');
+        await settled(title(page));
+      }
+      const { off } = await landing(page, moveOn ? 'quantifyai' : 'vex', () => shut(page).click());
+      expect(off).toBeLessThan(3);
+      const place = await scrolled(page);
+      await page.waitForTimeout(300);
+      expect(await scrolled(page)).toBe(place);
+      await expect(page).toHaveURL('/');
+    }
+  });
+
+  test('one called back while it is still closing is whole', async ({ page }) => {
+    await page.goto('/');
+    for (const gap of [60, 250]) {
+      await openStudy(page, 'vex');
+      await settled(title(page));
+      await page.evaluate(gap => new Promise(done => { history.back(); setTimeout(() => { history.forward(); done(); }, gap); }), gap);
+      await page.waitForTimeout(700); // the closing is over by then
+      await expect(page).toHaveURL('/projects/vex/');
+      await expect(title(page)).toHaveText('VEX Robotics');
+      await whole(page);
+      await page.keyboard.press('Escape');
+      await readerClosed(page);
+    }
   });
 
   test('closing after Next lands on the study that was read, with its button in view', async ({ page }) => {
@@ -262,7 +428,7 @@ test.describe('a case study over the homepage', () => {
       await page.waitForTimeout(gap);
       await page.goBack();
       await expect(title(page)).toHaveText('QuantifyAI');
-      await expect(scroller(page)).toHaveCSS('opacity', '1');
+      await whole(page);
       expect(await scroller(page).evaluate(el => el.scrollTop)).toBe(0);
       await expect(scroller(page).locator('a[data-next] b')).toHaveCSS('visibility', 'visible');
       await expect(scroller(page).locator('a[data-next]')).not.toHaveAttribute('aria-busy');
@@ -270,6 +436,7 @@ test.describe('a case study over the homepage', () => {
       await page.goForward(); // pressed while it is still closing
       await expect(title(page)).toHaveText('VEX Robotics');
       await expect(page).toHaveURL('/projects/vex/');
+      await whole(page);
       await page.keyboard.press('Escape');
       await readerClosed(page);
       await expect(page).toHaveURL('/');
@@ -281,7 +448,7 @@ test.describe('a case study over the homepage', () => {
     await sceneOf(page);
     const at = () => page.evaluate(() => Math.round(scrollY));
     for (const leave of [() => reader(page).getByRole('button', { name: 'Close' }).click(), () => page.keyboard.press('Escape'), () => page.goBack()]) {
-      await studyLink(page, 'vex').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await bring(page, 'vex');
       const before = await at();
       await openStudy(page, 'vex');
       await settled(title(page));
@@ -328,7 +495,7 @@ test.describe('a case study over the homepage', () => {
   test('turning the phone while reading still leads back to the study’s place', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phones turn');
     await page.goto('/');
-    await studyLink(page, 'vex').evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await bring(page, 'vex');
     await openStudy(page, 'vex');
     await page.setViewportSize({ width: 844, height: 390 });
     await reader(page).getByRole('button', { name: 'Close' }).click();
@@ -336,15 +503,26 @@ test.describe('a case study over the homepage', () => {
     await expect(studyLink(page, 'vex')).toBeInViewport({ ratio: 1 });
   });
 
-  test('a reload stays on the study, and Back still returns to the homepage', async ({ page }) => {
-    await page.goto('/');
-    await openStudy(page, 'cascadebench');
-    await expect(page).toHaveURL('/research/cascadebench/');
-    await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('CascadeBench');
-    await page.goBack();
-    await expect(page).toHaveURL('/');
-    await expect(page.locator('#projects')).toBeAttached();
+  test('a reload stays on the study and starts at its top, and Back still finds the homepage’s place', async ({ page }) => {
+    for (const lower of [false, true]) {
+      await page.goto('/404.html');
+      await page.goto('/');
+      if (lower) await bring(page, 'cascadebench');
+      const before = await scrolled(page);
+      await studyLink(page, 'cascadebench').evaluate(link => link.click());
+      await expect(page).toHaveURL('/research/cascadebench/');
+      await settled(title(page));
+      await scroller(page).evaluate(el => { el.scrollTop = 900; });
+      await page.reload();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('CascadeBench');
+      await page.waitForTimeout(300); // the browser puts a page back where it was a moment after it has loaded
+      expect(await scrolled(page)).toBe(0);
+      await page.goBack();
+      await expect(page).toHaveURL('/');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Atharv');
+      await page.waitForTimeout(300);
+      expect(await scrolled(page)).toBe(before);
+    }
   });
 
   test('a new tab gets the page itself', async ({ page, context, isMobile }) => {
@@ -484,6 +662,24 @@ test.describe('the case-study pages', () => {
   }
 
   /* If one of these fails because the work has moved on, change the claim first and the test second. */
+  for (const [what, serve] of Object.entries(BROKEN)) test(`one still reads when its script ${what}, and offers nothing that needs it`, async ({ page }) => {
+    await page.route('**/assets/page.js*', serve);
+    await page.goto('/projects/mathscan/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const control of ['#theme', '#menu-open']) await expect(page.locator(control)).toBeHidden();
+    await expect(page.locator('.demo')).toHaveText('This part needs JavaScript to run.');
+  });
+
+  test('three steps stand in a row or in a column, never two and one', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a resizable window');
+    await page.goto('/projects/yare/');
+    for (const width of [320, 480, 600, 680, 760, 840, 960, 1024, 1180, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await page.locator('.steps').first().evaluate(list => new Set([...list.children].map(step => Math.round(step.getBoundingClientRect().top))).size);
+      expect([1, 3], `at ${width}`).toContain(rows);
+    }
+  });
+
   test('unfinished work says so wherever it is shown', async ({ page, isMobile }) => {
     test.skip(isMobile, 'one browser is enough');
     const SAYS = {

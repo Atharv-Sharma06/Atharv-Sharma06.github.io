@@ -80,6 +80,36 @@ test.describe('the menu', () => {
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe('hidden');
   });
 
+  test('keeps its shape while it fades away', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await settled(page.locator('#menu .menu-foot'));
+    const moved = await page.evaluate(() => new Promise(done => {
+      const menu = document.querySelector('#menu'), places = () => [...menu.querySelectorAll('a,button')].map(el => { const r = el.getBoundingClientRect(); return [r.left, r.top]; }), before = places();
+      menu.close();
+      requestAnimationFrame(() => done(menu.getClientRects().length ? Math.max(...places().map(([x, y], i) => Math.hypot(x - before[i][0], y - before[i][1]))) : 0));
+    }));
+    expect(moved).toBeLessThan(2);
+  });
+
+  test('shows every stop in a very small window, in both directions', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 256 }); // what a 1280×1024 screen shows at 400% zoom
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).press('Enter');
+    await settled(page.locator('#menu .menu-foot'));
+    const stops = await page.locator('#menu :is(a,button)').count();
+    for (const key of ['Tab', 'Shift+Tab']) for (let i = 0; i <= stops; i++) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(30);
+      const hidden = await page.evaluate(() => {
+        const el = document.activeElement, r = el.getBoundingClientRect(), x = r.left + Math.min(20, r.width / 2);
+        if (el === document.body) return ''; // the browser's own buttons have a turn too
+        return [r.top + 6, r.bottom - 6].every(y => el.contains(document.elementFromPoint(x, y))) ? '' : el.textContent.trim();
+      });
+      expect(hidden, key).toBe('');
+    }
+  });
+
   test('works the same on a case study, and marks the one being read', async ({ page }) => {
     await page.goto('/projects/vex/');
     await page.getByRole('button', { name: 'Menu' }).click();

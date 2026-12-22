@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { expect, openStudy, PAGES, posed, reader, sceneOf, settled, test } from './site.mjs';
+import { expect, faults, openStudy, PAGES, posed, reader, sceneOf, settled, test } from './site.mjs';
 
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -65,6 +65,7 @@ const walk = async (page, count) => {
         const name = `${el.tagName} "${el.textContent.trim().slice(0, 30)}"`, bar = (open || document).querySelector(open ? '.reader-bar' : '.bar');
         if (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) < 2) return `no focus ring: ${name}`;
         if (r.bottom < 1 || r.top > innerHeight - 1) return `off screen: ${name}`;
+        if (r.height < innerHeight / 2 && r.bottom > innerHeight - 6) return `against the lower edge: ${name}`;
         if (el.closest('.bar,.skip,.reader-bar,.scroller') === el || el.closest('.bar,.skip,.reader-bar')) return '';
         return r.top < bar.getBoundingClientRect().bottom - 1 ? `behind the bar: ${name}` : '';
       });
@@ -90,6 +91,16 @@ test('every keyboard stop is visible, clear of the bar and marked, in both direc
   await settled(reader(page).locator('#article-title'));
   const stops = await reader(page).locator(STOPS).filter({ visible: true }).count();
   expect(await walk(page, stops - 1), 'the reader').toEqual([]);
+});
+
+test('on a phone the keyboard goes down the page in the order it is read', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'larger screens have things side by side');
+  await page.goto('/');
+  const back = await page.evaluate(stops => {
+    const seen = [...document.querySelectorAll(`main :is(${stops})`)].filter(el => el.checkVisibility({ visibilityProperty: true })), top = el => el.getBoundingClientRect().top;
+    return seen.slice(1).filter((el, i) => top(el) < top(seen[i]) - 12).map(el => el.textContent.trim());
+  }, STOPS);
+  expect(back).toEqual([]);
 });
 
 test('scrolling turns the spiral, unless less motion is asked for', async ({ page }) => {
@@ -163,9 +174,11 @@ test('the scene rests when nothing is happening', async ({ page }) => {
   expect(frames).toBeLessThanOrEqual(1);
 });
 
-test('text can grow to twice its size without losing anything', async ({ page, isMobile }) => {
-  if (!isMobile) await page.setViewportSize({ width: 1280, height: 900 });
-  const { width } = page.viewportSize();
+for (const width of [320, 390, 768, 1280]) test(`text can grow to twice its size without losing anything, ${width} pixels wide`, async ({ page, isMobile }) => {
+  test.skip(isMobile !== width < 900, 'covered by the other browser');
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
   for (const path of PAGES) {
     await page.goto(path);
@@ -174,6 +187,7 @@ test('text can grow to twice its size without losing anything', async ({ page, i
     if (await menu.isVisible()) await expect(menu, path).toBeInViewport({ ratio: 1 });
     const cut = await page.evaluate(() => [...document.querySelectorAll('main :is(h1,h2,h3,p,li,a,button,dd,dt)')].filter(el => el.checkVisibility() && getComputedStyle(el).overflow === 'hidden' && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)).map(el => el.textContent.trim().slice(0, 40)));
     expect(cut, path).toEqual([]);
+    expect((await page.evaluate(faults, 'main')).filter(fault => /overlap|off the side/.test(fault)), path).toEqual([]);
   }
 });
 
@@ -210,6 +224,38 @@ test('nothing disappears in a high-contrast mode', async ({ page, isMobile }) =>
   await expect(now).toHaveCount(1);
   const [current, other] = await Promise.all([now, page.locator('.chapters a:not([aria-current])').first()].map(l => l.evaluate(el => { const s = getComputedStyle(el), m = getComputedStyle(el, '::after'); return [s.color, s.textDecorationLine, s.borderBottomWidth, m.content, m.backgroundColor, m.opacity, m.transform].join(); })));
   expect(current).not.toBe(other);
+});
+
+test('a high-contrast mode decides between light and dark by itself', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('portfolio-theme', 'dark')); // chosen earlier
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' });
+  const root = page.locator('html');
+  for (const path of ['/', '/projects/vex/']) {
+    await page.goto(path);
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('#theme')).toBeHidden();
+  }
+  await page.emulateMedia({ forcedColors: 'none' });
+  await expect(root).toHaveAttribute('data-theme', 'dark'); // the choice counts again
+  await expect(page.locator('#theme')).toBeVisible();
+});
+
+test('an open case study prints whole, and without the page under it', async ({ page }) => {
+  await page.goto('/');
+  await openStudy(page, 'yare');
+  await settled(reader(page).locator('#article-title'));
+  await page.emulateMedia({ media: 'print' });
+  const { rest, tall, hidden } = await page.evaluate(() => {
+    const visible = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }), box = document.querySelector('dialog.reader .scroller');
+    return {
+      rest: [...document.querySelectorAll('body>:not(dialog),dialog.reader :is(.scrim,.reader-bar,.rail,.onward)')].filter(el => visible(el) && el.getBoundingClientRect().height).map(el => el.className || el.tagName),
+      tall: Math.min(document.documentElement.scrollHeight, box.clientHeight) - box.querySelector('.article').offsetHeight,
+      hidden: [...box.querySelectorAll('h1,h2,h3,p,dd')].filter(el => !el.closest('.onward,.sr') && !visible(el)).map(el => el.textContent.trim().slice(0, 40)),
+    };
+  });
+  expect(rest).toEqual([]);
+  expect(tall).toBeGreaterThanOrEqual(-60); // the links at its end aren't printed
+  expect(hidden).toEqual([]);
 });
 
 test('the pages print as plain documents', async ({ page }) => {

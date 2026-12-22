@@ -1,55 +1,8 @@
-import { expect, openStudy, PAGES, posed, reader, sceneOf, settled, STUDIES, test } from './site.mjs';
+import { expect, faults, openStudy, PAGES, posed, reader, sceneOf, settled, STUDIES, studyLink, test } from './site.mjs';
 
-/* The last two phones lie on their side. 640×400 is also what a 1280×800 laptop shows at 200% zoom. */
-const SIZES = [[320, 640], [375, 667], [390, 844], [430, 932], [667, 375], [640, 400], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
-
-/* Everything a layout can get wrong that a script can see. Returns a list of problems. */
-const faults = scope => {
-  const out = [], W = document.documentElement.clientWidth, view = document.querySelector(scope);
-  const name = el => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : el.classList.length ? `.${el.classList[0]}` : ''} "${(el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
-  const shown = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 1 && !el.closest('.skip');
-  const clipped = el => { for (let n = el; n && n !== view; n = n.parentElement) if (getComputedStyle(n).clipPath === 'inset(50%)') return true; return false; };
-  if (document.documentElement.scrollWidth > W) out.push(`page is ${document.documentElement.scrollWidth}px wide in ${W}px`);
-  if (view.scrollWidth > view.clientWidth + 1) out.push(`${name(view)} scrolls sideways`);
-
-  const words = [], walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const el = n.parentElement;
-    if (!n.data.trim() || !shown(el) || clipped(el) || el.closest('script,style,noscript,title,desc,option')) continue;
-    const range = document.createRange(); range.selectNodeContents(n);
-    const rects = [...range.getClientRects()].filter(r => r.width > 1 && r.height > 1);
-    if (!rects.length) continue;
-    const svg = el.closest('svg'), scale = svg ? el.getScreenCTM().a : 1, size = parseFloat(getComputedStyle(el).fontSize) * scale;
-    // Pictures of products are pictures; their own small print is described in the text beside them.
-    if (size < 11.5) out.push(`${size.toFixed(1)}px text: ${name(el)}`);
-    for (const r of rects) if (r.left < -1 || r.right > W + 1) out.push(`text off the side: ${name(el)}`);
-    // The part of each line the letters fill, without the space above and below them.
-    words.push({ el, rects: rects.map(r => ({ left: r.left, right: r.right, top: (r.top + r.bottom) / 2 - size * .36, bottom: (r.top + r.bottom) / 2 + size * .36 })) });
-  }
-
-  // Text on top of other text.
-  for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) {
-    const a = words[i], b = words[j];
-    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-    const hit = a.rects.some(p => b.rects.some(q => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2));
-    if (hit) out.push(`text overlaps: ${name(a.el)} / ${name(b.el)}`);
-  }
-
-  // Targets: 24px at least, or enough space around them (WCAG 2.2, 2.5.8). Links inside a sentence are exempt.
-  // The pictures are links too, for a mouse; their buttons lie on top of them on purpose.
-  const boxes = [...view.querySelectorAll('a[href]:not(.cover),button,input,summary,[tabindex="0"]')].filter(shown).map(el => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width);
-  for (const { el, r } of boxes) {
-    if (r.width >= 24 && r.height >= 24) continue;
-    if (el.matches('p a, li a') && getComputedStyle(el).display === 'inline' && el.parentElement.textContent.trim().length > el.textContent.trim().length + 12) continue;
-    out.push(`small target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(el)}`);
-  }
-  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    const { el: a, r: p } = boxes[i], { el: b, r: q } = boxes[j];
-    if (a.contains(b) || b.contains(a)) continue;
-    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) out.push(`targets overlap: ${name(a)} / ${name(b)}`);
-  }
-  return [...new Set(out)];
-};
+/* Phones upright and on their side, tablets, laptops and a desktop. 390×664 is a phone with the browser's own bars showing,
+   and 640×400 is also what a 1280×800 laptop shows at 200% zoom. */
+const SIZES = [[320, 640], [375, 667], [390, 664], [390, 844], [430, 932], [600, 960], [640, 400], [667, 375], [812, 375], [844, 390], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 
 for (const [width, height] of SIZES) {
   test.describe(`${width}×${height}`, () => {
@@ -110,6 +63,51 @@ for (const [width, height] of SIZES) {
     });
   });
 }
+
+/* How much of the scene, in counted pixels, lies behind some words. */
+const behind = (page, words) => page.evaluate(words => new Promise(done => {
+  const canvas = document.querySelector('#stage');
+  canvas.scene.onFrame(() => {
+    const gl = canvas.getContext('webgl'), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, k = W / canvas.clientWidth, px = new Uint8Array(W * H * 4);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let n = 0;
+    for (const el of document.querySelectorAll(words)) for (const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); walk.nextNode();) {
+      if (walk.currentNode.parentElement.closest('.sr')) continue; // for screen readers only
+      const range = document.createRange();
+      range.selectNodeContents(walk.currentNode);
+      for (const r of range.getClientRects()) for (let y = Math.max(0, r.top); y < Math.min(innerHeight, r.bottom); y += 3) for (let x = r.left; x < r.right; x += 3) n += px[((H - 1 - Math.floor(y * k)) * W + Math.floor(x * k)) * 4 + 3] > 40;
+    }
+    done(n);
+  });
+}), words);
+
+for (const [width, height, text = 100] of [[1180, 820], [1440, 900], [1440, 900, 200], [1920, 1080], [2560, 1440]]) test(`the artwork keeps clear of the words at ${width}×${height}${text > 100 ? ', at twice the text size' : ''}`, async ({ page, isMobile }) => {
+  test.skip(isMobile, 'below this width it has places of its own');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width, height });
+  await page.addInitScript(text => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${text}%`; }), text);
+  await page.goto('/');
+  await sceneOf(page);
+  await posed(page, 0);
+  expect(await behind(page, '.role,h1,.hero-body>*,.proof li'), 'at the top').toBe(0);
+  for (const words of ['.work-mathscan .work-text>*', '.research-open + .study .study-text>*', '.about p']) {
+    const top = await page.locator(words).first().evaluate(el => el.getBoundingClientRect().top + scrollY);
+    for (const share of [.95, .75, .55, .35, .15]) {
+      await posed(page, Math.round(top - height * share));
+      expect(await behind(page, words), `${words}, ${share} of the way down the window`).toBe(0);
+    }
+  }
+});
+
+test('nothing moves sideways when a study takes the scrollbar away', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones draw it over the page');
+  await page.goto('/');
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.bar a,h1,.hero-body,#t-mathscan')].map(el => el.getBoundingClientRect().left));
+  const before = await places();
+  await studyLink(page, 'mathscan').evaluate(link => link.click());
+  await expect(reader(page)).toBeVisible();
+  expect(await places()).toEqual(before);
+});
 
 for (const [width, height] of [[320, 640], [390, 844], [667, 375], [844, 390], [768, 1024], [1440, 900]]) test(`the layers can be inspected at ${width}×${height}, and every label stays on screen`, async ({ page, isMobile }) => {
   test.skip(isMobile === width > 900, 'covered by the other browser');
