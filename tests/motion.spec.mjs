@@ -200,6 +200,25 @@ test('a link pressed while it is still arriving does not slip away from the poin
   expect(await look(last)).toEqual(before);
 });
 
+test('a button keeps still under the pointer, so that a page that scrolls it there does not move it from a press', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse');
+  await page.goto('/');
+  await sceneOf(page); // the button for the layers waits for it
+  for (const name of ['.hero-body .button', '.bar .mail', '#inspect', '.work-mathscan .try', '.work-mathscan .button']) {
+    const button = page.locator(name).first();
+    await button.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await settled(button);
+    const watch = button.evaluate(async el => {
+      const seen = [], until = performance.now() + 700, top = () => el.getBoundingClientRect().top;
+      while (performance.now() < until) { seen.push(top()); await new Promise(requestAnimationFrame); }
+      return Math.max(...seen) - Math.min(...seen);
+    });
+    await button.hover();
+    expect(await watch, name).toBeLessThan(.1);
+    await page.mouse.move(2, 450);
+  }
+});
+
 test('none of it happens for people who ask for less motion', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

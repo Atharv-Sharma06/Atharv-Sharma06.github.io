@@ -69,11 +69,11 @@ main:focus{outline:0}
 .link{display:inline-flex;align-items:center;min-height:44px;font-weight:550;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.34em;transition:text-decoration-color .2s,color .2s}
 .link:hover{color:var(--copper);text-decoration-color:var(--copper-line)}
 /* A press shows at once and springs back. It stays down while what it opened is still being prepared. */
-:is(button,.button,.mail){-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,box-shadow .3s,scale var(--spring),transform .35s var(--out)}
-:is(button,.button,.mail):is(:active,[aria-busy=true]){scale:.965;transition-duration:.2s,.2s,.3s,.08s,.35s}
-/* Under a pointer a button comes up a little, and the light crosses a filled one once. */
+:is(button,.button,.mail){-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,box-shadow .3s,scale var(--spring)}
+:is(button,.button,.mail):is(:active,[aria-busy=true]){scale:.965;transition-duration:.2s,.2s,.3s,.08s}
+/* Under a pointer a button throws a deeper shadow, and the light crosses a filled one once. The button itself
+   keeps still: the page may be scrolling it under a pointer that is about to press. */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  :is(.button,.mail,.try,.inspect):hover{transform:translateY(-1.5px)}
   :is(.button,.mail){position:relative;overflow:clip}
   :is(.button,.mail)::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 32%,var(--shine) 50%,transparent 68%);transform:translateX(-101%);pointer-events:none}
   :is(.button,.mail):hover{box-shadow:0 9px 18px -11px rgb(10 30 32/.7)}
