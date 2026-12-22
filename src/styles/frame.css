@@ -10,6 +10,7 @@
 .chapters a:hover,.chapters a[aria-current]{color:var(--ink)}
 .chapters a:focus-visible{outline-offset:-8px}
 .chapter-mark{position:absolute;left:0;bottom:14px;width:100px;height:2px;border-radius:2px;background:var(--copper-line);transform-origin:0 50%;opacity:0;transition:opacity .25s}
+.chapter-hint{background:var(--mark)}
 .tools{display:flex;align-items:center;gap:8px;margin-left:auto}
 .mail{display:inline-flex;white-space:nowrap;align-items:center;min-height:38px;padding:0 16px;border-radius:11px;background:var(--button);color:var(--on-ink);font-size:.9375rem;font-weight:600;text-decoration:none}
 .mail:hover{background:var(--button-hover)}
@@ -40,6 +41,9 @@
 .menu-foot a{display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-underline-offset:.3em}
 .menu[open] .menu-main>li{animation:menu-item .5s var(--out) calc(var(--i,0)*35ms) backwards}
 .menu-main>li:nth-child(2){--i:1}.menu-main>li:nth-child(3){--i:2}.menu-main>li:nth-child(4){--i:3}.menu-main>li:nth-child(5){--i:4}
+/* The line under the current one is drawn once its name has come to rest. */
+.menu[open] a[aria-current]{animation:menu-mark .5s var(--out) calc(var(--i,0)*35ms + .24s) backwards}
+@keyframes menu-mark{from{text-decoration-color:transparent;text-underline-offset:.48em}}
 @keyframes menu-in{from{opacity:0}}
 @keyframes menu-item{from{transform:translateY(22px)}}
 /* With larger text the links stop fitting sooner. */

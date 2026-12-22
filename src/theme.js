@@ -19,6 +19,7 @@ export function setTheme(changed = () => {}) {
     chosen = dark ? 'dark' : 'light';
     try { localStorage.setItem('portfolio-theme', chosen); } catch { /* storage is blocked */ }
     show(dark);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) button.querySelector(dark ? '.sun' : '.moon').animate([{ transform: 'rotate(-75deg) scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.75,.2,1)' });
   });
   const follow = () => { const now = saved() || (system.matches ? 'dark' : 'light'); if (now !== root.dataset.theme) show(now === 'dark'); };
   system.addEventListener('change', follow);
