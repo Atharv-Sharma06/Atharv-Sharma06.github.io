@@ -9,7 +9,7 @@
 .chapters a{display:flex;align-items:center;height:var(--bar);padding:0 clamp(10px,1.15vw,18px);font-size:.9375rem;font-weight:500;white-space:nowrap;color:var(--ink-2);text-decoration:none;transition:color .2s}
 .chapters a:hover,.chapters a[aria-current]{color:var(--ink)}
 .chapters a:focus-visible{outline-offset:-8px}
-.chapter-mark{position:absolute;left:0;bottom:14px;width:100px;height:2px;border-radius:2px;background:var(--copper-line);transform-origin:0 50%;opacity:0;transition:opacity .25s}
+.chapter-mark{position:absolute;left:0;bottom:14px;width:100px;height:2px;border-radius:2px;background:var(--copper-line);transform-origin:0 50%;opacity:0;transition:opacity .25s;pointer-events:none}
 .chapter-hint{background:var(--mark)}
 .tools{display:flex;align-items:center;gap:8px;margin-left:auto}
 .mail{display:inline-flex;white-space:nowrap;align-items:center;min-height:38px;padding:0 16px;border-radius:11px;background:var(--button);color:var(--on-ink);font-size:.9375rem;font-weight:600;text-decoration:none}

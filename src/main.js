@@ -243,6 +243,8 @@ if (!calm && 'IntersectionObserver' in window) {
     }
   };
   requestAnimationFrame(arm);
+  // The keyboard can reach a link that has only just come into the window. It shows at once, before it would have arrived.
+  addEventListener('focusin', ({ target }) => { const el = target.closest?.('.arriving:not([data-arrives=thing])'); if (el) show(el); });
   // Whoever asks for less motion with the page already open gets the rest of it as it is.
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { for (const el of waiting) show(el); });
 }

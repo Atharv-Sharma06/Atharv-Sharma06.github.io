@@ -131,6 +131,37 @@ test('the line in the bar follows the chapter, and a fainter one the pointer', a
   await under(mark, 'Research');
 });
 
+test('the lines in the bar never take a press meant for the link above them', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone has the menu');
+  await page.goto('/');
+  await page.locator('.chapters a', { hasText: 'Research' }).hover();
+  const hint = page.locator('.chapter-hint');
+  await expect(hint).toHaveCSS('opacity', '1');
+  await settled(hint);
+  const { x, y, width, height } = await hint.boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await expect(page).toHaveURL('/#research');
+});
+
+for (const [width, height] of [[1440, 900], [1920, 1080]]) test(`every link the keyboard reaches can be seen, however low in the window it is, at ${width}×${height}`, async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard');
+  await page.setViewportSize({ width, height });
+  await page.goto('/');
+  await page.waitForTimeout(200);
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; }); // no waiting for smooth scrolling
+  const ink = () => page.evaluate(() => { let o = 1; for (let n = document.activeElement; n; n = n.parentElement) o *= getComputedStyle(n).opacity; return o; });
+  const hidden = [], stops = page.locator(':focus');
+  let n = 0;
+  for (await page.keyboard.press('Tab'); await stops.count() && n < 80; await page.keyboard.press('Tab'), n++) {
+    await page.waitForTimeout(40);
+    if (await ink() === 1) continue;
+    await page.waitForTimeout(900); // long enough for anything on its way to arrive
+    if (await ink() < 1) hidden.push((await stops.textContent()).trim());
+  }
+  expect(n).toBeGreaterThan(40);
+  expect(hidden).toEqual([]);
+});
+
 test('none of it happens for people who ask for less motion', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
