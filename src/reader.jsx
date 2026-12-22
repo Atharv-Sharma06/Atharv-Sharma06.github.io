@@ -52,7 +52,7 @@ const TAGS = { div: motion.div, dl: motion.dl, nav: motion.nav, p: motion.p };
    only move as they arrive: they are never hidden. */
 function Part({ as = 'div', order, ...rest }) {
   const { scroller, hold } = useContext(Kit), Tag = TAGS[as];
-  if (order === undefined) return <Tag initial={{ y: 44 }} whileInView={{ y: 0 }} viewport={{ root: scroller, once: true, margin: '0px 0px -8% 0px' }} {...rest} />;
+  if (order === undefined) return <Tag initial={calm ? false : { y: 44 }} whileInView={{ y: 0 }} viewport={{ root: scroller, once: true, margin: '0px 0px -8% 0px' }} {...rest} />;
   const delay = calm ? 0 : hold + order * .06;
   return <Tag initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay, opacity: { duration: .28, delay } }} {...rest} />;
 }
