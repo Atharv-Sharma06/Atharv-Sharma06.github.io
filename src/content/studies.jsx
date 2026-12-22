@@ -181,7 +181,7 @@ export const studies = {
     name: 'Prompt injection in language models', short: 'Prompt injection', kind: 'research', layout: 'ask',
     about: 'A review in progress of prompt-injection attacks and defenses in language-model systems, and the 900-trial experiment designed to go with it. No results published yet.',
     ask: 'What happens when a model treats text in a document as an instruction?',
-    lead: 'I’m the lead author of a review of these attacks and of the defenses researchers have tested. It’s in progress, and the experiment beside it has no results to report yet.',
+    lead: 'I’m the lead author of a review of these attacks and of the defenses researchers have tested. It’s in progress, and the experiment that goes with it has no results to report yet.',
     links: [['Experiment code', GITHUB + 'v5']],
     facts: [['My part', 'Lead author'], ['Status', 'In progress'], ['Experiment', '900 planned trials, no published results']],
     parts: [

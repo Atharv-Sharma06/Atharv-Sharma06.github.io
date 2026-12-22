@@ -108,7 +108,7 @@ export const Pipeline = () => (
     <ol>
       <li><b>Price history</b><p>Four sources, asked at the same time. Each has four seconds.</p>
         <ul><li>Yahoo Finance library</li><li>Yahoo Finance, direct</li><li>Stooq</li><li>Twelve Data</li></ul></li>
-      <li><b>Measurements</b><p>Volatility (how much the price swings), Sharpe ratio (return for the risk taken), largest drop, RSI (how fast it has risen or fallen lately) and moving averages. All of it is calculated in code.</p></li>
+      <li><b>Measurements</b><p>Volatility (how much the price swings), Sharpe ratio (return for the risk taken), maximum drawdown (the largest fall from a peak), RSI (how fast it has risen or fallen lately) and moving averages. All of it is calculated in code.</p></li>
       <li><b>Score</b><p>Rules add to or take from 50. The result stays between 5 and 95.</p></li>
       <li><b>Explanation</b><p>{keep('GPT-4o mini puts the numbers into plain English. Without it, the rules write a shorter version.')}</p></li>
     </ol>
@@ -222,7 +222,7 @@ export const Shortcut = () => (
       <tbody>{FOUND.map(([name, n]) => <tr key={name} role="row"><th scope="row" role="rowheader">{name}</th><td role="cell" style={{ '--n': n }}><i /><b>{n}%</b></td></tr>)}</tbody>
     </table>
     <p className="gate">The dashed line marks the benchmark’s own limit, 50%.</p>
-    <figcaption>600 tasks before the redesign and 1,800 at each level after it. Each bar is the best detector the reviewer had at that point. The fault now sits in one of three windows, so guessing alone finds about 33%. This measures the benchmark. It says nothing about any AI model.</figcaption>
+    <figcaption>600 tasks before the redesign and 1,800 at each level after it. Each bar is the best detector the reviewer had at that point. The fault now sits in one of three look-alike sets of readings, so guessing alone finds it about 33% of the time. This measures the benchmark. It says nothing about any AI model.</figcaption>
   </figure>
 );
 
