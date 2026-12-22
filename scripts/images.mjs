@@ -1,6 +1,7 @@
 /* Renders pictures from the live scene: the stills shown when it can't be drawn,
-   the ribbon that closes each case study, and the link preview.
-   Run `npm run images` after changing the scene or the hero. */
+   the ribbon that closes each case study, and the link preview. Also makes the
+   two small pictures of the résumé from assets/resume/page-1.webp.
+   Run `npm run images` after changing the scene, the hero or the résumé. */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +25,7 @@ await mkdir(path.join(root, 'assets/stage'), { recursive: true });
 
 /* Scrolls one opening into view, waits until the scene has settled there and copies its part of the canvas,
    and as much below and above it as asked for. */
-const shoot = async (page, name, file, width, below = 0, above = 0) => save(file, await page.evaluate(([name, width, below, above]) => new Promise(done => {
+const shoot = async (page, name, file, width, below = 0, above = 0) => save(`stage/${file}`, await page.evaluate(([name, width, below, above]) => new Promise(done => {
   const canvas = document.querySelector('#stage'), slot = document.querySelector(`[data-stage=${name}]`);
   canvas.scene.measure();
   scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' });
@@ -47,7 +48,7 @@ const shoot = async (page, name, file, width, below = 0, above = 0) => save(file
   canvas.scene.onFrame(() => { if (++frames === 3) done(picture()); });
   const nudge = setInterval(() => { if (frames < 3) canvas.scene.measure(); else clearInterval(nudge); }, 60);
 }), [name, width, below, above]));
-const save = (file, data) => writeFile(path.join(root, `assets/stage/${file}.webp`), Buffer.from(data, 'base64'));
+const save = (file, data) => writeFile(path.join(root, `assets/${file}.webp`), Buffer.from(data, 'base64'));
 
 for (const theme of ['light', 'dark']) {
   const square = await open({ viewport: { width: 900, height: 900 }, colorScheme: theme });
@@ -76,5 +77,12 @@ const page = await open({ viewport: { width: 1200, height: 630 }, colorScheme: '
 await page.addStyleTag({ content: '.bar,.proof,.inspect,.hero-body .actions{display:none!important}.hero{padding-block:0!important;min-height:630px!important;grid-template-rows:1fr auto!important}.hero-head{align-self:end}.hero-body{margin:30px 0 74px!important;max-width:33rem!important}.role{font-size:24px!important}h1{font-size:144px!important}.lead{font-size:27px!important}' });
 await page.waitForTimeout(600);
 await page.screenshot({ path: path.join(root, 'assets/preview.png') });
+
+for (const [file, width] of [['thumb', 444], ['thumb-296', 296]]) await save(`resume/${file}`, await page.evaluate(async width => {
+  const page = await createImageBitmap(await (await fetch('/assets/resume/page-1.webp')).blob()), height = Math.round(width * page.height / page.width);
+  const c = Object.assign(document.createElement('canvas'), { width, height });
+  c.getContext('2d').drawImage(await createImageBitmap(page, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' }), 0, 0);
+  return c.toDataURL('image/webp', .8).split(',')[1];
+}, width));
 await browser.close();
 server.close();
