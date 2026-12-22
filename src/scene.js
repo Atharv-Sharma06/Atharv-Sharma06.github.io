@@ -19,6 +19,7 @@ const spring = (t, hz, damping) => {
 
 export const INTRO = { length: 3.1, reveal: 1.85 };
 const SPINE_COIL = .56; // the ribbon in the margin is wound more loosely than the large ones
+const ABOVE = 24, BELOW = 48; // below the wide layout, how far the first loop reaches out of its slot, and the shadow
 const DROP = [ // start time, height it travels from, twist it arrives with
   [.06, -1.9, .42], [.24, 2.6, -.55], [.40, 2.9, .48], [.58, 3.2, -.40],
 ];
@@ -30,13 +31,14 @@ export async function createScene(canvas, { dark, still }) {
 
   const wide = matchMedia('(min-width: 1180px)');
   const slots = [...document.querySelectorAll('[data-stage]')];
-  const beside = document.querySelector('.research-open + .study .study-text'); // the first words set on the right, under the large spiral
+  // The first words set on the right after an opening. Its spiral ends above them.
+  const beside = { hero: document.querySelector('.work-mathscan .work-text'), research: document.querySelector('.research-open + .study .study-text') };
   let W = 0, H = 0, places = {}, page = 0, dpr = 1, quality = 1;
   let scroll = scrollY, shown = scrollY;
   let light = dark ? 1 : 0, lightTo = light;
   let open = 0, openTo = 0;
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
-  let intro = null, queued = 0, last = 0, active = null;
+  let intro = null, queued = 0, last = 0, active = null, seated = 0;
   const listeners = new Set();
 
   const measure = () => {
@@ -48,8 +50,10 @@ export async function createScene(canvas, { dark, still }) {
       const r = s.getBoundingClientRect();
       places[s.dataset.stage] = { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height, top: r.top + scrollY };
     }
-    const words = beside.getBoundingClientRect();
-    Object.assign(places.research, { floor: words.top + scrollY - 30, edge: words.right });
+    for (const name in beside) {
+      const words = beside[name].getBoundingClientRect();
+      Object.assign(places[name], { floor: words.top + scrollY - 30, edge: words.right });
+    }
     fit();
     // Sizing a canvas wipes it, so it is drawn again before anyone sees it empty.
     paint(0, true);
@@ -78,7 +82,7 @@ export async function createScene(canvas, { dark, still }) {
     if (intro) {
       if (active !== 'opening') {
         active = 'opening';
-        seatAt(scroll, H);
+        seatAt(seated = scroll, H);
       }
       return true;
     }
@@ -89,7 +93,7 @@ export async function createScene(canvas, { dark, still }) {
     }
     if (best && best !== active) {
       active = best;
-      seatAt(places[best].top, places[best].h + 48); // the shadow reaches a little below its slot
+      seatAt(places[best].top - ABOVE, places[best].h + ABOVE + BELOW);
     }
     return near < H * .55; // from a little before its first line of pixels scrolls in
   };
@@ -125,9 +129,9 @@ export async function createScene(canvas, { dark, still }) {
         const x = mix(spineX, at.x, big), u = mix(spine, size(at), big), half = Math.max(3.9, H / 2 / u + 1.1);
         // Between openings the ribbon runs down the margin as far as you have read.
         const behind = clamp((s - H * .7) / (end.top - H * 1.7)), tip = (H * .5 - mix(H * .24, H * 1.12, behind)) / u;
-        // The research spiral is still wide when the first study comes up beside it, so it ends above that study's text until it has moved clear.
-        const stop = at === res ? Math.max(-half - 2, (H * .5 - (res.floor - s)) / u) : -half - 2;
-        const crowded = at === res && middle > res.y ? 1 - smooth((x - u * 1.04 - res.edge - 6) / 30) : 0;
+        // A spiral can still be wide when the first words come up beside it, so it ends above them until it has moved clear.
+        const stop = at.floor ? Math.max(-half - 2, (H * .5 - (at.floor - s)) / u) : -half - 2;
+        const crowded = at.floor && middle > at.y ? 1 - smooth((x - u * 1.04 - at.edge - 6) / 30) : 0;
         spiral = {
           x, y: H * .5, unit: u, phase: turn, tilt: mix(.10, .24, big), roll: 0,
           half, turns: half * mix(SPINE_COIL, .9487, big), grow: 1, tip: mix(tip, stop, Math.max(smooth(big * 1.6), crowded)), alpha: mix(.9, 1, big), fade: mix(.5, .9, big),
@@ -141,7 +145,7 @@ export async function createScene(canvas, { dark, still }) {
     } else {
       // A short slot that spans the page (every slot on an upright phone) gets the spiral laid across the screen.
       const p = places[active] || places.hero, home = p === places.hero, bare = active === 'research', across = p.w > p.h * 1.05 && p.w > W * .9;
-      const y = p.h * (across && home ? .455 : .5);
+      const y = ABOVE + p.h * (across && home ? .455 : .5);
       const u = bare ? p.h * .36 : Math.min(p.w * (across ? .215 : .25), p.h * (across ? (home ? .385 : .30) : .235));
       const half = across ? W / 2 / u + .8 : p.h / 2 / u + (home ? .1 : -.4);
       spiral = {
@@ -169,7 +173,7 @@ export async function createScene(canvas, { dark, still }) {
   const direct = (s, t) => {
     const go = glide((t - 1.30) / 1.15);
     const { stack, spiral } = s;
-    if (!wide.matches) { const top = places.hero.top - scroll; stack.y += top; spiral.y += top; }
+    if (!wide.matches) { const top = places.hero.top - ABOVE - seated; stack.y += top; spiral.y += top; } // from the slot to the window, which the opening fills
     stack.x = mix(W / 2, stack.x, go);
     spiral.x = mix(W / 2, spiral.x, go);
     stack.y = mix(H * .48, stack.y, go);

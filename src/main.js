@@ -32,10 +32,13 @@ const useStills = () => {
   endIntro();
 };
 let timer = 0; // the opening has one timer, so that an earlier opening can't end a later one
-const endIntro = () => { clearTimeout(timer); delete root.dataset.intro; };
+/* "Skip intro" goes away with the opening. Whoever is on it is taken to the name. */
+const handOn = () => { if (document.activeElement === skip) Object.assign($('#name'), { tabIndex: -1 }).focus({ preventScroll: true }); };
+const endIntro = () => { clearTimeout(timer); handOn(); delete root.dataset.intro; };
 const revealHero = () => {
   if (!root.dataset.intro) return;
   root.dataset.intro = 'reveal';
+  handOn();
   clearTimeout(timer);
   timer = setTimeout(endIntro, 1500);
 };
@@ -57,9 +60,10 @@ const skip = $('#skip-intro');
 const SKIPS = ['wheel', 'touchmove', 'keydown', 'click', 'scroll'];
 const skipIntro = e => {
   if (!scene?.playing || e?.key === 'Tab' || e?.key === 'Shift') return;
-  if (e?.key === ' ' || e?.key === 'PageDown') e.preventDefault(); // these would also scroll the page
+  const covered = root.dataset.intro === 'play';
+  if (covered && (e?.key === ' ' || e?.key === 'PageDown')) e.preventDefault(); // these would also scroll the page, which can't be seen yet
   scene.skip();
-  if (root.dataset.intro === 'play') revealHero();
+  if (covered) revealHero();
   stopWaiting();
 };
 const stopWaiting = () => { for (const t of SKIPS) removeEventListener(t, skipIntro); };
@@ -89,8 +93,9 @@ $('#replay').addEventListener('click', e => {
   if ($('#inspect').getAttribute('aria-expanded') === 'true') { $('#inspect').click(); $('#layer-key').hidden = true; }
   clearTimeout(timer);
   root.dataset.intro = 'wait';
-  scrollTo({ top: 0, behavior: 'instant' });
-  requestAnimationFrame(() => requestAnimationFrame(() => { playIntro(); skip.focus({ preventScroll: true }); }));
+  const toTop = () => scrollTo({ top: 0, behavior: 'instant' });
+  toTop();
+  requestAnimationFrame(() => requestAnimationFrame(() => { toTop(); playIntro(); skip.focus({ preventScroll: true }); })); // a flick of the finger may still have been moving the page
 });
 
 /* ── inspect the signature ── */

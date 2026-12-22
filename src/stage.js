@@ -4,8 +4,11 @@
    No library and no clock. The caller sets a state object and asks for a frame,
    so nothing is drawn while the page is still. */
 
+const INNER = .3; // the spiral's inner edge; the outer one is at 1
+
 const VERT_COMMON = `
 precision highp float;
+const float INNER = ${INNER.toFixed(2)};
 uniform vec2 uRes;      // canvas size, css px
 uniform vec3 uPlace;    // centre x, centre y, px per unit
 uniform float uRoll;    // turns the picture in the plane of the screen
@@ -62,7 +65,7 @@ vec3 tone(vec3 c){ c *= uExposure; return c * (1. + c * .10) / (1. + c * .28) * 
 
 const RIBBON_VERT = VERT_COMMON + `
 attribute vec2 aP;          // t along the axis 0..1, s across the ribbon 0..1
-uniform float uPhase, uTilt, uHalf, uTurns, uInner;
+uniform float uPhase, uTilt, uHalf, uTurns;
 uniform vec2 uGrow;         // how far the spiral has unfurled below and above centre
 uniform float uTip;         // height of its lower end
 varying vec3 vN, vP; varying float vS, vT, vY;
@@ -74,13 +77,13 @@ void main(){
   lead = lead * lead * (3. - 2. * lead);
   float k = uTurns * 6.2831853 / (2. * uHalf);
   float a = y * k + uPhase;
-  float r = uInner + aP.y * (1. - uInner) * lead;
+  float r = INNER + aP.y * (1. - INNER) * lead;
   // A shallow dish across the ribbon turns a flat strip into something that catches light.
   float dish = .11 * sin(aP.y * 3.14159);
   vec3 dir = vec3(sin(a), 0., cos(a));
   vec3 p = dir * r + vec3(0., y + dish, 0.);
   vec3 dT = vec3(cos(a) * r * k, 1., -sin(a) * r * k);
-  vec3 dS = dir * (1. - uInner) + vec3(0., .11 * 3.14159 * cos(aP.y * 3.14159), 0.);
+  vec3 dS = dir * (1. - INNER) + vec3(0., .11 * 3.14159 * cos(aP.y * 3.14159), 0.);
   vec3 n = normalize(cross(dT, dS));
   p.yz = rot(uTilt) * p.yz; n.yz = rot(uTilt) * n.yz;
   vN = n; vP = p; vS = aP.y; vT = lead; vY = y;
@@ -126,7 +129,7 @@ void main(){
 /* A rail is a thin tube that follows one edge of the ribbon. */
 const RAIL_VERT = VERT_COMMON + `
 attribute vec2 aP;          // t along 0..1, angle around the tube 0..1
-uniform float uPhase, uTilt, uHalf, uTurns, uRadius, uTube, uS;
+uniform float uPhase, uTilt, uHalf, uTurns, uRadius, uTube;
 uniform vec2 uGrow; uniform float uTip;
 varying vec3 vN, vP; varying float vT, vY;
 void main(){
@@ -134,13 +137,15 @@ void main(){
   float open = y < 0. ? uGrow.x : uGrow.y;
   float lead = min(clamp((open * (uHalf + .6) - abs(y)) / .6, 0., 1.), clamp((y - uTip) / 1.8, 0., 1.));
   float k = uTurns * 6.2831853 / (2. * uHalf);
-  float a = y * k * uS + uPhase * uS;
+  float a = y * k + uPhase;
+  // Where the glass narrows to its tip, the rail on its outer edge comes in with it.
+  float r = mix(min(uRadius, INNER), uRadius, lead * lead * (3. - 2. * lead));
   vec3 dir = vec3(sin(a), 0., cos(a));
-  vec3 tan_ = normalize(vec3(cos(a) * uRadius * k, 1., -sin(a) * uRadius * k));
+  vec3 tan_ = normalize(vec3(cos(a) * r * k, 1., -sin(a) * r * k));
   vec3 bin = normalize(cross(tan_, dir));
   float b = aP.y * 6.2831853;
   vec3 n = dir * cos(b) + bin * sin(b);
-  vec3 p = dir * uRadius + vec3(0., y, 0.) + n * uTube * lead;
+  vec3 p = dir * r + vec3(0., y, 0.) + n * uTube * lead;
   p.yz = rot(uTilt) * p.yz; n.yz = rot(uTilt) * n.yz;
   vN = n; vP = p; vT = lead; vY = y;
   gl_Position = project(p);
@@ -148,16 +153,18 @@ void main(){
 
 const RAIL_FRAG = FRAG_ENV + `
 varying vec3 vN, vP; varying float vT, vY;
-uniform vec3 uMetal; uniform float uAlpha, uHalf, uSide;
+uniform vec3 uMetal; uniform float uAlpha, uHalf, uSide, uRadius;
 uniform vec2 uFade; uniform vec4 uShade;
 void main(){
-  if (vT < .02 || uSide * vP.z < 0.) discard;
+  // The near half starts a little early and fades in, so the rail doesn't jump in front of the glass from one pixel to the next.
+  float near = uSide < 0. ? step(vP.z, 0.) : smoothstep(-.45, -.13, vP.z / uRadius);
+  if (vT < .02 || near == 0.) discard;
   vec3 n = normalize(vN);
   vec3 col = uMetal * env(mirror(vP, n, .10), .22) * 1.12 + uMetal * .10;
   col *= .72 + .34 * smoothstep(-1., 1., vP.z);
   vec2 q = (vP.xy - uShade.xy) / uShade.z;
   col *= 1. - .5 * uShade.w * exp(-dot(q, q) * 1.15);
-  float a = uAlpha * vT * smoothstep(0., uFade.x, uHalf - vY) * smoothstep(0., uFade.y, uHalf + vY);
+  float a = uAlpha * vT * near * smoothstep(0., uFade.x, uHalf - vY) * smoothstep(0., uFade.y, uHalf + vY);
   gl_FragColor = vec4(tone(col) * a, a);
 }`;
 
@@ -432,12 +439,12 @@ export function createStage(canvas) {
     const k = s.stack;
     gl.uniform4f(u.uShade, (k.x - r.x) / r.unit, -(k.y - r.y) / r.unit - .1, k.unit / r.unit * 1.5, k.alpha * .9);
   };
-  const drawRail = (s, side, radius, tube, metal, hand) => {
+  const drawRail = (s, side, radius, tube, metal) => {
     use(rail, meshes.rail, [['aP', 2, 0]], 8);
     const u = rail.u;
     spiralUniforms(u, s);
     gl.uniform1f(u.uRadius, radius); gl.uniform1f(u.uTube, tube);
-    gl.uniform3fv(u.uMetal, metal); gl.uniform1f(u.uSide, side); gl.uniform1f(u.uS, hand);
+    gl.uniform3fv(u.uMetal, metal); gl.uniform1f(u.uSide, side);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
     gl.drawElements(gl.TRIANGLES, meshes.rail.n, gl.UNSIGNED_SHORT, 0);
     gl.disable(gl.CULL_FACE);
@@ -446,11 +453,9 @@ export function createStage(canvas) {
     use(ribbon, meshes.ribbon, [['aP', 2, 0]], 8);
     const u = ribbon.u;
     spiralUniforms(u, s);
-    gl.uniform1f(u.uInner, INNER);
     gl.uniform1f(u.uSide, side);
     gl.drawElements(gl.TRIANGLES, meshes.ribbon.n, gl.UNSIGNED_SHORT, 0);
   };
-  const INNER = .30;
 
   const render = s => {
     if (!ribbon) [ribbon, rail, plate, shadow] = pending.map(p => finish(gl, p));
@@ -460,10 +465,10 @@ export function createStage(canvas) {
     if (s.spiral.alpha > .003 && s.spiral.grow > 0) {
       // Far half first, then the shaft side, then the near half: enough order for one spiral.
       for (const side of [-1, 1]) {
-        if (side < 0) drawRail(s, side, 1, Math.max(.011, .7 / s.spiral.unit), SILVER, 1);
+        if (side < 0) drawRail(s, side, 1, Math.max(.011, .7 / s.spiral.unit), SILVER);
         drawRibbon(s, side);
-        drawRail(s, side, INNER, Math.max(.030, 1.5 / s.spiral.unit), COPPER, 1);
-        if (side > 0) drawRail(s, side, 1, Math.max(.011, .7 / s.spiral.unit), SILVER, 1);
+        drawRail(s, side, INNER, Math.max(.030, 1.5 / s.spiral.unit), COPPER);
+        if (side > 0) drawRail(s, side, 1, Math.max(.011, .7 / s.spiral.unit), SILVER);
       }
     }
     const k = s.stack;

@@ -23,17 +23,17 @@ const open = async options => {
 await mkdir(path.join(root, 'assets/stage'), { recursive: true });
 
 /* Scrolls one opening into view, waits until the scene has settled there and copies its part of the canvas,
-   and as much below it as asked for. */
-const shoot = async (page, name, file, width, below = 0) => save(file, await page.evaluate(([name, width, below]) => new Promise(done => {
+   and as much below and above it as asked for. */
+const shoot = async (page, name, file, width, below = 0, above = 0) => save(file, await page.evaluate(([name, width, below, above]) => new Promise(done => {
   const canvas = document.querySelector('#stage'), slot = document.querySelector(`[data-stage=${name}]`);
   canvas.scene.measure();
   scrollTo({ top: slot.getBoundingClientRect().top + scrollY, behavior: 'instant' });
   const picture = () => {
     const all = canvas.getBoundingClientRect(), part = slot.getBoundingClientRect(), k = canvas.width / all.width;
-    const tall = part.height + below, height = Math.round(width * tall / part.width);
+    const tall = above + part.height + below, height = Math.round(width * tall / part.width);
     const c = Object.assign(document.createElement('canvas'), { width, height }), g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
-    g.drawImage(canvas, (part.left - all.left) * k, (part.top - all.top) * k, part.width * k, tall * k, 0, 0, width, height);
+    g.drawImage(canvas, (part.left - all.left) * k, (part.top - above - all.top) * k, part.width * k, tall * k, 0, 0, width, height);
     // The finest steps of transparency weigh more than the drawing and can't be seen. A shadow needs more of them than glass.
     const pixels = g.getImageData(0, 0, width, height), { data } = pixels;
     for (let i = 3; i < data.length; i += 4) {
@@ -46,7 +46,7 @@ const shoot = async (page, name, file, width, below = 0) => save(file, await pag
   let frames = 0;
   canvas.scene.onFrame(() => { if (++frames === 3) done(picture()); });
   const nudge = setInterval(() => { if (frames < 3) canvas.scene.measure(); else clearInterval(nudge); }, 60);
-}), [name, width, below]));
+}), [name, width, below, above]));
 const save = (file, data) => writeFile(path.join(root, `assets/stage/${file}.webp`), Buffer.from(data, 'base64'));
 
 for (const theme of ['light', 'dark']) {
@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark']) {
   // The hero of an upright phone, wide enough for any of them.
   const phone = await open({ viewport: { width: 640, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
   await phone.addStyleTag({ content: '[data-stage=hero]{height:200px!important}' });
-  await shoot(phone, 'hero', `hero-wide-${theme}`, 1280, 48);
+  await shoot(phone, 'hero', `hero-wide-${theme}`, 1280, 48, 24);
   await phone.close();
   // The spiral on its side, for the end of every case study.
   const strip = await open({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 2, colorScheme: theme });
