@@ -99,10 +99,10 @@ const landOn = (plate, link) => {
    The page's own bar stays in front, and the scrollbar, which would jump to the edge, is not drawn. */
 const unclip = box => {
   reclip(box);
-  const all = rect(dialog), at = rect(box), left = at.left - all.left, right = all.right - at.right, top = at.top - all.top;
-  Object.assign(box.style, { inset: `${-top}px ${-right}px 0 ${-left}px`, padding: `${parseFloat(getComputedStyle(box).paddingTop) + top}px ${right}px 0 ${left}px`, borderRadius: 0, clipPath: 'inset(var(--bar) 0 0)', scrollbarColor: 'transparent transparent' });
+  const all = rect(dialog), at = rect(box), left = at.left - all.left, right = all.right - at.right + box.offsetWidth - box.clientWidth, top = at.top - all.top;
+  Object.assign(box.style, { inset: `${-top}px ${at.right - all.right}px 0 ${-left}px`, padding: `${parseFloat(getComputedStyle(box).paddingTop) + top}px ${right}px 0 ${left}px`, borderRadius: 0, clipPath: 'inset(var(--bar) 0 0)', scrollbarWidth: 'none' });
 };
-const reclip = box => { for (const p of ['inset', 'padding', 'borderRadius', 'clipPath', 'scrollbarColor']) box.style[p] = ''; };
+const reclip = box => { for (const p of ['inset', 'padding', 'borderRadius', 'clipPath', 'scrollbarWidth']) box.style[p] = ''; };
 /* Starts an element where something else was and springs it into its own place. */
 const flyIn = (el, from, scale) => {
   const to = rect(el);
