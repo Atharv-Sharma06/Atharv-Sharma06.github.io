@@ -135,4 +135,6 @@ export const settled = locator => expect(async () => {
   const a = await locator.boundingBox();
   await locator.page().waitForTimeout(120);
   expect(await locator.boundingBox()).toEqual(a);
+  // A part of a study waits a little low until it is in view. That is standing still, but not at rest.
+  expect(await locator.evaluate(el => el.closest('.part-in')?.style.transform || 'none')).toBe('none');
 }).toPass();
