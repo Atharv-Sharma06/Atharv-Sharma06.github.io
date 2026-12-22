@@ -77,6 +77,8 @@ test.describe('a fresh visit', () => {
     'once it has ended by itself': readable,
   })) test(`leaves the first press of Space to the page ${when}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard');
+    // Nothing is drawn here. In software that takes so long that Chromium drops a key's scroll now and then, on any page.
+    await page.addInitScript(() => { WebGLRenderingContext.prototype.drawElements = () => {}; });
     await page.goto('/');
     await playing(page);
     await reached(page);
